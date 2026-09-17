@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios - Health365</title>
+    <link rel="stylesheet" href="assets/css/relatorios.css">
+    <link rel="stylesheet" href="assets/css/streak-widget.css">
+    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="assets/css/notifications.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f766e">
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+    <script src="assets/vendor/chart-js.js"></script>
+</head>
+<body>
+    <header class="relatorios-header">
+        <div class="logo">Health365</div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-link">Início</a>
+            <a href="perfil.html" class="nav-link">Perfil</a>
+            <a href="historico.html" class="nav-link">Histórico</a>
+            <a href="relatorios.html" class="nav-link active">Relatórios</a>
+            <a href="atividade.html" class="nav-link">Atividade</a>
+        </nav>
+        <div class="user-section">
+            <img src="assets/icons/avatar.svg" alt="Avatar" class="user-avatar" id="userAvatar">
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </div>
+    </header>
+
+    <main class="relatorios-main">
+        <section class="relatorios-header-section">
+            <h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg>Relatórios Detalhados</h1>
+            <p>Análises profundas do seu progresso e tendências</p>
+            
+            <div class="filtros-relatorios">
+                <div class="filtro-group">
+                    <label for="filtroPeriodo">Período:</label>
+                    <select id="filtroPeriodo" onchange="carregarRelatorios()">
+                        <option value="7">Última Semana</option>
+                        <option value="30" selected>Último Mês</option>
+                        <option value="90">Últimos 3 Meses</option>
+                        <option value="180">Últimos 6 Meses</option>
+                    </select>
+                </div>
+                
+                <div class="filtro-group">
+                    <label for="filtroMetrica">Métrica:</label>
+                    <select id="filtroMetrica" onchange="atualizarGraficos()">
+                        <option value="todas">Todas as Métricas</option>
+                        <option value="sono">Sono</option>
+                        <option value="alimentacao">Alimentação</option>
+                        <option value="exercicio">Exercício</option>
+                        <option value="agua">Hidratação</option>
+                    </select>
+                </div>
+                
+                <button class="btn-exportar" onclick="exportarRelatorio()">
+                    <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#download"></use></svg> Exportar Relatório
+                </button>
+            </div>
+        </section>
+
+        
+        <section class="resumo-executivo">
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#chart"></use></svg>Resumo Executivo</h2>
+            <div class="resumo-grid">
+                <div class="resumo-card">
+                    <div class="resumo-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#calendar"></use></svg></div>
+                    <div class="resumo-content">
+                        <h3>Período Analisado</h3>
+                        <p id="periodoAnalisado">--</p>
+                    </div>
+                </div>
+                
+                <div class="resumo-card">
+                    <div class="resumo-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#grid"></use></svg></div>
+                    <div class="resumo-content">
+                        <h3>Total de Registros</h3>
+                        <p id="totalRegistros">--</p>
+                    </div>
+                </div>
+                
+                <div class="resumo-card">
+                    <div class="resumo-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#star"></use></svg></div>
+                    <div class="resumo-content">
+                        <h3>Dias com Melhor Desempenho</h3>
+                        <p id="melhoresDias">--</p>
+                    </div>
+                </div>
+                
+                <div class="resumo-card">
+                    <div class="resumo-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg></div>
+                    <div class="resumo-content">
+                        <h3>Tendência Geral</h3>
+                        <p id="tendenciaGeral">--</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="graficos-section">
+            <div class="grafico-full">
+                <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#chart"></use></svg>Evolução de Todas as Métricas</h3>
+                <div class="chart-frame"><canvas id="graficoCompleto"></canvas></div>
+            </div>
+            
+            <div class="graficos-grid">
+                <div class="grafico-container">
+                    <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bed"></use></svg>Evolução do Sono</h4>
+                    <div class="chart-frame"><canvas id="graficoSono"></canvas></div>
+                    <div class="grafico-stats">
+                        <span>Média: <strong id="mediaSono">--</strong></span>
+                        <span>Melhor: <strong id="melhorSono">--</strong></span>
+                    </div>
+                </div>
+                
+                <div class="grafico-container">
+                    <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg>Evolução da Alimentação</h4>
+                    <div class="chart-frame"><canvas id="graficoAlimentacao"></canvas></div>
+                    <div class="grafico-stats">
+                        <span>Média: <strong id="mediaAlimentacao">--</strong></span>
+                        <span>Melhor: <strong id="melhorAlimentacao">--</strong></span>
+                    </div>
+                </div>
+                
+                <div class="grafico-container">
+                    <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#dumbbell"></use></svg>Evolução do Exercício</h4>
+                    <div class="chart-frame"><canvas id="graficoExercicio"></canvas></div>
+                    <div class="grafico-stats">
+                        <span>Média: <strong id="mediaExercicio">--</strong></span>
+                        <span>Melhor: <strong id="melhorExercicio">--</strong></span>
+                    </div>
+                </div>
+                
+                <div class="grafico-container">
+                    <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg>Evolução da Hidratação</h4>
+                    <div class="chart-frame"><canvas id="graficoAgua"></canvas></div>
+                    <div class="grafico-stats">
+                        <span>Média: <strong id="mediaAgua">--</strong></span>
+                        <span>Melhor: <strong id="melhorAgua">--</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="analises-section">
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#search"></use></svg>Análises Detalhadas</h2>
+            
+            <div class="analises-grid">
+                <div class="analise-card">
+                    <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#calendar"></use></svg>Frequência de Registros</h3>
+                    <div class="analise-content">
+                        <p id="frequenciaRegistros">Calculando...</p>
+                        <div class="progress-analise">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFrequencia"></div>
+                            </div>
+                            <span id="percentualFrequencia">--%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analise-card">
+                    <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#target"></use></svg>Consistência nas Metas</h3>
+                    <div class="analise-content">
+                        <p id="consistenciaMetas">Calculando...</p>
+                        <div class="progress-analise">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressConsistencia"></div>
+                            </div>
+                            <span id="percentualConsistencia">--%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analise-card">
+                    <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg>Progresso ao Longo do Tempo</h3>
+                    <div class="analise-content">
+                        <p id="progressoTempo">Calculando...</p>
+                        <div class="trend-indicator" id="indicadorProgresso">
+                            <span class="trend-arrow">→</span>
+                            <span class="trend-text">Estável</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analise-card">
+                    <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#refresh"></use></svg>Padrões Identificados</h3>
+                    <div class="analise-content">
+                        <p id="padroesIdentificados">Analisando seus dados...</p>
+                        <div class="padroes-list" id="listaPadroes">
+                    
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="recomendacoes-section">
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bulb"></use></svg>Recomendações Personalizadas</h2>
+            <div class="recomendacoes-grid" id="recomendacoesContainer">
+                <div class="recomendacao-card">
+                    <div class="recomendacao-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#target"></use></svg></div>
+                    <div class="recomendacao-content">
+                        <h3>Meta do Sono</h3>
+                        <p id="recomendacaoSono">Analisando seus padrões de sono...</p>
+                    </div>
+                </div>
+                
+                <div class="recomendacao-card">
+                    <div class="recomendacao-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg></div>
+                    <div class="recomendacao-content">
+                        <h3>Alimentação</h3>
+                        <p id="recomendacaoAlimentacao">Analisando seus hábitos alimentares...</p>
+                    </div>
+                </div>
+                
+                <div class="recomendacao-card">
+                    <div class="recomendacao-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#activity"></use></svg></div>
+                    <div class="recomendacao-content">
+                        <h3>Exercício Físico</h3>
+                        <p id="recomendacaoExercicio">Analisando sua atividade física...</p>
+                    </div>
+                </div>
+                
+                <div class="recomendacao-card">
+                    <div class="recomendacao-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg></div>
+                    <div class="recomendacao-content">
+                        <h3>Hidratação</h3>
+                        <p id="recomendacaoAgua">Analisando seus registros de água...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="comparativo-section">
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#calendar"></use></svg>Comparativo Semanal</h2>
+            <div class="comparativo-container">
+                <div class="chart-frame"><canvas id="graficoComparativo"></canvas></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="health-footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>Health365</h3>
+            <p style="color: #bdc3c7; line-height: 1.6;">Sua saúde em primeiro lugar, todos os dias do ano.</p>
+        </div>
+        
+        <div class="footer-section">
+          
+            <ul class="footer-links">
+                <li><a href="sobre.html">Sobre</a></li>
+                <li><a href="landing.html#como-funciona">Como funciona</a></li>
+                <li><a href="contato.html">Contato</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
+    </div>
+</footer>
+
+    
+    <div id="notificationContainer" class="notification-container"></div>
+    
+    <script src="assets/js/core/icons.js"></script>
+    <script src="assets/js/core/notifications.js"></script>
+    <script src="assets/js/features/streak.js"></script>
+    <script src="assets/js/features/streak-widget.js"></script>
+    <script src="assets/js/pages/relatorios.js"></script>
+    <script src="assets/js/core/horizontal-nav-scroll.js"></script>
+    <script src="assets/js/core/app.js"></script>
+</body>
+</html>

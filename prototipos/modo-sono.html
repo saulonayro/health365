@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#eef8f3">
+  <title>Health365 — Protótipo do modo sono</title>
+  <link rel="stylesheet" href="modo-sono.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Health365</div>
+    <div class="prototype-label">Prova de conceito local</div>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="pageTitle">
+      <p class="eyebrow">Teste controlado</p>
+      <h1 id="pageTitle">Modo Sono</h1>
+      <p>Ative o modo para iniciar o cronômetro. A tela muda para a paleta noturna e a contagem continua mesmo se esta página for recarregada.</p>
+    </section>
+
+    <section class="sleep-card" aria-label="Controle do modo sono">
+      <div class="timer-panel">
+        <div class="status-row"><span class="status-dot" aria-hidden="true"></span><span id="sleepStatus">Pronto para descansar</span></div>
+        <div class="timer" id="timer" aria-live="off">0s</div>
+        <div class="goal-label" id="goalLabel">Configure sua meta</div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+        <p class="remaining" id="remaining" aria-live="polite">O cronômetro permanece salvo ao recarregar a página.</p>
+      </div>
+
+      <div class="controls">
+        <h2>Meta de sono</h2>
+        <label class="field-label" for="hours">Duração desejada</label>
+        <div class="time-fields">
+          <label class="field"><input id="hours" type="number" min="0" max="24" step="1" value="8" inputmode="numeric"><span>horas</span></label>
+          <label class="field"><input id="minutes" type="number" min="0" max="59" step="1" value="0" inputmode="numeric"><span>min</span></label>
+        </div>
+        <label class="demo-option"><input id="demoMode" type="checkbox" checked><span>Usar meta de 10 segundos para testar aviso e excesso sem precisar esperar horas.</span></label>
+        <button class="primary" id="startSleep" type="button">Ativar modo sono</button>
+        <button class="secondary" id="stopSleep" type="button" hidden>Encerrar modo sono</button>
+        <p class="button-note">Nesta prova, o aviso é interno. Nenhuma notificação do telefone será enviada.</p>
+        <div class="goal-notice" id="goalNotice" role="status" tabindex="-1" hidden>
+          <strong>Meta alcançada</strong>
+          O modo sono continua ativo para que o Health365 registre o tempo excedente.
+        </div>
+      </div>
+    </section>
+
+    <div class="lower-grid">
+      <section class="result-card" id="summary" aria-labelledby="summaryTitle" hidden>
+        <h2 id="summaryTitle">Resumo do último teste</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span>Duração</span><strong id="summaryDuration">—</strong></div>
+          <div class="summary-item"><span>Meta</span><strong id="summaryGoal">—</strong></div>
+          <div class="summary-item"><span>Resultado</span><strong id="summaryDifference">—</strong></div>
+        </div>
+        <div class="wake-poll" id="wakePoll" hidden>
+          <h3>Como você se sentiu ao acordar?</h3>
+          <p>Resposta opcional e subjetiva; ela não altera o tempo registrado.</p>
+          <div class="feeling-options">
+            <button class="feeling-button" type="button" data-feeling="Descansado">Descansado</button>
+            <button class="feeling-button" type="button" data-feeling="Normal">Normal</button>
+            <button class="feeling-button" type="button" data-feeling="Cansado">Cansado</button>
+            <button class="text-button" type="button" data-skip>Pular</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-card" aria-labelledby="historyTitle">
+        <div class="history-heading">
+          <h2 id="historyTitle">Histórico do protótipo</h2>
+          <button id="clearPrototype" type="button">Limpar testes</button>
+        </div>
+        <ul class="history-list" id="history"></ul>
+      </section>
+    </div>
+
+    <p class="prototype-footnote">Este protótipo valida a experiência e as regras básicas no navegador. Banco de dados, execução confiável em segundo plano e notificações nativas só serão integrados após sua aprovação.</p>
+  </main>
+
+  <script type="module" src="modo-sono.js"></script>
+</body>
+</html>

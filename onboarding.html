@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - Health365</title>
+    <link rel="stylesheet" href="assets/css/onboarding.css">
+    <link rel="stylesheet" href="assets/css/notifications.css">
+    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f766e">
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+</head>
+<body>
+    <div class="onboarding-container">
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <h1 id="onboardingTitle">Complete seu Perfil</h1>
+        <p class="subtitle" id="onboardingSubtitle">Nos conte mais sobre você para personalizarmos sua experiência</p>
+
+        <form id="onboardingForm" novalidate>
+          
+            <div class="form-step active" id="step1">
+                <div class="form-group">
+                    <label for="nomeCompleto">Nome Completo *</label>
+                    <input type="text" id="nomeCompleto" minlength="2" maxlength="120" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dataNascimento">Data de Nascimento *</label>
+                    <input type="date" id="dataNascimento" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="genero">Gênero *</label>
+                    <select id="genero" required>
+                        <option value="">Selecione</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="feminino">Feminino</option>
+                        <option value="outro">Outro</option>
+                        <option value="prefiro_nao_dizer">Prefiro não dizer</option>
+                    </select>
+                </div>
+
+                <div class="btn-container">
+                    <div></div>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">Próximo</button>
+                </div>
+            </div>
+
+        
+            <div class="form-step" id="step2">
+                <div class="form-group">
+                    <label for="altura">Altura (cm) *</label>
+                    <input type="number" id="altura" min="100" max="250" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="peso">Peso (kg) *</label>
+                    <input type="number" id="peso" min="30" max="300" step="0.1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="metaAgua">Meta diária de água (mL) *</label>
+                    <input type="number" id="metaAgua" min="500" max="15000" step="1" required>
+                    <small>Sugestão inicial: 35 mL por kg. Você pode ajustar esta meta.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="metaSono">Meta de Sono (horas por noite) *</label>
+                    <input type="number" id="metaSono" step="0.1" min="4" max="12" value="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="metaAlimentacao">Meta de Alimentação Saudável (%) *</label>
+                    <input type="number" id="metaAlimentacao" min="1" max="100" value="90" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="metaExercicio">Meta de Exercício (minutos por dia) *</label>
+                    <input type="number" id="metaExercicio" min="1" max="600" value="30" required>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(1)">Voltar</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(3)">Próximo</button>
+                </div>
+            </div>
+
+           
+            <div class="form-step" id="step3">
+                <div class="form-group">
+                    <label for="tipoSanguineo">Tipo Sanguíneo</label>
+                    <select id="tipoSanguineo">
+                        <option value="">Selecione</option>
+                        <option value="a_plus">A+</option>
+                        <option value="a_minus">A-</option>
+                        <option value="b_plus">B+</option>
+                        <option value="b_minus">B-</option>
+                        <option value="ab_plus">AB+</option>
+                        <option value="ab_minus">AB-</option>
+                        <option value="o_plus">O+</option>
+                        <option value="o_minus">O-</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cidade">Cidade</label>
+                    <input type="text" id="cidade" maxlength="120" placeholder="Onde você mora?">
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Biografia</label>
+                    <textarea id="bio" maxlength="1000" rows="3" placeholder="Conte um pouco sobre você..."></textarea>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(2)">Voltar</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Completar Perfil</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="photo-section">
+            <h3>Foto de Perfil</h3>
+            <div class="photo-upload-area" onclick="document.getElementById('fotoInput').click()">
+                <img id="photoPreview" class="photo-preview" src="assets/icons/avatar.svg" alt="Preview">
+                <div class="photo-upload-text">
+                    <p><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#camera"></use></svg> Clique para alterar foto</p>
+                    <small>Formatos: JPG, PNG, WebP (max. 5MB)</small>
+                </div>
+            </div>
+            <input type="file" id="fotoInput" accept="image/jpeg,image/png,image/webp" style="display: none;">
+        </div>
+    </div>
+
+<div id="notificationContainer" class="notification-container"></div>
+    <script src="assets/js/core/icons.js"></script>
+    <script src="assets/js/core/notifications.js"></script>
+    <script src="assets/js/pages/onboarding.js"></script>
+    <script src="assets/js/core/app.js"></script>
+</body>
+</html>

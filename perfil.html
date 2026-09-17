@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Perfil - Health365</title>
+  <link rel="stylesheet" href="assets/css/perfil.css">
+  <link rel="stylesheet" href="assets/css/notifications.css">
+  <link rel="stylesheet" href="assets/css/streak-widget.css">
+  <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f766e">
+  <script src="assets/vendor/supabase-js.js"></script>
+  <script src="assets/js/core/config.js"></script>
+  <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="logo">Health365</div>
+    <nav class="nav-menu">
+            <a href="relatorios.html" class="nav-link">Relatórios</a>
+            <a href="dashboard.html" class="nav-link">Início</a>
+            <a href="perfil.html" class="nav-link active ">Perfil</a>
+            <a href="historico.html" class="nav-link">Histórico</a>
+            <a href="atividade.html" class="nav-link">Atividade</a>
+    </nav>
+  </header>
+
+  <main class="conteudo">
+    <div class="perfil-container">
+    
+      <section class="perfil-header">
+        <div class="foto-section">
+          <div class="foto-container">
+            <img src="assets/icons/avatar.svg" 
+                 alt="Foto do usuário" class="foto-perfil" id="fotoPerfil">
+            <div class="foto-overlay">
+              <button class="trocar-foto">
+                <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#camera"></use></svg> Alterar
+              </button>
+            </div>
+          </div>
+          <input type="file" id="fotoInput" accept="image/jpeg,image/png,image/webp" style="display: none;">
+        </div>
+
+        <div class="info-pessoal">
+          <h1 id="nomeUsuario">Carregando...</h1>
+          <p class="email" id="emailUsuario">carregando@email.com</p>
+          <p class="bio" id="bioUsuario">Sua biografia aparecerá aqui...</p>
+          <div class="stats-rapidas">
+            <div class="stat-rapida">
+              <span class="stat-valor" id="idadeStat">--</span>
+              <span class="stat-label">Idade</span>
+            </div>
+            <div class="stat-rapida">
+              <span class="stat-valor" id="alturaStat">--</span>
+              <span class="stat-label">Altura</span>
+            </div>
+            <div class="stat-rapida">
+              <span class="stat-valor" id="pesoStat">--</span>
+              <span class="stat-label">Peso</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="metricas-section">
+        <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas</h2>
+        <div class="metricas-grid">
+          <div class="metrica-card">
+            <div class="metrica-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bed"></use></svg></div>
+            <div class="metrica-info">
+              <h3>Meta de Sono</h3>
+              <p class="metrica-valor" id="metaSono">--</p>
+            </div>
+          </div>
+
+          <div class="metrica-card">
+            <div class="metrica-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg></div>
+            <div class="metrica-info">
+              <h3>Alimentação</h3>
+              <p class="metrica-valor" id="metaAlimentacao">--</p>
+            </div>
+          </div>
+
+          <div class="metrica-card">
+            <div class="metrica-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#scale"></use></svg></div>
+            <div class="metrica-info">
+              <h3>IMC</h3>
+              <p class="metrica-valor" id="imcValor">--</p>
+            </div>
+          </div>
+
+          <div class="metrica-card">
+            <div class="metrica-icon metrica-icon--blood"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg></div>
+            <div class="metrica-info">
+              <h3>Tipo Sanguíneo</h3>
+              <p class="metrica-valor" id="tipoSanguineo">--</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    
+      <section class="detalhes-section">
+        <div class="detalhes-coluna">
+          <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#user"></use></svg>Informações Pessoais</h3>
+          <div class="info-item">
+            <span class="info-label">Nome Completo:</span>
+            <span class="info-valor" id="infoNome">--</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Data de Nascimento:</span>
+            <span class="info-valor" id="infoNascimento">--</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Gênero:</span>
+            <span class="info-valor" id="infoGenero">--</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Cidade:</span>
+            <span class="info-valor" id="infoCidade">--</span>
+          </div>
+        </div>
+
+        <div class="detalhes-coluna">
+          <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#target"></use></svg>Metas e Objetivos</h3>
+          <div class="info-item">
+            <span class="info-label">Horas de Sono:</span>
+            <span class="info-valor" id="infoSono">--</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Alimentação Saudável:</span>
+            <span class="info-valor" id="infoAlimentacao">--</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Água:</span>
+            <span class="info-valor" id="infoWater">--</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Perfil Completo:</span>
+            <span class="info-valor status-completo" id="infoCompleto">--</span>
+          </div>
+        </div>
+      </section>
+
+<section class="metricas-hoje-section">
+    <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#calendar"></use></svg>Hoje</h2>
+    <div class="metricas-hoje-grid">
+        <div class="metrica-hoje-card">
+            <div class="metrica-hoje-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bed"></use></svg></div>
+            <div class="metrica-hoje-info">
+                <h3>Sono</h3>
+                <p class="metrica-hoje-valor" id="sonoHoje">--</p>
+            </div>
+        </div>
+
+        <div class="metrica-hoje-card">
+            <div class="metrica-hoje-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg></div>
+            <div class="metrica-hoje-info">
+                <h3>Alimentação</h3>
+                <p class="metrica-hoje-valor" id="alimentacaoHoje">--</p>
+            </div>
+        </div>
+
+        <div class="metrica-hoje-card">
+            <div class="metrica-hoje-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#dumbbell"></use></svg></div>
+            <div class="metrica-hoje-info">
+                <h3>Exercício</h3>
+                <p class="metrica-hoje-valor" id="exercicioHoje">--</p>
+            </div>
+        </div>
+
+        <div class="metrica-hoje-card">
+            <div class="metrica-hoje-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg></div>
+            <div class="metrica-hoje-info">
+                <h3>Hidratação</h3>
+                <p class="metrica-hoje-valor" id="waterHoje">--</p>
+            </div>
+        </div>
+    </div>
+</section>
+     
+      <section class="acoes-section">
+        <button class="btn-editar" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#edit"></use></svg> Editar Perfil</button>
+        <button class="btn-relatorios" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg> Ver relatórios</button>
+      </section>
+    </div>
+  </main>
+
+  <div class="profile-edit-modal" id="profileEditModal" hidden>
+    <div class="profile-edit-backdrop" data-close-profile-editor></div>
+    <section class="profile-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="profileEditTitle">
+      <div class="profile-edit-header">
+        <div>
+          <p class="profile-edit-eyebrow">MEU PERFIL</p>
+          <h2 id="profileEditTitle">Editar informações</h2>
+          <p>Atualize seus dados, metas e preferências quando precisar.</p>
+        </div>
+        <button class="profile-edit-close" type="button" data-close-profile-editor aria-label="Fechar edição">×</button>
+      </div>
+
+      <form id="profileEditForm" class="profile-edit-form">
+        <fieldset>
+          <legend>Informações pessoais</legend>
+          <div class="profile-edit-grid">
+            <label>Nome completo<input id="editNome" name="nome" type="text" minlength="2" maxlength="120" required></label>
+            <label>Data de nascimento<input id="editDataNascimento" name="data_nascimento" type="date" required></label>
+            <label>Gênero<select id="editGenero" name="genero" required><option value="">Selecione</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="outro">Outro</option><option value="prefiro_nao_dizer">Prefiro não dizer</option></select></label>
+            <label>Cidade<input id="editCidade" name="cidade" type="text" maxlength="120"></label>
+            <label>Tipo sanguíneo<select id="editTipoSanguineo" name="tipo_sanguineo"><option value="">Não informado</option><option value="a_plus">A+</option><option value="a_minus">A-</option><option value="b_plus">B+</option><option value="b_minus">B-</option><option value="ab_plus">AB+</option><option value="ab_minus">AB-</option><option value="o_plus">O+</option><option value="o_minus">O-</option></select></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Medidas e metas</legend>
+          <div class="profile-edit-grid">
+            <label>Altura (cm)<input id="editAltura" name="altura" type="number" min="100" max="250" required></label>
+            <label>Peso (kg)<input id="editPeso" name="peso" type="number" min="30" max="300" step="0.1" required></label>
+            <label>Meta de sono (horas)<input id="editMetaSono" name="meta_sono" type="number" min="4" max="12" step="0.1" required></label>
+            <label>Meta de alimentação (%)<input id="editMetaAlimentacao" name="meta_alimentacao" type="number" min="1" max="100" required></label>
+            <label>Meta de exercício (min.)<input id="editMetaExercicio" name="meta_exercicio_minutos" type="number" min="1" max="600" required></label>
+            <label>Meta de água (mL)<input id="editMetaAgua" name="meta_agua_ml" type="number" min="500" max="15000" required></label>
+          </div>
+        </fieldset>
+
+        <label class="profile-edit-bio">Biografia<textarea id="editBio" name="bio" rows="3" maxlength="1000" placeholder="Conte um pouco sobre você..."></textarea></label>
+        <div class="profile-edit-actions">
+          <button type="button" class="profile-edit-cancel" data-close-profile-editor>Cancelar</button>
+          <button type="submit" class="profile-edit-save">Salvar alterações</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <footer class="health-footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>Health365</h3>
+        </div>
+        
+        <div class="footer-section">
+            <ul class="footer-links">
+                <li><a href="sobre.html">Sobre</a></li>
+                <li><a href="landing.html#como-funciona">Como funciona</a></li>
+                <li><a href="contato.html">Contato</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
+    </div>
+</footer>
+
+<div id="notificationContainer" class="notification-container"></div>
+  <script src="assets/js/core/icons.js"></script>
+  <script src="assets/js/core/notifications.js"></script>
+  <script src="assets/js/features/streak.js"></script>
+  <script src="assets/js/features/streak-widget.js"></script>
+  <script src="assets/js/pages/perfil.js"></script>
+  <script src="assets/js/core/horizontal-nav-scroll.js"></script>
+  <script src="assets/js/core/app.js"></script>
+</body>
+</html>

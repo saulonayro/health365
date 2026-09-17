@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>Atividade - Health365</title>
+    <link rel="stylesheet" href="assets/css/atividade.css">
+    <link rel="stylesheet" href="assets/css/notifications.css">
+    <link rel="stylesheet" href="assets/css/streak-widget.css">
+    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+</head>
+<body>
+    <header class="activity-header">
+        <div class="logo">Health365</div>
+        <nav class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="historico.html">Histórico</a>
+            <a href="relatorios.html">Relatórios</a>
+            <a class="active" href="atividade.html">Atividade</a>
+        </nav>
+        <div class="user-section"><button class="logout-btn" id="activityLogout">Sair</button></div>
+    </header>
+
+    <main class="activity-main">
+        <section class="activity-hero">
+            <div><h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#route"></use></svg>Caminhada e corrida</h1><p>Registre distância, duração, ritmo e velocidade pelo GPS.</p></div>
+            <span id="gpsStatus" class="gps-status">GPS aguardando</span>
+        </section>
+
+        <section class="tracker-card">
+            <div class="activity-controls">
+                <label for="activityType">Tipo</label>
+                <select id="activityType"><option value="caminhada">Caminhada</option><option value="corrida">Corrida</option></select>
+                <button id="startActivity" class="primary">Iniciar</button>
+                <button id="stopActivity" class="danger" disabled>Finalizar</button>
+            </div>
+            <div class="live-stats">
+                <div><span>Tempo</span><strong id="activityDuration">00:00:00</strong></div>
+                <div><span>Distância</span><strong id="activityDistance">0,00 km</strong></div>
+                <div><span>Ritmo</span><strong id="activityPace">-- min/km</strong></div>
+                <div><span>Velocidade</span><strong id="activitySpeed">0,0 km/h</strong></div>
+            </div>
+            <canvas id="routeCanvas" width="900" height="320" aria-label="Traçado aproximado da rota"></canvas>
+            <p class="privacy-note">O GPS só é coletado após você tocar em “Iniciar”. Em navegadores, o rastreamento funciona de forma confiável enquanto a página permanece aberta; o sistema operacional pode pausá-lo em segundo plano.</p>
+        </section>
+
+        <section class="history-card">
+            <h2>Atividades recentes</h2>
+            <div id="activitiesList"><p>Carregando...</p></div>
+        </section>
+    </main>
+
+    <div id="notificationContainer" class="notification-container"></div>
+    <script src="assets/js/core/icons.js"></script>
+    <script src="assets/js/core/notifications.js"></script>
+    <script src="assets/js/features/streak.js"></script>
+    <script src="assets/js/features/streak-widget.js"></script>
+    <script src="assets/js/pages/atividade.js"></script>
+    <script src="assets/js/core/horizontal-nav-scroll.js"></script>
+    <script src="assets/js/core/app.js"></script>
+</body>
+</html>

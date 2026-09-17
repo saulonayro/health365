@@ -1,0 +1,30 @@
+.env.local
+.env
+.env.*
+!.env.example
+exports/
+tests/artifacts/
+.chat-context.html
+.imported-health365/
+backups/
+docs/.qa-*/
+
+# Artefatos intermediários de edição de apresentações
+*.inspect.ndjson
+health365_slides_edit/
+health365_team_edit/
+health365_team_format/
+
+# Chaves de assinatura Android nunca devem entrar no repositório
+*.jks
+*.keystore
+android/key.properties
+.DS_Store
+Thumbs.db
+node_modules/
+.pnpm-store/
+dist/
+.idea/
+android/.gradle/
+android/local.properties
+android/**/build/

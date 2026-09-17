@@ -1,0 +1,60 @@
+const CACHE_NAME = 'health365-v5';
+const STATIC_ASSETS = [
+    './index.html', './landing.html', './entrar.html', './registro.html', './onboarding.html', './recuperar-senha.html', './nova-senha.html',
+    './dashboard.html', './perfil.html', './historico.html', './relatorios.html', './atividade.html',
+    './mobile-diagnostico.html', './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
+    './assets/js/core/config.js', './assets/js/core/supabase-client.js', './assets/js/core/data-utils.js',
+    './assets/js/core/app.js', './assets/js/core/notifications.js', './assets/css/notifications.css',
+    './assets/vendor/supabase-js.js', './assets/vendor/chart-js.js', './assets/js/mobile/native-diagnostic.js'
+];
+self.addEventListener('install', event => {
+    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS)));
+    self.skipWaiting();
+});
+self.addEventListener('activate', event => {
+    event.waitUntil(caches.keys()
+        .then(keys => Promise.all(keys.filter(key => key.startsWith('health365-') && key !== CACHE_NAME).map(key => caches.delete(key))))
+        .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', event => {
+    const url = new URL(event.request.url);
+    const scope = new URL(self.registration.scope);
+    if (event.request.method !== 'GET' || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname) ||
+        url.search || !/\\.(html|css|js|svg|png|jpg|jpeg|webp|json)$/i.test(url.pathname)) return;
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+            const response = await fetch(event.request);
+            if (response.ok && response.type === 'basic') {
+                event.waitUntil(cache.put(event.request, response.clone()).catch(() => undefined));
+            }
+            return response;
+        } catch {
+            const cached = await cache.match(event.request);
+            if (cached) return cached;
+            if (event.request.mode === 'navigate') return new Response('Health365 offline. Reconecte e recarregue esta página.', {
+                status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            });
+            return Response.error();
+        }
+    })());
+});
+self.addEventListener('push', event => {
+    let payload = {};
+    try { payload = event.data?.json() || {}; } catch { payload = { body: event.data?.text() }; }
+    event.waitUntil(self.registration.showNotification(String(payload.title || 'Health365'), {
+        body: String(payload.body || 'Um pequeno passo hoje ajuda a manter sua sequência saudável.'),
+        icon: './assets/icons/icon.svg', badge: './assets/icons/icon.svg',
+        tag: String(payload.tag || 'health365-reminder'), renotify: false,
+        data: { url: './dashboard.html' }, actions: [{ action: 'open', title: 'Abrir Health365' }]
+    }));
+});
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    // Destino fixo no escopo do app, nunca uma URL externa recebida em push.
+    const target = new URL('dashboard.html', self.registration.scope).href;
+    event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => {
+        const existing = windows.find(client => client.url.startsWith(self.registration.scope));
+        return existing ? existing.focus().then(() => existing.navigate(target)) : clients.openWindow(target);
+    }));
+});

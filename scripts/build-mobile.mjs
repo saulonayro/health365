@@ -1,0 +1,25 @@
+import { cp, mkdir, readdir, rm } from 'node:fs/promises';
+import { basename, resolve, sep } from 'node:path';
+import './build-assets.mjs';
+
+const root = resolve(import.meta.dirname, '..');
+const destination = resolve(root, 'dist');
+
+if (destination === root || !destination.startsWith(`${root}${sep}`)) {
+  throw new Error(`Destino mobile inválido: ${destination}`);
+}
+
+await rm(destination, { recursive: true, force: true });
+await mkdir(destination, { recursive: true });
+
+const rootEntries = await readdir(root, { withFileTypes: true });
+const staticFiles = rootEntries
+  .filter((entry) => entry.isFile() && (entry.name.endsWith('.html') || ['manifest.json', 'sw.js'].includes(entry.name)))
+  .map((entry) => entry.name);
+
+await Promise.all([
+  ...staticFiles.map((file) => cp(resolve(root, file), resolve(destination, basename(file)))),
+  cp(resolve(root, 'assets'), resolve(destination, 'assets'), { recursive: true })
+]);
+
+console.log(`Build mobile pronto em ${destination}`);

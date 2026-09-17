@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contato - Health365</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/notifications.css">
+    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+  <script src="assets/vendor/supabase-js.js"></script>
+  <script src="assets/js/core/config.js"></script>
+  <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+</head>
+<body>
+  <a class="page-back" href="dashboard.html" aria-label="Voltar ao dashboard">
+    <svg class="page-back__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9.25"></circle>
+      <path d="M13.75 7.75 9.5 12l4.25 4.25M9.75 12h6.75"></path>
+    </svg>
+    <span>Voltar</span>
+  </a>
+
+  <main class="conteudo">
+    <section class="card">
+      <h2>Entre em Contato</h2>
+      <p>Tem dúvidas, sugestões ou quer saber mais? Fale conosco!</p>
+
+      <form class="form-contato">
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" minlength="2" maxlength="120" placeholder="Seu nome completo" required>
+
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="seuemail@exemplo.com" required>
+
+        <label for="mensagem">Mensagem</label>
+        <textarea id="mensagem" maxlength="5000" rows="4" minlength="10" placeholder="Escreva sua mensagem..." required></textarea>
+
+        <button type="submit">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="health-footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>Health365</h3>
+        </div>
+        
+        <div class="footer-section">
+            <ul class="footer-links">
+                <li><a href="sobre.html">Sobre</a></li>
+                <li><a href="landing.html#como-funciona">Como funciona</a></li>
+                <li><a href="contato.html">Contato</a></li>
+                <li><a href="dashboard.html">Voltar</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
+    </div>
+</footer>
+
+<div id="notificationContainer" class="notification-container"></div>
+<script src="assets/js/core/notifications.js"></script>
+<script src="assets/js/pages/contato.js"></script>
+</body>
+</html>

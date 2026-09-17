@@ -1,0 +1,29 @@
+import { createServer } from 'node:http';
+import { readFile, readdir } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+
+// Servidor EXCLUSIVO de testes: substitui o SDK por um dublê, nunca se conecta ao Supabase.
+const root = resolve(import.meta.dirname, '..');
+const pages = (await readdir(root)).filter(file => file.endsWith('.html'));
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const server = createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url, 'http://127.0.0.1');
+    const name = decodeURIComponent(url.pathname).slice(1) || 'index.html';
+    const path = resolve(root, name);
+    if (request.method !== 'GET' || !path.startsWith(root + sep) ||
+      !(pages.includes(name) || name.startsWith('assets/') || name.startsWith('prototipos/') || name === 'tests/ui-fixture.js')) {
+      response.writeHead(404); response.end(); return;
+    }
+    let content = await readFile(path);
+    if (name.endsWith('.html')) {
+      content = content.toString().replace('src="assets/vendor/supabase-js.js"', 'src="tests/ui-fixture.js"')
+        .replace(/<script src="assets\/js\/core\/app.js"><\/script>/g, '')
+        .replace('<body>', '<body><p style="padding:12px;background:#fff0bd;color:#362b00;margin:0" role="status">TESTE LOCAL · dados fictícios · sem conexão ao banco</p>');
+    }
+    response.writeHead(200, { 'Content-Type': (mime[extname(name)] || 'application/octet-stream') + '; charset=utf-8',
+      'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; worker-src 'none'" });
+    response.end(content);
+  } catch { response.writeHead(404); response.end(); }
+});
+server.listen(4173, '127.0.0.1', () => console.log('Health365 TESTE LOCAL isolado: http://127.0.0.1:4173/dashboard.html'));

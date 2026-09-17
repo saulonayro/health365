@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Health365</title>
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/notifications.css">
+    <link rel="stylesheet" href="assets/css/streak-widget.css">
+    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f766e">
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+</head>
+
+<body>
+    
+<div id="notificationContainer" class="notification-container"></div>
+<script src="assets/js/core/icons.js"></script>
+<script src="assets/js/core/notifications.js"></script>
+    <header class="dashboard-header">
+        <div class="logo">Health365</div>
+        <nav class="nav-menu">
+            <a href="relatorios.html" class="nav-link">Relatórios</a>
+            <a href="dashboard.html" class="nav-link active">Dashboard</a>
+            <a href="perfil.html" class="nav-link">Perfil</a>
+            <a href="historico.html" class="nav-link">Histórico</a>
+            <a href="atividade.html" class="nav-link">Atividade</a>
+            <a href="mobile-diagnostico.html" class="nav-link">Diagnóstico</a>
+        </nav>
+        <div class="user-section">
+            <img src="assets/icons/avatar.svg" alt="Avatar" class="user-avatar" id="userAvatar">
+            <span class="user-name" id="userName">Usuário</span>
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+       
+        <section class="welcome-banner">
+            <div class="welcome-content">
+                <h1 id="welcomeMessage">Bem-vindo de volta!</h1>
+                <p id="dailyTip">Dica do dia: Beba bastante água.</p>
+            </div>
+            <div class="date-display">
+                <span id="currentDate">Carregando...</span>
+                <time id="currentTime" class="current-time" aria-live="off">--:--:--</time>
+            </div>
+        </section>
+
+     
+        <section class="metrics-section">
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas de Hoje</h2>
+            <div class="metrics-grid">
+              
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bed"></use></svg></span>
+                        <h3>Qualidade do Sono</h3>
+                    </div>
+                    <div class="metric-value" id="sleepMetric">--</div>
+                    <div class="metric-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="sleepProgress" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-text" id="sleepText">--</span>
+                    </div>
+                    <button class="update-btn" data-metric="sono">Atualizar</button>
+                </div>
+
+              
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg></span>
+                        <h3>Alimentação Saudável</h3>
+                    </div>
+                    <div class="metric-value" id="foodMetric">--</div>
+                    <div class="metric-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="foodProgress" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-text" id="foodText">--</span>
+                    </div>
+                    <button class="update-btn" data-metric="alimentacao">Atualizar</button>
+                </div>
+
+                
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#dumbbell"></use></svg></span>
+                        <h3>Atividade Física</h3>
+                    </div>
+                    <div class="metric-value" id="exerciseMetric">--</div>
+                    <div class="metric-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="exerciseProgress" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-text" id="exerciseText">--</span>
+                    </div>
+                    <button class="update-btn" data-metric="exercicio">Atualizar</button>
+                </div>
+
+                
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg></span>
+                        <h3>Hidratação</h3>
+                    </div>
+                    <div class="metric-value" id="waterMetric">--</div>
+                    <div class="metric-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="waterProgress" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-text" id="waterText">--</span>
+                    </div>
+                    <button class="update-btn" data-metric="agua">Registrar água</button>
+                </div>
+            </div>
+        </section>
+
+       
+        <section class="actions-section">
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#target"></use></svg>Ações Rápidas</h2>
+            <div class="actions-grid">
+                <button class="action-btn" data-action="perfil">
+                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#user"></use></svg></span>
+                    <span class="action-text">Ver Perfil Completo</span>
+                </button>
+                <button class="action-btn" data-action="historico">
+                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#chart"></use></svg></span>
+                    <span class="action-text">Ver Histórico</span>
+                </button>
+                <button class="action-btn" data-action="atividade">
+                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#route"></use></svg></span>
+                    <span class="action-text">Iniciar caminhada ou corrida</span>
+                </button>
+                
+            </div>
+        </section>
+
+        
+        <section class="weekly-section">
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg>Resumo da Semana</h2>
+            <div class="weekly-stats">
+                <div class="weekly-card">
+                    <h4>Média de Sono</h4>
+                    <div class="weekly-value" id="weeklySleep">--</div>
+                    <div class="weekly-trend">Dados registrados</div>
+                </div>
+                <div class="weekly-card">
+                    <h4>Alimentação</h4>
+                    <div class="weekly-value" id="weeklyFood">--</div>
+                    <div class="weekly-trend">Dados registrados</div>
+                </div>
+                <div class="weekly-card">
+                    <h4>Atividade</h4>
+                    <div class="weekly-value" id="weeklyExercise">--</div>
+                    <div class="weekly-trend">Dados registrados</div>
+                </div>
+                <div class="weekly-card">
+                    <h4>Hidratação</h4>
+                    <div class="weekly-value" id="weeklyWater">--</div>
+                    <div class="weekly-trend">Média por dia registrado</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+  
+    <div id="metricModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle">Atualizar Métrica</h3>
+            <form id="metricForm">
+                <div class="form-group">
+                    <label id="metricLabel" for="metricValue">Valor:</label>
+                    <input type="number" id="metricValue" step="0.1" min="0" required>
+                    <span id="metricUnit">horas</span>
+                </div>
+                <div class="form-group" id="mealsGroup" hidden>
+                    <label for="metricTotalMeals">Total de refeições do dia:</label>
+                    <input type="number" id="metricTotalMeals" min="0" max="20" step="1" value="0">
+                </div>
+                <div class="form-group water-quick-group" id="waterQuickGroup" hidden>
+                    <span class="water-quick-label">Adicionar ao total de hoje:</span>
+                    <div class="water-quick-buttons">
+                        <button type="button" data-water-add="200">+200 mL</button>
+                        <button type="button" data-water-add="300">+300 mL</button>
+                        <button type="button" data-water-add="500">+500 mL</button>
+                    </div>
+                </div>
+                <div class="form-group" id="qualityGroup" style="display: none;">
+                    <label>Qualidade (0 = não informada; 1–5):</label>
+                    <input type="number" id="metricQuality" min="0" max="5" value="0">
+                </div>
+                <button type="submit" class="submit-btn">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+   <footer class="health-footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>Health365</h3>
+        </div>
+        
+        <div class="footer-section">
+            <ul class="footer-links">
+                <li><a href="sobre.html">Sobre</a></li>
+                <li><a href="landing.html#como-funciona">Como funciona</a></li>
+                <li><a href="contato.html">Contato</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
+    </div>
+</footer>
+    <script src="assets/js/features/streak.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+    <script src="assets/js/features/streak-widget.js"></script>
+    <script src="assets/js/pages/dashboard.js"></script>
+    <script src="assets/js/core/horizontal-nav-scroll.js"></script>
+    <script src="assets/js/core/app.js"></script>
+
+</body>
+</html>

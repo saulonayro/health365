@@ -1,0 +1,8 @@
+{
+  "appId": "com.health365.app",
+  "appName": "Health365",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

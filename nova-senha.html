@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>Nova senha - Health365</title>
+    <link rel="stylesheet" href="assets/css/entrar.css">
+    <link rel="stylesheet" href="assets/css/notifications.css">
+    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+</head>
+<body>
+    <main class="login-container">
+        <h2>Defina sua nova senha</h2>
+        <form id="formNovaSenha">
+            <label for="novaSenha">Nova senha</label>
+            <input type="password" id="novaSenha" minlength="8" autocomplete="new-password" required>
+            <label for="confirmarNovaSenha">Confirmar nova senha</label>
+            <input type="password" id="confirmarNovaSenha" minlength="8" autocomplete="new-password" required>
+            <button type="submit">Atualizar senha</button>
+        </form>
+    </main>
+    <div id="notificationContainer" class="notification-container"></div>
+    <script src="assets/js/core/notifications.js"></script>
+    <script src="assets/js/auth/nova-senha.js"></script>
+</body>
+</html>

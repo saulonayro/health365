@@ -1,0 +1,32 @@
+{
+  "name": "health365",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "pnpm@11.19.0",
+  "scripts": {
+    "build:assets": "node scripts/build-assets.mjs",
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "mobile:add:android": "node scripts/build-mobile.mjs && cap add android",
+    "mobile:sync": "node scripts/build-mobile.mjs && cap sync android",
+    "test": "node tests/smoke.mjs && node --test tests/*.test.mjs",
+    "test:ui": "node tests/ui-server.mjs",
+    "test:sql": "node tests/sql/database.mjs",
+    "test:package": "node tests/integrity.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.0",
+    "@capacitor/core": "8.5.0",
+    "@capacitor/device": "8.0.3",
+    "@supabase/supabase-js": "2.112.4",
+    "chart.js": "4.5.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.0",
+    "esbuild": "0.25.12",
+    "pg": "8.23.0"
+  }
+}

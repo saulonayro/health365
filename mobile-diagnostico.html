@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Diagnóstico Mobile · Health365</title>
+  <link rel="stylesheet" href="assets/css/mobile-diagnostic.css">
+    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+  <script src="assets/vendor/supabase-js.js"></script>
+  <script src="assets/js/core/config.js"></script>
+  <script src="assets/js/core/supabase-client.js"></script>
+    <script src="assets/js/core/data-utils.js"></script>
+    <script src="assets/js/features/push-notifications.js"></script>
+</head>
+<body>
+  <main class="diagnostic-shell">
+    <header class="diagnostic-header">
+      <a class="diagnostic-link diagnostic-back" href="dashboard.html">
+        <svg class="diagnostic-back__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9.25"></circle>
+          <path d="M13.75 7.75 9.5 12l4.25 4.25M9.75 12h6.75"></path>
+        </svg>
+        <span>Voltar ao dashboard</span>
+      </a>
+      <h1>Diagnóstico mobile</h1>
+      <p>Prova de conceito isolada do Capacitor. Esta página não acessa Health Connect nem HealthKit.</p>
+      <div class="diagnostic-actions">
+        <a class="diagnostic-link secondary" href="entrar.html">Abrir login</a>
+      </div>
+    </header>
+
+    <section class="diagnostic-card">
+      <h2>Ponte nativa</h2>
+      <p>Lê plataforma, modelo, sistema, WebView, bateria e idioma pelo plugin oficial Device.</p>
+      <button id="testNativeButton" type="button">Testar recurso nativo</button>
+      <pre id="nativeResult" aria-live="polite">Ainda não testado.</pre>
+    </section>
+
+    <section class="diagnostic-card">
+      <h2>Supabase</h2>
+      <p>Verifica se o Auth responde e se existe uma sessão persistida neste ambiente.</p>
+      <button id="testSupabaseButton" type="button">Testar Supabase</button>
+      <pre id="supabaseResult" aria-live="polite">Ainda não testado.</pre>
+    </section>
+  </main>
+  <script src="assets/js/mobile/native-diagnostic.js"></script>
+</body>
+</html>
