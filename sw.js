@@ -1,8 +1,12 @@
-const CACHE_NAME = 'health365-v5';
+const CACHE_NAME = 'health365-v7';
 const STATIC_ASSETS = [
-    './index.html', './landing.html', './entrar.html', './registro.html', './onboarding.html', './recuperar-senha.html', './nova-senha.html',
-    './dashboard.html', './perfil.html', './historico.html', './relatorios.html', './atividade.html',
-    './mobile-diagnostico.html', './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
+    './index.html', './pages/landing.html', './pages/entrar.html', './pages/registro.html', './pages/onboarding.html',
+    './pages/recuperar-senha.html', './pages/nova-senha.html', './pages/dashboard.html', './pages/perfil.html',
+    './pages/historico.html', './pages/relatorios.html', './pages/atividade.html', './pages/contato.html',
+    './pages/sobre.html', './pages/mobile-diagnostico.html', './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
+    './assets/icons/pwa-192.png', './assets/icons/pwa-512.png', './assets/icons/pwa-maskable-512.png',
+    './assets/images/health365-logo.png', './assets/css/paleta-profissional.css', './assets/css/landing.css',
+    './assets/css/responsive.css', './assets/js/auth/landing.js', './assets/js/features/pwa-install.js',
     './assets/js/core/config.js', './assets/js/core/supabase-client.js', './assets/js/core/data-utils.js',
     './assets/js/core/app.js', './assets/js/core/notifications.js', './assets/css/notifications.css',
     './assets/vendor/supabase-js.js', './assets/vendor/chart-js.js', './assets/js/mobile/native-diagnostic.js'
@@ -46,13 +50,13 @@ self.addEventListener('push', event => {
         body: String(payload.body || 'Um pequeno passo hoje ajuda a manter sua sequência saudável.'),
         icon: './assets/icons/icon.svg', badge: './assets/icons/icon.svg',
         tag: String(payload.tag || 'health365-reminder'), renotify: false,
-        data: { url: './dashboard.html' }, actions: [{ action: 'open', title: 'Abrir Health365' }]
+        data: { url: './pages/dashboard.html' }, actions: [{ action: 'open', title: 'Abrir Health365' }]
     }));
 });
 self.addEventListener('notificationclick', event => {
     event.notification.close();
     // Destino fixo no escopo do app, nunca uma URL externa recebida em push.
-    const target = new URL('dashboard.html', self.registration.scope).href;
+    const target = new URL('pages/dashboard.html', self.registration.scope).href;
     event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => {
         const existing = windows.find(client => client.url.startsWith(self.registration.scope));
         return existing ? existing.focus().then(() => existing.navigate(target)) : clients.openWindow(target);

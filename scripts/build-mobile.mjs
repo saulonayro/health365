@@ -14,11 +14,12 @@ await mkdir(destination, { recursive: true });
 
 const rootEntries = await readdir(root, { withFileTypes: true });
 const staticFiles = rootEntries
-  .filter((entry) => entry.isFile() && (entry.name.endsWith('.html') || ['manifest.json', 'sw.js'].includes(entry.name)))
+  .filter((entry) => entry.isFile() && (entry.name === 'index.html' || ['manifest.json', 'sw.js'].includes(entry.name)))
   .map((entry) => entry.name);
 
 await Promise.all([
   ...staticFiles.map((file) => cp(resolve(root, file), resolve(destination, basename(file)))),
+  cp(resolve(root, 'pages'), resolve(destination, 'pages'), { recursive: true }),
   cp(resolve(root, 'assets'), resolve(destination, 'assets'), { recursive: true })
 ]);
 

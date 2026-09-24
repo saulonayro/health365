@@ -22,7 +22,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
             focus() {}, click() {}, reset() {}, removeChild() {}
         };
     }
-    for (const match of read(page + '.html').matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
+    for (const match of read(`pages/${page}.html`).matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
         const el = element(match[1]);
         el.value = /\bvalue="([^"]*)"/.exec(match[0])?.[1] || '';
         elements.set(el.id, el);
@@ -54,7 +54,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
         console: { log() {}, warn() {}, error(...args) { notices.push(['console-error', ...args]); } },
         URL, URLSearchParams, Date, crypto: webcrypto, setTimeout, clearTimeout, setInterval: () => 1, clearInterval() {},
         Intl, Uint8Array, atob, Blob, AbortSignal,
-        navigator: {}, location: { hash: '', pathname: '/' + page + '.html', href: 'https://example.invalid/' + page + '.html', replace: url => redirects.push(url) },
+        navigator: {}, location: { hash: '', pathname: `/pages/${page}.html`, href: `https://example.invalid/pages/${page}.html`, replace: url => redirects.push(url) },
         document: { body: element(), getElementById: id => elements.get(id) || null, createElement: () => element(),
             querySelector: () => null, querySelectorAll: () => [],
             addEventListener(name, fn) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(fn); } },

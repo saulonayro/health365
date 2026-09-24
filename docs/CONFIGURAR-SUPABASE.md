@@ -4,7 +4,7 @@
 > [o roteiro de instalação](../supabase/sql/README.md) e [as evidências e regras](SQL-HEALTH365-ETAPA-1.md).
 > Não executar a migration antiga. Nenhuma conta hospedada foi alterada pelo assistente.
 
-Este procedimento mantém o Health365 separado de qualquer outro projeto existente na conta compartilhada do ChatGPT. Execute as etapas somente no projeto Supabase criado para o Health365.
+Este procedimento mantém o Health365 separado de qualquer outro projeto. Execute as etapas somente no projeto Supabase criado para o Health365.
 
 ## 1. Confirmar o projeto exclusivo
 
@@ -49,9 +49,9 @@ A chave pública identifica o projeto; a proteção dos dados de cada usuário �
 Em **Authentication > URL Configuration**:
 
 - defina a URL publicada do Health365 como Site URL;
-- adicione `http://localhost:8000/nova-senha.html` durante o desenvolvimento;
-- adicione `https://SEU-DOMINIO/nova-senha.html` na publicação web;
-- adicione também `https://SEU-DOMINIO/entrar.html` e seu equivalente local para confirmação de cadastro.
+- adicione `http://localhost:8000/pages/nova-senha.html` durante o desenvolvimento;
+- adicione `https://SEU-DOMINIO/pages/nova-senha.html` na publicação web;
+- adicione também `https://SEU-DOMINIO/pages/entrar.html` e seu equivalente local para confirmação de cadastro.
 
 Mantenha o provedor de e-mail e senha habilitado. Para a prova de conceito, é aceitável usar confirmação de e-mail; apenas lembre que o cadastro não cria uma sessão imediata enquanto o e-mail não for confirmado.
 
@@ -75,7 +75,7 @@ de contato e o alinhamento de fuso). Teste no navegador; Android fica para uma e
 4. criação e atualização de métricas;
 5. dashboard, histórico e relatórios;
 6. perfil e logout;
-7. `mobile-diagnostico.html`, usando os dois botões de teste.
+7. `pages/mobile-diagnostico.html`, usando os dois botões de teste.
 
 ## Separação de responsabilidades
 
@@ -83,4 +83,4 @@ O código pode continuar sendo alterado nesta tarefa local, enquanto o banco é 
 na sua conta Supabase. Este pacote é para instalação manual limpa; mudanças posteriores
 exigirão migrações incrementais revisadas, sem executar novamente o instalador. Se adotar
 CLI no futuro, primeiro reconciliar o histórico legado; não executar `db push` desta pasta
-como está. Não é necessário conectar sua conta Supabase à conta compartilhada do ChatGPT.
+como está. A administração do Supabase deve permanecer restrita à conta responsável pelo Health365.

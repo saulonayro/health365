@@ -60,7 +60,7 @@ Deno.serve(async request => {
             }, JSON.stringify({
               title: 'Health365 · Lembrete diário',
               body: 'Reserve um momento para registrar suas métricas de hoje.',
-              url: './dashboard.html', tag: 'health365-' + local.date
+              url: './pages/dashboard.html', tag: 'health365-' + local.date
             }), { TTL: 21600, urgency: 'normal', timeout: 10000 });
             counts.sent++;
           } catch (error) {

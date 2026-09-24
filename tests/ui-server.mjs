@@ -4,7 +4,7 @@ import { resolve, extname, sep } from 'node:path';
 
 // Servidor EXCLUSIVO de testes: substitui o SDK por um dublê, nunca se conecta ao Supabase.
 const root = resolve(import.meta.dirname, '..');
-const pages = (await readdir(root)).filter(file => file.endsWith('.html'));
+const pages = ['index.html', ...(await readdir(resolve(root, 'pages'))).filter(file => file.endsWith('.html')).map(file => `pages/${file}`)];
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const server = createServer(async (request, response) => {
   try {
@@ -12,13 +12,14 @@ const server = createServer(async (request, response) => {
     const name = decodeURIComponent(url.pathname).slice(1) || 'index.html';
     const path = resolve(root, name);
     if (request.method !== 'GET' || !path.startsWith(root + sep) ||
-      !(pages.includes(name) || name.startsWith('assets/') || name.startsWith('prototipos/') || name === 'tests/ui-fixture.js')) {
+      !(pages.includes(name) || ['manifest.json', 'sw.js'].includes(name) || name.startsWith('assets/') ||
+        name.startsWith('prototipos/') || name === 'tests/ui-fixture.js')) {
       response.writeHead(404); response.end(); return;
     }
     let content = await readFile(path);
     if (name.endsWith('.html')) {
-      content = content.toString().replace('src="assets/vendor/supabase-js.js"', 'src="tests/ui-fixture.js"')
-        .replace(/<script src="assets\/js\/core\/app.js"><\/script>/g, '')
+      content = content.toString().replace('src="../assets/vendor/supabase-js.js"', 'src="../tests/ui-fixture.js"')
+        .replace(/<script src="\.\.\/assets\/js\/core\/app.js"><\/script>/g, '')
         .replace('<body>', '<body><p style="padding:12px;background:#fff0bd;color:#362b00;margin:0" role="status">TESTE LOCAL · dados fictícios · sem conexão ao banco</p>');
     }
     response.writeHead(200, { 'Content-Type': (mime[extname(name)] || 'application/octet-stream') + '; charset=utf-8',
@@ -26,4 +27,4 @@ const server = createServer(async (request, response) => {
     response.end(content);
   } catch { response.writeHead(404); response.end(); }
 });
-server.listen(4173, '127.0.0.1', () => console.log('Health365 TESTE LOCAL isolado: http://127.0.0.1:4173/dashboard.html'));
+server.listen(4173, '127.0.0.1', () => console.log('Health365 TESTE LOCAL isolado: http://127.0.0.1:4173/pages/dashboard.html'));

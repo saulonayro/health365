@@ -4,24 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Health365</title>
-    <link rel="stylesheet" href="assets/css/dashboard.css">
-    <link rel="stylesheet" href="assets/css/notifications.css">
-    <link rel="stylesheet" href="assets/css/streak-widget.css">
-    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="assets/css/responsive.css">
-    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/notifications.css">
+    <link rel="stylesheet" href="../assets/css/streak-widget.css">
+    <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#0f766e">
-    <script src="assets/vendor/supabase-js.js"></script>
-    <script src="assets/js/core/config.js"></script>
-    <script src="assets/js/core/supabase-client.js"></script>
-    <script src="assets/js/core/data-utils.js"></script>
+    <script src="../assets/vendor/supabase-js.js"></script>
+    <script src="../assets/js/core/config.js"></script>
+    <script src="../assets/js/core/supabase-client.js"></script>
+    <script src="../assets/js/core/data-utils.js"></script>
 </head>
 
 <body>
     
 <div id="notificationContainer" class="notification-container"></div>
-<script src="assets/js/core/icons.js"></script>
-<script src="assets/js/core/notifications.js"></script>
+<script src="../assets/js/core/icons.js"></script>
+<script src="../assets/js/core/notifications.js"></script>
     <header class="dashboard-header">
         <div class="logo">Health365</div>
         <nav class="nav-menu">
@@ -33,7 +33,7 @@
             <a href="mobile-diagnostico.html" class="nav-link">Diagnóstico</a>
         </nav>
         <div class="user-section">
-            <img src="assets/icons/avatar.svg" alt="Avatar" class="user-avatar" id="userAvatar">
+            <img src="../assets/icons/avatar.svg" alt="Avatar" class="user-avatar" id="userAvatar">
             <span class="user-name" id="userName">Usuário</span>
             <button class="logout-btn" onclick="logout()">Sair</button>
         </div>
@@ -54,12 +54,12 @@
 
      
         <section class="metrics-section">
-            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas de Hoje</h2>
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas de Hoje</h2>
             <div class="metrics-grid">
               
                 <div class="metric-card">
                     <div class="metric-header">
-                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bed"></use></svg></span>
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg></span>
                         <h3>Qualidade do Sono</h3>
                     </div>
                     <div class="metric-value" id="sleepMetric">--</div>
@@ -75,7 +75,7 @@
               
                 <div class="metric-card">
                     <div class="metric-header">
-                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg></span>
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg></span>
                         <h3>Alimentação Saudável</h3>
                     </div>
                     <div class="metric-value" id="foodMetric">--</div>
@@ -91,7 +91,7 @@
                 
                 <div class="metric-card">
                     <div class="metric-header">
-                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#dumbbell"></use></svg></span>
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg></span>
                         <h3>Atividade Física</h3>
                     </div>
                     <div class="metric-value" id="exerciseMetric">--</div>
@@ -107,7 +107,7 @@
                 
                 <div class="metric-card">
                     <div class="metric-header">
-                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg></span>
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#drop"></use></svg></span>
                         <h3>Hidratação</h3>
                     </div>
                     <div class="metric-value" id="waterMetric">--</div>
@@ -124,18 +124,18 @@
 
        
         <section class="actions-section">
-            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#target"></use></svg>Ações Rápidas</h2>
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#target"></use></svg>Ações Rápidas</h2>
             <div class="actions-grid">
                 <button class="action-btn" data-action="perfil">
-                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#user"></use></svg></span>
+                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#user"></use></svg></span>
                     <span class="action-text">Ver Perfil Completo</span>
                 </button>
                 <button class="action-btn" data-action="historico">
-                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#chart"></use></svg></span>
+                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#chart"></use></svg></span>
                     <span class="action-text">Ver Histórico</span>
                 </button>
                 <button class="action-btn" data-action="atividade">
-                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#route"></use></svg></span>
+                    <span class="action-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#route"></use></svg></span>
                     <span class="action-text">Iniciar caminhada ou corrida</span>
                 </button>
                 
@@ -144,7 +144,7 @@
 
         
         <section class="weekly-section">
-            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg>Resumo da Semana</h2>
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#trend"></use></svg>Resumo da Semana</h2>
             <div class="weekly-stats">
                 <div class="weekly-card">
                     <h4>Média de Sono</h4>
@@ -221,12 +221,12 @@
         <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
     </div>
 </footer>
-    <script src="assets/js/features/streak.js"></script>
-    <script src="assets/js/features/push-notifications.js"></script>
-    <script src="assets/js/features/streak-widget.js"></script>
-    <script src="assets/js/pages/dashboard.js"></script>
-    <script src="assets/js/core/horizontal-nav-scroll.js"></script>
-    <script src="assets/js/core/app.js"></script>
+    <script src="../assets/js/features/streak.js"></script>
+    <script src="../assets/js/features/push-notifications.js"></script>
+    <script src="../assets/js/features/streak-widget.js"></script>
+    <script src="../assets/js/pages/dashboard.js"></script>
+    <script src="../assets/js/core/horizontal-nav-scroll.js"></script>
+    <script src="../assets/js/core/app.js"></script>
 
 </body>
 </html>

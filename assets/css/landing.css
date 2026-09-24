@@ -99,6 +99,10 @@
 .landing-button-primary:hover { background: var(--brand-gradient-hover); box-shadow: 0 15px 30px rgba(22, 96, 128, .27); }
 .landing-button-secondary { color: #0e6e72; background: rgba(255, 255, 255, .68); border-color: #b8d8d2; }
 .landing-button-secondary:hover { background: #ffffff; }
+.landing-button-install { color: #ffffff; background: #135f82; border-color: #135f82; cursor: pointer; font-family: inherit; }
+.landing-button-install:hover { background: #0f506f; box-shadow: 0 12px 24px rgba(19, 95, 130, .2); }
+.landing-button-install[hidden], .pwa-install-status[hidden] { display: none; }
+.pwa-install-status { margin: .8rem 0 0; color: #486674; font-size: .86rem; }
 
 .hero-panel {
   position: relative;

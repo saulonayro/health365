@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Histórico - Health365</title>
-    <link rel="stylesheet" href="assets/css/historico.css">
-    <link rel="stylesheet" href="assets/css/notifications.css">
-    <link rel="stylesheet" href="assets/css/streak-widget.css">
-    <link rel="stylesheet" href="assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="assets/css/responsive.css">
-    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="../assets/css/historico.css">
+    <link rel="stylesheet" href="../assets/css/notifications.css">
+    <link rel="stylesheet" href="../assets/css/streak-widget.css">
+    <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#0f766e">
-    <script src="assets/vendor/supabase-js.js"></script>
-    <script src="assets/js/core/config.js"></script>
-    <script src="assets/js/core/supabase-client.js"></script>
-    <script src="assets/js/core/data-utils.js"></script>
-    <script src="assets/js/features/push-notifications.js"></script>
+    <script src="../assets/vendor/supabase-js.js"></script>
+    <script src="../assets/js/core/config.js"></script>
+    <script src="../assets/js/core/supabase-client.js"></script>
+    <script src="../assets/js/core/data-utils.js"></script>
+    <script src="../assets/js/features/push-notifications.js"></script>
 </head>
 <body>
     <header class="historico-header">
@@ -28,14 +28,14 @@
             <a href="atividade.html" class="nav-link">Atividade</a>
         </nav>
         <div class="user-section">
-            <img src="assets/icons/avatar.svg" alt="Avatar" class="user-avatar" id="userAvatar">
+            <img src="../assets/icons/avatar.svg" alt="Avatar" class="user-avatar" id="userAvatar">
             <button class="logout-btn" onclick="logout()">Sair</button>
         </div>
     </header>
 
     <main class="historico-main">
         <section class="historico-header-section">
-            <h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#chart"></use></svg>Seu Histórico de Saúde</h1>
+            <h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#chart"></use></svg>Seu Histórico de Saúde</h1>
             <p>Analise seu progresso ao longo do tempo</p>
             
             <div class="filtros">
@@ -49,10 +49,10 @@
 
   
         <section class="estatisticas-section">
-            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg>Estatísticas do Período</h2>
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#trend"></use></svg>Estatísticas do Período</h2>
             <div class="estatisticas-grid">
                 <div class="estatistica-card">
-                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bed"></use></svg></div>
+                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg></div>
                     <div class="estatistica-info">
                         <h3>Média de Sono</h3>
                         <p class="estatistica-valor" id="mediaSono">--</p>
@@ -61,7 +61,7 @@
                 </div>
                 
                 <div class="estatistica-card">
-                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg></div>
+                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg></div>
                     <div class="estatistica-info">
                         <h3>Alimentação</h3>
                         <p class="estatistica-valor" id="mediaAlimentacao">--</p>
@@ -70,7 +70,7 @@
                 </div>
                 
                 <div class="estatistica-card">
-                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#dumbbell"></use></svg></div>
+                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg></div>
                     <div class="estatistica-info">
                         <h3>Exercício</h3>
                         <p class="estatistica-valor" id="mediaExercicio">--</p>
@@ -79,7 +79,7 @@
                 </div>
                 
                 <div class="estatistica-card">
-                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg></div>
+                    <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#drop"></use></svg></div>
                     <div class="estatistica-info">
                         <h3>Hidratação</h3>
                         <p class="estatistica-valor" id="mediaWater">--</p>
@@ -91,17 +91,17 @@
 
      
         <section class="tabela-section">
-            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#clipboard"></use></svg>Registros Diários</h2>
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#clipboard"></use></svg>Registros Diários</h2>
             <div class="tabela-container">
                 <table id="tabelaHistorico">
                     <thead>
                         <tr>
                             <th>Data</th>
-                            <th><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bed"></use></svg> Sono</th>
-                            <th><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#leaf"></use></svg> Alimentação</th>
-                            <th><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#dumbbell"></use></svg> Exercício</th>
-                            <th><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#drop"></use></svg> Água</th>
-                            <th><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#star"></use></svg> Qualidade</th>
+                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg> Sono</th>
+                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg> Alimentação</th>
+                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg> Exercício</th>
+                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#drop"></use></svg> Água</th>
+                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#star"></use></svg> Qualidade</th>
                         </tr>
                     </thead>
                     <tbody id="tabelaCorpo">
@@ -114,24 +114,24 @@
         </section>
 
         <section class="insights-section">
-            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="assets/icons/ui-icons.svg#bulb"></use></svg>Insights do Seu Histórico</h2>
+            <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg>Insights do Seu Histórico</h2>
             <div class="insights-grid" id="insightsContainer">
                 <div class="insight-card">
-                    <div class="insight-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#calendar"></use></svg></div>
+                    <div class="insight-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#calendar"></use></svg></div>
                     <div class="insight-content">
                         <h3>Seus Melhores Dias</h3>
                         <p id="insightMelhoresDias">Analisando seus dados...</p>
                     </div>
                 </div>
                 <div class="insight-card">
-                    <div class="insight-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#trend"></use></svg></div>
+                    <div class="insight-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#trend"></use></svg></div>
                     <div class="insight-content">
                         <h3>Tendências</h3>
                         <p id="insightTendencias">Calculando padrões...</p>
                     </div>
                 </div>
                 <div class="insight-card">
-                    <div class="insight-icon"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons/ui-icons.svg#target"></use></svg></div>
+                    <div class="insight-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#target"></use></svg></div>
                     <div class="insight-content">
                         <h3>Recomendações</h3>
                         <p id="insightRecomendacoes">Gerando sugestões...</p>
@@ -162,12 +162,12 @@
 </footer>
 
 <div id="notificationContainer" class="notification-container"></div>
-    <script src="assets/js/core/icons.js"></script>
-    <script src="assets/js/core/notifications.js"></script>
-    <script src="assets/js/features/streak.js"></script>
-    <script src="assets/js/features/streak-widget.js"></script>
-    <script src="assets/js/pages/historico.js"></script>
-    <script src="assets/js/core/horizontal-nav-scroll.js"></script>
-    <script src="assets/js/core/app.js"></script>
+    <script src="../assets/js/core/icons.js"></script>
+    <script src="../assets/js/core/notifications.js"></script>
+    <script src="../assets/js/features/streak.js"></script>
+    <script src="../assets/js/features/streak-widget.js"></script>
+    <script src="../assets/js/pages/historico.js"></script>
+    <script src="../assets/js/core/horizontal-nav-scroll.js"></script>
+    <script src="../assets/js/core/app.js"></script>
 </body>
 </html>

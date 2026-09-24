@@ -74,7 +74,7 @@ O trabalho imediato é concluir a **Fase 0 — validação de viabilidade mobile
 ## 2. Regras e decisões que devem ser preservadas
 
 - **Health365 e DoceChama são projetos diferentes.** DoceChama pertence ao Cauã, amigo do Saulo. Não usar seu banco, arquivos, credenciais ou configurações como substitutos dos do Health365.
-- A conta original do ChatGPT é compartilhada. A decisão foi continuar o código localmente e permitir que Saulo administre o Supabase em sua própria conta, aplicando os SQLs manualmente. Não é necessário conectar o banco à conversa para desenvolver o código.
+- O código é mantido localmente e o Supabase do Health365 é administrado em uma conta própria, com aplicação manual e controlada dos SQLs.
 - Antes de qualquer operação remota, confirmar com Saulo o projeto Health365 correto. Uma conexão disponível no ambiente não comprova que o projeto pertence a ele.
 - Preservar a versão web. Não mover novamente os HTMLs da raiz sem avaliar URLs, navegação, recuperação de senha e service worker.
 - Não migrar para React, Next.js ou outro framework e não reescrever a aplicação sem aprovação.
@@ -172,7 +172,7 @@ O bucket de avatares está configurado como público. Isso permite leitura públ
 - Projeto `android/` criado e sincronizado.
 - Supabase JS e Chart.js distribuídos em bundles locais, em vez de depender de seus CDNs.
 - Plugin `@capacitor/device` incluído para ler informações do dispositivo, bateria e idioma.
-- Página `mobile-diagnostico.html` criada, com botões para testar Device e Supabase.
+- Página `pages/mobile-diagnostico.html` criada, com botões para testar Device e Supabase.
 - O registro automático do service worker em `assets/js/core/app.js` recebeu uma guarda para ambiente nativo.
 
 Versões fixadas no manifesto: Capacitor core/android/cli **8.5.0**, Device **8.0.3**, Supabase JS **2.112.4**, Chart.js **4.5.1**, esbuild **0.25.12** e pnpm **11.19.0**. Preservar o lockfile e evitar atualizações amplas durante a homologação.
@@ -271,7 +271,7 @@ Testes complementares obrigatórios para confiança na integração:
 
 ### Etapa D — comprovar recurso nativo e fechar a Fase 0
 
-No aplicativo Android instalado, abrir `mobile-diagnostico.html` e executar **Testar recurso nativo**. Registrar resultado com `nativePlatform: true`, `capacitorPlatform: android` e dados retornados pelo plugin Device.
+No aplicativo Android instalado, abrir `pages/mobile-diagnostico.html` e executar **Testar recurso nativo**. Registrar resultado com `nativePlatform: true`, `capacitorPlatform: android` e dados retornados pelo plugin Device.
 
 Somente depois de executar o app e homologar os fluxos, atualizar o relatório com:
 

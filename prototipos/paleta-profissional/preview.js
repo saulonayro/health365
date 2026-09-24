@@ -1,9 +1,9 @@
 (function () {
   const pages = {
-    dashboard: '../../dashboard.html',
-    login: '../../entrar.html',
-    perfil: '../../perfil.html',
-    relatorios: '../../relatorios.html'
+    dashboard: '../../pages/dashboard.html',
+    login: '../../pages/entrar.html',
+    perfil: '../../pages/perfil.html',
+    relatorios: '../../pages/relatorios.html'
   };
 
   const page = new URLSearchParams(window.location.search).get('pagina') || 'dashboard';

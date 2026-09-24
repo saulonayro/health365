@@ -6,7 +6,10 @@ import { transform } from 'esbuild';
 const root = resolve(import.meta.dirname, '..');
 const read = path => readFileSync(resolve(root, path), 'utf8');
 const walk = path => readdirSync(path, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(join(path, entry.name)) : [join(path, entry.name)]);
-const pages = readdirSync(root).filter(name => name.endsWith('.html'));
+const pages = [
+    'index.html',
+    ...readdirSync(resolve(root, 'pages')).filter(name => name.endsWith('.html')).map(name => `pages/${name}`)
+];
 const voids = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 for (const page of pages) {
     const html = read(page).replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '<$1></$1>');

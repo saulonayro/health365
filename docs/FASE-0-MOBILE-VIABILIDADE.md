@@ -20,7 +20,7 @@ O `Capacitor Doctor` aprovou as versões instaladas (`cli`, `core` e `android` 8
 - O Capacitor 8 usa `dist/` como `webDir` e mantém o identificador `com.health365.app`.
 - O projeto nativo foi criado em `android/`.
 - O plugin Device implementa a prova de comunicação JavaScript ↔ recurso nativo.
-- A página `mobile-diagnostico.html` testa a ponte nativa e a disponibilidade do Supabase sem integrar Health Connect ou HealthKit.
+- A página `pages/mobile-diagnostico.html` testa a ponte nativa e a disponibilidade do Supabase sem integrar Health Connect ou HealthKit.
 
 ## 2. Alterações necessárias
 

@@ -12,7 +12,7 @@
     }
     async function registration() {
         if (!supported()) throw new Error('Push web exige navegador compatível e HTTPS. Push nativo ainda não foi implementado.');
-        await navigator.serviceWorker.register('./sw.js');
+        await navigator.serviceWorker.register('../sw.js');
         let timer;
         try {
             return await Promise.race([navigator.serviceWorker.ready,
@@ -65,7 +65,7 @@
         },
         async disable() {
             if (!supported()) return;
-            const reg = await navigator.serviceWorker.getRegistration('./');
+            const reg = await navigator.serviceWorker.getRegistration('../');
             const subscription = await reg?.pushManager.getSubscription();
             if (!subscription) return;
             const user = await Health365Auth.currentUser();
