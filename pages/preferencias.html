@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Preferências e acessibilidade | Health365</title>
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+  <script src="../assets/js/core/preferences.js"></script>
+  <script defer src="../assets/vendor/supabase-js.js"></script>
+  <script defer src="../assets/js/core/config.js"></script>
+  <script defer src="../assets/js/core/supabase-client.js"></script>
+  <script defer src="../assets/js/mobile/local-notifications.js"></script>
+  <script defer src="../assets/js/features/prisma-client.js"></script>
+  <script defer src="../assets/js/features/engagement.js"></script>
+  <script defer src="../assets/js/pages/preferences.js"></script>
+</head>
+<body><main class="settings-page">
+  <a href="dashboard.html">Voltar ao início</a>
+  <h1>Preferências e acessibilidade</h1>
+  <p>A aparência é salva neste dispositivo. As opções da Prisma ficam vinculadas à sua conta.</p>
+  <form id="appearance-form" novalidate>
+    <fieldset><legend>Aparência</legend>
+      <label for="theme">Tema</label><select id="theme"><option value="system">Seguir o dispositivo</option><option value="light">Claro</option><option value="dark">Noturno</option></select>
+      <label for="text-scale">Tamanho dos textos</label><select id="text-scale"><option value="1">Padrão (100%)</option><option value="1.25">Ampliado (125%)</option><option value="1.5">Grande (150%)</option><option value="2">Muito grande (200%)</option></select>
+      <label><input id="reduce-motion" type="checkbox"> Reduzir animações</label>
+      <p>O modo sono aplica o tema noturno enquanto estiver ativo, sem apagar esta preferência.</p>
+    </fieldset><button type="submit">Salvar aparência</button>
+    <p id="appearance-status" class="settings-status" role="status"></p>
+  </form>
+  <form id="prisma-form" novalidate>
+    <fieldset id="prisma-fields" disabled><legend>Prisma e privacidade</legend>
+      <label for="nickname">Como quer chamar a Prisma?</label><input id="nickname" maxlength="32" value="Prisma" aria-describedby="prisma-status">
+      <label for="interests">Interesses (sem dados pessoais ou clínicos)</label><input id="interests" maxlength="240" aria-describedby="prisma-status">
+      <label><input id="memory" type="checkbox"> Salvar conversas e usar as últimas 6 interações como contexto</label>
+      <label for="retention">Conservar conversas por</label><select id="retention"><option value="90">90 dias</option><option value="30">30 dias</option></select>
+      <label><input id="progress-sharing" type="checkbox"> Autorizar envio à Groq de resumo das metas e sequência, sem nome, e-mail ou medidas corporais</label>
+      <label><input id="inactivity" type="checkbox"> Lembrete no Android após 14 dias sem abrir o aplicativo nem registrar metas</label>
+      <p>Memória e resumo só serão enviados à Groq nas perguntas em que você autorizar. Lembretes Android dependem da permissão do aparelho.</p>
+      <button type="submit">Salvar preferências da Prisma</button>
+      <button type="button" id="clear-memory">Apagar conversas salvas</button>
+    </fieldset>
+    <p id="prisma-status" class="settings-status" role="status">Carregando preferências da conta…</p>
+  </form>
+  <dialog id="clear-dialog" aria-labelledby="clear-title"><h2 id="clear-title">Apagar conversas salvas?</h2><p>Isso remove todas as conversas da Prisma desta conta. Não pode ser desfeito.</p><form method="dialog" novalidate><button value="cancel" autofocus>Cancelar</button><button value="delete">Apagar conversas</button></form></dialog>
+  <p><a href="prisma.html">Pedir ajuda à Prisma</a> · <a href="dashboard.html#sleep-panel">Abrir modo sono</a></p>
+</main><script type="module" src="../assets/js/features/sleep-mode.js"></script></body></html>

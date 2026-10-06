@@ -31,7 +31,13 @@
         const uses = root.matches?.('use') ? [root] : [...(root.querySelectorAll?.('use[href*="ui-icons.svg#"]') || [])];
         uses.forEach((use) => {
             const key = (use.getAttribute('href') || '').split('#').pop();
-            if (paths[key]) use.parentElement.innerHTML = paths[key];
+            if (paths[key]) {
+                const svg = use.parentElement;
+                // Ao substituir o <use>, o viewBox do <symbol> externo se perde.
+                // Preserva a escala e o centro do desenho em qualquer tamanho CSS.
+                if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 24 24');
+                svg.innerHTML = paths[key];
+            }
         });
     }
 

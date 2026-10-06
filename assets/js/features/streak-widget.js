@@ -49,11 +49,27 @@
         panel.querySelector('#streakClose').addEventListener('click', () => togglePanel(badge, false));
         panel.querySelector('#streakPushToggle').addEventListener('click', togglePush);
         panel.querySelector('#streakReminderTime').addEventListener('change', async event => {
-            if (document.getElementById('streakPushToggle').dataset.enabled !== 'true') return;
-            event.target.disabled = true;
-            try { await Health365Push.enable(event.target.value); notifications.success('Horário atualizado.'); }
+            const input = event.target;
+            const toggle = document.getElementById('streakPushToggle');
+            if (!input.value) {
+                if (toggle.dataset.enabled !== 'true') return;
+                input.disabled = true;
+                try {
+                    await Health365Push.disable();
+                    notifications.success('Horário removido e lembrete desativado.');
+                } catch (error) {
+                    notifications.error(error.message, 'Lembrete não desativado');
+                } finally {
+                    input.disabled = false;
+                    await updatePushStatus();
+                }
+                return;
+            }
+            if (toggle.dataset.enabled !== 'true') return;
+            input.disabled = true;
+            try { await Health365Push.enable(input.value); notifications.success('Horário atualizado.'); }
             catch (error) { notifications.error(error.message, 'Horário não salvo'); }
-            finally { event.target.disabled = false; await updatePushStatus(); }
+            finally { input.disabled = false; await updatePushStatus(); }
         });
     }
 
@@ -107,25 +123,36 @@
             const current = await Health365Push.status();
             button.disabled = !current.supported;
             if (current.reminderTime) document.getElementById('streakReminderTime').value = current.reminderTime;
-            button.textContent = current.enabled ? 'Desativar notificações' : 'Ativar notificações';
+            button.textContent = current.enabled ? 'Desativar lembrete' : 'Ativar lembrete';
             button.dataset.enabled = String(current.enabled);
-            status.textContent = current.supported ? (current.enabled ? 'Lembretes ativos.' : 'Lembretes desativados.') : 'Push web incompatível neste ambiente; push nativo pendente.';
+            button.dataset.channel = current.channel || 'web';
+            if (!current.supported) {
+                status.textContent = 'Notificações indisponíveis neste ambiente. No navegador, use HTTPS; no Android, instale uma versão sincronizada do app.';
+            } else if (current.channel === 'local') {
+                status.textContent = current.enabled
+                    ? `Lembrete local diário ativo às ${current.reminderTime || '20:00'}. O Android pode entregá-lo com pequeno atraso.`
+                    : 'Lembrete local do aparelho desativado.';
+            } else {
+                status.textContent = current.enabled ? 'Push web diário ativo.' : 'Push web diário desativado.';
+            }
         } catch (error) {
-            status.textContent = error.message;
+            status.textContent = error.message || 'Não foi possível consultar as notificações.';
+            button.disabled = true;
         }
     }
 
     async function togglePush(event) {
         const button = event.currentTarget;
+        const wasEnabled = button.dataset.enabled === 'true';
         button.disabled = true;
         try {
-            if (button.dataset.enabled === 'true') await Health365Push.disable();
+            if (wasEnabled) await Health365Push.disable();
             else await Health365Push.enable(document.getElementById('streakReminderTime').value);
-            await updatePushStatus();
+            notifications?.success(wasEnabled ? 'Lembrete desativado.' : 'Lembrete configurado.');
         } catch (error) {
             notifications?.error(error.message, 'Notificações');
         } finally {
-            button.disabled = false;
+            await updatePushStatus();
         }
     }
 

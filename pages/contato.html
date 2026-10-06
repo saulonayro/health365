@@ -7,12 +7,15 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/notifications.css">
     <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/vendor/supabase-js.js"></script>
   <script src="../assets/js/core/config.js"></script>
   <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
+    <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/js/core/preferences.js"></script>
 </head>
 <body>
   <a class="page-back" href="dashboard.html" aria-label="Voltar ao dashboard">
@@ -36,7 +39,7 @@
         <input type="email" id="email" placeholder="seuemail@exemplo.com" required>
 
         <label for="mensagem">Mensagem</label>
-        <textarea id="mensagem" maxlength="5000" rows="4" minlength="10" placeholder="Escreva sua mensagem..." required></textarea>
+        <textarea class="resize-none" id="mensagem" maxlength="5000" rows="4" minlength="10" placeholder="Escreva sua mensagem..." required></textarea>
 
         <button type="submit">Enviar</button>
       </form>

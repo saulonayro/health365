@@ -7,14 +7,17 @@
     <link rel="stylesheet" href="../assets/css/onboarding.css">
     <link rel="stylesheet" href="../assets/css/notifications.css">
     <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#0f766e">
     <script src="../assets/vendor/supabase-js.js"></script>
     <script src="../assets/js/core/config.js"></script>
     <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
+    <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/js/core/preferences.js"></script>
 </head>
 <body>
     <div class="onboarding-container">
@@ -118,7 +121,7 @@
 
                 <div class="form-group">
                     <label for="bio">Biografia</label>
-                    <textarea id="bio" maxlength="1000" rows="3" placeholder="Conte um pouco sobre você..."></textarea>
+                    <textarea class="resize-none" id="bio" maxlength="1000" rows="3" placeholder="Conte um pouco sobre você..."></textarea>
                 </div>
 
                 <div class="btn-container">

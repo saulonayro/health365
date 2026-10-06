@@ -31,14 +31,14 @@ body {
 }
 
 .login-container h2 {
-  font-size: 28px;
+  font-size: 1.75rem;
   margin-bottom: 10px;
   color: #2c3e50;
   font-weight: 700;
 }
 
 .login-container p {
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin-bottom: 25px;
   color: #7f8c8d;
 }
@@ -53,7 +53,7 @@ body {
 .login-container label {
   text-align: left;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #2c3e50;
 }
@@ -63,7 +63,7 @@ body {
   border-radius: 12px;
   border: 2px solid #e8f5e8;
   margin-bottom: 20px;
-  font-size: 16px;
+  font-size: 1rem;
   outline: none;
   transition: all 0.3s;
   background: #f8fdf8;
@@ -83,7 +83,7 @@ body {
   border-radius: 12px;
   cursor: pointer;
   color: white;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   transition: all 0.3s;
   margin-top: 10px;
@@ -109,7 +109,7 @@ body {
 .registrar-link {
   text-align: center;
   margin-top: 25px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #7f8c8d;
 }
 
@@ -123,6 +123,80 @@ body {
 .registrar-link a:hover {
   color: #27ae60;
   text-decoration: underline;
+}
+
+.auth-captcha {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+.auth-captcha[hidden] { display: none; }
+
+@media (max-width: 480px) {
+  .login-container { padding: 30px 20px; }
+}
+
+.auth-captcha-status {
+  margin: 0;
+  color: #64748b;
+  font-size: .8rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 12px;
+  color: #718096;
+  font-size: 0.875rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #d8e2e8;
+}
+
+.google-auth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0 !important;
+  border: 0;
+  background: transparent;
+}
+
+.google-auth-button[hidden] { display: none; }
+.google-auth-button [data-google-web-button] { display: flex; justify-content: center; min-width: 0; }
+
+.google-auth-native-button {
+  width: min(100%, 400px);
+  min-height: 44px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2937;
+  font: 600 15px Arial, sans-serif;
+  cursor: pointer;
+}
+
+.google-auth-native-button:disabled { opacity: .7; cursor: wait; }
+.google-auth-native-button[hidden] { display: none; }
+
+.auth-provider-status {
+  min-height: 0;
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: .85rem;
+  line-height: 1.45;
 }
 
 

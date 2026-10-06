@@ -76,6 +76,7 @@ async function checkAuth() {
 async function loadUserData(userId, profile) {
     try {
         userProfile = profile;
+        window.dispatchEvent(new CustomEvent('health365:sleep-goal', { detail: { hours: profile.meta_sono || 8 } }));
 
 
         updateUserInfo(userProfile);
@@ -110,6 +111,7 @@ async function loadMetricasHoje(userId) {
     metricasHoje = Health365Data.metrics(data || {});
     updateDashboard();
     await updateWeeklySummary();
+    window.dispatchEvent(new CustomEvent('health365:metric-saved'));
 }
 
 

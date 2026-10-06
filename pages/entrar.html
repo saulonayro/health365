@@ -7,14 +7,18 @@
     <link rel="stylesheet" href="../assets/css/entrar.css">
     <link rel="stylesheet" href="../assets/css/notifications.css">
     <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#0f766e">
     <script src="../assets/vendor/supabase-js.js"></script>
     <script src="../assets/js/core/config.js"></script>
     <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
+    <script src="../assets/js/mobile/local-notifications.js"></script>
+    <script src="../assets/js/mobile/google-login.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/js/core/preferences.js"></script>
 </head>
 <body>
     <div class="login-container">
@@ -28,8 +32,18 @@
             <label for="senhaLogin">Senha</label>
             <input type="password" id="senhaLogin" placeholder="Sua senha" required>
 
+            <div id="loginCaptcha" class="auth-captcha" aria-label="Verificação de segurança" hidden></div>
+            <p id="loginCaptchaStatus" class="auth-captcha-status" role="status" aria-live="polite" hidden></p>
+
             <button type="submit">Entrar na Conta</button>
         </form>
+
+        <div class="auth-divider" aria-hidden="true"><span>ou</span></div>
+        <div id="loginGoogleButton" class="google-auth-button" data-google-sign-in hidden>
+            <div data-google-web-button></div>
+            <button type="button" class="google-auth-native-button" data-google-native-button hidden>Continuar com Google</button>
+        </div>
+        <p id="googleAuthStatus" class="auth-provider-status" role="status" aria-live="polite"></p>
 
         <div class="registrar-link">
             Não tem conta? <a href="registro.html">Crie uma agora</a>
@@ -61,7 +75,9 @@
 
     <div id="notificationContainer" class="notification-container"></div>
     <script src="../assets/js/core/notifications.js"></script>
+    <script src="../assets/js/core/auth-captcha.js"></script>
     <script src="../assets/js/auth/entrar.js"></script>
+    <script src="../assets/js/auth/google-login.js"></script>
     <script src="../assets/js/core/app.js"></script>
 </body>
 </html>

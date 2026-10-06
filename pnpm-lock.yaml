@@ -17,6 +17,12 @@ importers:
       '@capacitor/device':
         specifier: 8.0.3
         version: 8.0.3(@capacitor/core@8.5.0)
+      '@capacitor/local-notifications':
+        specifier: 8.3.1
+        version: 8.3.1(@capacitor/core@8.5.0)
+      '@capgo/capacitor-social-login':
+        specifier: 8.5.11
+        version: 8.5.11(@capacitor/core@8.5.0)
       '@supabase/supabase-js':
         specifier: 2.112.4
         version: 2.112.4
@@ -51,6 +57,16 @@ packages:
 
   '@capacitor/device@8.0.3':
     resolution: {integrity: sha512-rliPCCZwxtjU6200jJNDAsQhioyozV3fGgiP+NgRqtDOI7i+Jdz+DYNwEup+3MGZZ4NEmkuFaBeWLM3T01vJRg==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
+
+  '@capacitor/local-notifications@8.3.1':
+    resolution: {integrity: sha512-F7zu/+p/mIR958YP4axOkeI5hBKRaXDyYjbNPrAil2wWfd7OxScPSTvP9t85NpQ0eULVRu0/sntoxOg6ck477A==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
+
+  '@capgo/capacitor-social-login@8.5.11':
+    resolution: {integrity: sha512-h0szoRXZNiaCxGgnmeJ1FUORWCX5Qij3IjGilxNSv2/Y/leRVqGezpZT+T1LIBeYBLuq+kujagGqN0LJYQZEFw==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
@@ -716,6 +732,15 @@ snapshots:
   '@capacitor/device@8.0.3(@capacitor/core@8.5.0)':
     dependencies:
       '@capacitor/core': 8.5.0
+
+  '@capacitor/local-notifications@8.3.1(@capacitor/core@8.5.0)':
+    dependencies:
+      '@capacitor/core': 8.5.0
+
+  '@capgo/capacitor-social-login@8.5.11(@capacitor/core@8.5.0)':
+    dependencies:
+      '@capacitor/core': 8.5.0
+      tslib: 2.8.1
 
   '@esbuild/aix-ppc64@0.25.12':
     optional: true

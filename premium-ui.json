@@ -1,0 +1,14 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["pages", "assets/css", "assets/js"],
+  "locale": "pt-BR",
+  "canonicalMap": "UX-CONTRACT.md",
+  "ownership": { "Select/Listbox": "native", "Date": "native" },
+  "commands": {
+    "unit": "node tests/smoke.mjs && node --test tests/*.test.mjs",
+    "sql": "node tests/sql/prisma.mjs",
+    "build": "node scripts/build-mobile.mjs",
+    "package": "node tests/integrity.mjs"
+  },
+  "evidence": { "failurePaths": "tests/preferences.test.mjs" }
+}

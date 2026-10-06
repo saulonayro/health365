@@ -60,9 +60,45 @@ async function testSupabase() {
   }
 }
 
+async function testNotification() {
+  setResult('notificationResult', 'Verificando permissão…', 'pending');
+  try {
+    const localNotifications = window.Health365LocalNotifications;
+    if (!localNotifications) throw new Error('Plugin de notificações não carregado. Gere novamente o build Android.');
+    const current = await localNotifications.checkPermissions();
+    const permission = current.display === 'granted' ? current : await localNotifications.requestPermissions();
+    if (permission.display !== 'granted') throw new Error('Permissão de notificação não concedida.');
+    if (Capacitor.getPlatform() === 'android') {
+      await localNotifications.createChannel({
+        id: 'health365_reminders',
+        name: 'Lembretes do Health365',
+        description: 'Lembretes configurados por você.',
+        importance: 3,
+        visibility: 1
+      });
+    }
+    const scheduledFor = new Date(Date.now() + 8000);
+    await localNotifications.schedule({ notifications: [{
+      id: 36502,
+      title: 'Teste de notificação · Health365',
+      body: 'Se esta mensagem apareceu, o aparelho conseguiu exibir uma notificação local.',
+      channelId: Capacitor.getPlatform() === 'android' ? 'health365_reminders' : undefined,
+      schedule: { at: scheduledFor },
+      isExactNotification: false
+    }] });
+    const result = { permission: permission.display, scheduledFor: scheduledFor.toISOString(), exactAlarmPermission: false };
+    setResult('notificationResult', result);
+    return result;
+  } catch (error) {
+    setResult('notificationResult', error.message, 'error');
+    throw error;
+  }
+}
+
 window.Health365MobileDiagnostic = Object.freeze({
   testNativeBridge,
-  testSupabase
+  testSupabase,
+  testNotification
 });
 
 document.getElementById('testNativeButton')?.addEventListener('click', () => {
@@ -71,4 +107,8 @@ document.getElementById('testNativeButton')?.addEventListener('click', () => {
 
 document.getElementById('testSupabaseButton')?.addEventListener('click', () => {
   testSupabase().catch(() => undefined);
+});
+
+document.getElementById('testNotificationButton')?.addEventListener('click', () => {
+  testNotification().catch(() => undefined);
 });

@@ -1,4 +1,5 @@
 const form = document.getElementById("formEntrar");
+Health365Captcha.mount('loginCaptcha').catch(error => notifications.error(error.message, 'Verificação de segurança'));
 
 
 async function checkExistingSession() {
@@ -34,9 +35,11 @@ form.addEventListener("submit", async (e) => {
     button.disabled = true;
 
     try {
+        const captchaToken = await Health365Captcha.token();
+        const credentials = { email, password: senha };
+        if (captchaToken) credentials.options = { captchaToken };
         const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password: senha
+            ...credentials
         });
 
         if (error) {
@@ -91,6 +94,8 @@ form.addEventListener("submit", async (e) => {
         
         button.textContent = originalText;
         button.disabled = false;
+    } finally {
+        await Health365Captcha.reset();
     }
 });
 

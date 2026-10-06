@@ -54,11 +54,13 @@ body {
     display: flex;
     gap: clamp(0.6rem, 1.5vw, 1.5rem);
     overflow-x: auto;
-    scrollbar-width: none;
+    scrollbar-width: auto;
+    scrollbar-color: rgb(255 255 255 / 65%) transparent;
 }
 
 .nav-menu::-webkit-scrollbar {
-    display: none;
+    display: block;
+    height: 4px;
 }
 
 .nav-link {

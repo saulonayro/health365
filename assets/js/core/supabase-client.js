@@ -21,7 +21,7 @@
     );
 
     window.Health365Recovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
-    const privatePages = ['dashboard.html', 'perfil.html', 'historico.html', 'relatorios.html', 'atividade.html', 'onboarding.html'];
+    const privatePages = ['dashboard.html', 'perfil.html', 'historico.html', 'relatorios.html', 'atividade.html', 'onboarding.html', 'prisma.html'];
     const privatePage = privatePages.some(page => window.location.pathname.endsWith('/' + page));
     let sessionUserId = null;
     window.supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -88,6 +88,10 @@
         },
 
         async signOut() {
+            await window.Health365Engagement?.cancel();
+            if (window.Capacitor?.isNativePlatform?.() && window.Health365LocalNotifications) {
+                await window.Health365LocalNotifications.cancel({ notifications: [{ id: 36503 }] });
+            }
             // Desvincular lembretes deste navegador antes de permitir troca de conta.
             if (window.Health365Push?.supported) await window.Health365Push.disable();
             const { error } = await window.supabaseClient.auth.signOut({ scope: 'local' });

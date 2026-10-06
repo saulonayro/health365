@@ -8,7 +8,7 @@ import {
   markGoalAnnounced,
   parsePrototypeState,
   sessionSnapshot
-} from '../prototipos/modo-sono-engine.js';
+} from '../assets/js/features/sleep-engine.js';
 
 test('modo sono calcula andamento antes e depois da meta', () => {
   const session = createSession({ now: 1_000, goalMs: 10_000, id: 'test-1' });

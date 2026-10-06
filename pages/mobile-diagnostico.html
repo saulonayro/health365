@@ -6,12 +6,15 @@
   <title>Diagnóstico Mobile · Health365</title>
   <link rel="stylesheet" href="../assets/css/mobile-diagnostic.css">
     <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/vendor/supabase-js.js"></script>
   <script src="../assets/js/core/config.js"></script>
   <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
+    <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/js/core/preferences.js"></script>
 </head>
 <body>
   <main class="diagnostic-shell">
@@ -35,6 +38,13 @@
       <p>Lê plataforma, modelo, sistema, WebView, bateria e idioma pelo plugin oficial Device.</p>
       <button id="testNativeButton" type="button">Testar recurso nativo</button>
       <pre id="nativeResult" aria-live="polite">Ainda não testado.</pre>
+    </section>
+
+    <section class="diagnostic-card">
+      <h2>Notificações do aparelho</h2>
+      <p>Agenda uma notificação local de teste para alguns segundos depois. A permissão só será solicitada ao tocar no botão.</p>
+      <button id="testNotificationButton" type="button">Testar notificação</button>
+      <pre id="notificationResult" aria-live="polite">Ainda não testado.</pre>
     </section>
 
     <section class="diagnostic-card">

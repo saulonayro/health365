@@ -169,11 +169,107 @@ test('gravação falha mantém modal e libera botão para nova tentativa', async
     assert.equal(h.elements.get('metricModal').style.display, 'block');
     assert.equal(form.button.disabled, false); assert.equal(h.notices.some(n => n[0] === 'success'), false);
 });
-test('push nativo é marcado como não implementado sem pedir permissão web', async () => {
-    const h = harness(); h.context.Capacitor = { isNativePlatform: () => true };
+test('lembrete Android agenda diariamente no horário local, pede permissão por ação e pode ser removido', async () => {
+    const h = harness();
+    const scheduled = [], cancelled = [];
+    let permissionRequests = 0;
+    let permissionState = 'prompt';
+    const pending = [];
+    h.context.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android' };
+    h.context.Health365LocalNotifications = {
+        checkPermissions: async () => ({ display: permissionState }),
+        requestPermissions: async () => { permissionRequests += 1; permissionState = 'granted'; return { display: permissionState }; },
+        createChannel: async options => scheduled.push(['channel', options]),
+        cancel: async options => { cancelled.push(options); pending.length = 0; },
+        schedule: async options => { scheduled.push(['schedule', options]); pending.push(...options.notifications); },
+        getPending: async () => ({ notifications: pending }),
+        areEnabled: async () => ({ value: true })
+    };
     h.load('assets/js/features/push-notifications.js');
-    assert.equal((await h.context.Health365Push.status()).supported, false);
-    await assert.rejects(h.context.Health365Push.enable('20:00'), /nativo/);
+    assert.equal((await h.context.Health365Push.status()).enabled, false);
+    assert.equal(permissionRequests, 0);
+    await h.context.Health365Push.enable('20:30');
+    assert.equal(permissionRequests, 1);
+    const scheduledReminder = scheduled.find(entry => entry[0] === 'schedule')[1].notifications[0];
+    assert.equal(scheduledReminder.id, 36501);
+    assert.deepEqual(JSON.parse(JSON.stringify(scheduledReminder.schedule)), { on: { hour: 20, minute: 30, second: 0 } });
+    assert.equal(scheduledReminder.isExactNotification, false);
+    assert.equal((await h.context.Health365Push.status()).enabled, true);
+    assert.equal((await h.context.Health365Push.status()).reminderTime, '20:30');
+    await h.context.Health365Push.disable();
+    assert.equal(cancelled.at(-1).notifications[0].id, 36501);
+    assert.equal((await h.context.Health365Push.status()).enabled, false);
+});
+test('status migra lembrete legado que repetia pelo intervalo até o primeiro disparo', async () => {
+    const h = harness();
+    const scheduled = [], cancelled = [];
+    const pending = [{ id: 36501, schedule: { at: new Date(Date.now() + 120_000), repeats: true } }];
+    h.context.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android' };
+    h.context.localStorage.setItem('health365:daily-reminder:user-a', JSON.stringify({ time: '17:45' }));
+    h.context.Health365LocalNotifications = {
+        checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }),
+        createChannel: async options => scheduled.push(['channel', options]),
+        cancel: async options => { cancelled.push(options); pending.length = 0; },
+        schedule: async options => { scheduled.push(['schedule', options]); pending.push(...options.notifications); },
+        getPending: async () => ({ notifications: pending }), areEnabled: async () => ({ value: true })
+    };
+    h.load('assets/js/features/push-notifications.js');
+
+    const status = await h.context.Health365Push.status();
+    const replacement = scheduled.find(entry => entry[0] === 'schedule')[1].notifications[0];
+    assert.equal(cancelled.length, 1);
+    assert.deepEqual(JSON.parse(JSON.stringify(replacement.schedule)), { on: { hour: 17, minute: 45, second: 0 } });
+    assert.equal(status.enabled, true);
+    assert.equal(status.reminderTime, '17:45');
+    assert.equal(JSON.parse(h.context.localStorage.getItem('health365:daily-reminder:user-a')).scheduleVersion, 2);
+});
+test('teste nativo agenda uma notificação única para alguns segundos depois', async () => {
+    const h = harness(); let requestCount = 0; let notification;
+    h.context.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android' };
+    h.context.Health365LocalNotifications = {
+        checkPermissions: async () => ({ display: 'prompt' }),
+        requestPermissions: async () => { requestCount += 1; return { display: 'granted' }; },
+        createChannel: async () => {}, cancel: async () => {},
+        schedule: async options => { notification = options.notifications[0]; }
+    };
+    h.load('assets/js/features/push-notifications.js');
+    const before = Date.now();
+    const result = await h.context.Health365Push.test();
+    assert.equal(requestCount, 1);
+    assert.equal(notification.id, 36502);
+    assert.ok(notification.schedule.at.getTime() >= before + 7900);
+    assert.equal(notification.schedule.repeats, undefined);
+    assert.equal(result.channel, 'local');
+});
+test('limpar o horário desativa o lembrete e não tenta salvar valor vazio', async () => {
+    const h = harness();
+    const header = h.context.document.createElement('header');
+    let panel;
+    h.context.document.querySelector = selector => selector === 'header' ? header : null;
+    h.context.document.body.appendChild = child => { panel = child; };
+    h.load('assets/js/features/streak-widget.js');
+    const status = h.context.document.createElement('small');
+    let controls;
+    let disabled = false;
+    h.context.document.getElementById = id => id === 'streakPushToggle' || id === 'streakReminderTime' ? controls
+        : id === 'streakPushStatus' ? status : null;
+    h.context.Health365Push = {
+        supported: true,
+        disable: async () => { disabled = true; },
+        enable: async () => { throw new Error('não deve tentar salvar o horário vazio'); },
+        status: async () => disabled
+            ? { supported: true, enabled: false, channel: 'local' }
+            : { supported: true, enabled: true, reminderTime: '20:00', channel: 'local' }
+    };
+    await h.ready();
+    controls = panel.button;
+    controls.dataset.enabled = 'true';
+    controls.value = '';
+    await controls.events.get('change')({ target: controls });
+    assert.equal(disabled, true);
+    assert.equal(controls.value, '');
+    assert.equal(controls.dataset.enabled, 'false');
+    assert.equal(h.notices.some(notice => notice[0] === 'error'), false);
 });
 test('Edge Function não autoriza secrets ausentes e valida janelas/fusos/endpoints', () => {
     assert.equal(isAuthorized(undefined, null, undefined, undefined), false);

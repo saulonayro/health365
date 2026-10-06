@@ -34,6 +34,16 @@ await Promise.all([
     ...common,
     entryPoints: [resolve(root, 'src', 'mobile', 'native-diagnostic.js')],
     outfile: resolve(mobileOutputDirectory, 'native-diagnostic.js')
+  }),
+  build({
+    ...common,
+    entryPoints: [resolve(root, 'src', 'mobile', 'local-notifications-bridge.js')],
+    outfile: resolve(mobileOutputDirectory, 'local-notifications.js')
+  }),
+  build({
+    ...common,
+    entryPoints: [resolve(root, 'src', 'mobile', 'google-login-bridge.js')],
+    outfile: resolve(mobileOutputDirectory, 'google-login.js')
   })
 ]);
 

@@ -8,12 +8,15 @@
     <link rel="stylesheet" href="../assets/css/entrar.css">
     <link rel="stylesheet" href="../assets/css/notifications.css">
     <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
     <script src="../assets/vendor/supabase-js.js"></script>
     <script src="../assets/js/core/config.js"></script>
     <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
+    <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/js/core/preferences.js"></script>
 </head>
 <body>
     <main class="login-container">
@@ -22,12 +25,15 @@
         <form id="formRecuperarSenha">
             <label for="emailRecuperacao">E-mail</label>
             <input type="email" id="emailRecuperacao" autocomplete="email" required>
+            <div id="recoveryCaptcha" class="auth-captcha" aria-label="Verificação de segurança" hidden></div>
+            <p id="recoveryCaptchaStatus" class="auth-captcha-status" role="status" aria-live="polite" hidden></p>
             <button type="submit">Enviar link</button>
         </form>
         <div class="registrar-link"><a href="entrar.html">Voltar ao login</a></div>
     </main>
     <div id="notificationContainer" class="notification-container"></div>
     <script src="../assets/js/core/notifications.js"></script>
+    <script src="../assets/js/core/auth-captcha.js"></script>
     <script src="../assets/js/auth/recuperar-senha.js"></script>
 </body>
 </html>

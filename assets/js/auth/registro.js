@@ -1,4 +1,5 @@
 const form = document.getElementById("formRegistro");
+Health365Captcha.mount('signupCaptcha').catch(error => notifications.error(error.message, 'Verificação de segurança'));
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -42,6 +43,7 @@ form.addEventListener("submit", async (e) => {
     button.disabled = true;
 
     try {
+        const captchaToken = await Health365Captcha.token();
         const { data, error } = await supabaseClient.auth.signUp({
             email,
             password: senha,
@@ -49,7 +51,8 @@ form.addEventListener("submit", async (e) => {
                 ...(window.Capacitor?.isNativePlatform?.() ? {} : { emailRedirectTo: new URL('entrar.html', window.location.href).href }),
                 data: {
                     nome: nome
-                }
+                },
+                ...(captchaToken ? { captchaToken } : {})
             }
         });
 
@@ -83,5 +86,7 @@ form.addEventListener("submit", async (e) => {
         
         button.textContent = originalText;
         button.disabled = false;
+    } finally {
+        await Health365Captcha.reset();
     }
 });

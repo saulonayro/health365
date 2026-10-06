@@ -9,6 +9,7 @@ export const read = path => readFileSync(resolve(root, path), 'utf8');
 // Dublê mínimo, deliberadamente sem banco, rede ou navegador. IDs vêm do HTML real.
 export function harness(page = 'dashboard', resolver = () => ({ data: null, error: null })) {
     const calls = [], notices = [], redirects = [], elements = new Map(), listeners = new Map();
+    const storedValues = new Map();
     function element(id = '') {
         const events = new Map();
         return { id, value: '', textContent: '', innerHTML: '', disabled: false, hidden: false,
@@ -34,6 +35,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
             getUser: async () => ({ data: { user: { id: 'user-a', email: 'fixture@example.invalid' } }, error: null }),
             onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
             signOut: async () => ({ error: null }), signInWithPassword: async () => ({ data: { user: { id: 'user-a' } }, error: null }),
+            signInWithIdToken: async () => ({ data: { user: { id: 'user-a' } }, error: null }),
             signUp: async () => ({ data: { session: null }, error: null }), updateUser: async () => ({ error: null })
         },
         from(table) {
@@ -53,9 +55,16 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
     const context = createContext({
         console: { log() {}, warn() {}, error(...args) { notices.push(['console-error', ...args]); } },
         URL, URLSearchParams, Date, crypto: webcrypto, setTimeout, clearTimeout, setInterval: () => 1, clearInterval() {},
-        Intl, Uint8Array, atob, Blob, AbortSignal,
+        Intl, Uint8Array, TextEncoder, atob, btoa, Blob, AbortSignal,
+        localStorage: {
+            get length() { return storedValues.size; },
+            getItem: key => storedValues.get(String(key)) ?? null,
+            setItem: (key, value) => storedValues.set(String(key), String(value)),
+            removeItem: key => storedValues.delete(String(key)),
+            key: index => [...storedValues.keys()][index] ?? null
+        },
         navigator: {}, location: { hash: '', pathname: `/pages/${page}.html`, href: `https://example.invalid/pages/${page}.html`, replace: url => redirects.push(url) },
-        document: { body: element(), getElementById: id => elements.get(id) || null, createElement: () => element(),
+        document: { body: element(), head: element('head'), getElementById: id => elements.get(id) || null, createElement: () => element(),
             querySelector: () => null, querySelectorAll: () => [],
             addEventListener(name, fn) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(fn); } },
         addEventListener() {}, dispatchEvent() {}, CustomEvent: class { constructor(name, options) { this.type = name; this.detail = options?.detail; } },

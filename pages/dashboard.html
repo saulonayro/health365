@@ -8,13 +8,15 @@
     <link rel="stylesheet" href="../assets/css/notifications.css">
     <link rel="stylesheet" href="../assets/css/streak-widget.css">
     <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#0f766e">
     <script src="../assets/vendor/supabase-js.js"></script>
     <script src="../assets/js/core/config.js"></script>
     <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/js/core/preferences.js"></script>
 </head>
 
 <body>
@@ -168,6 +170,22 @@
                 </div>
             </div>
         </section>
+        <section id="sleep-panel" class="sleep-panel" aria-labelledby="sleep-title">
+            <h2 id="sleep-title">Modo sono</h2>
+            <p>Um temporizador de descanso: não detecta sono nem mede sua qualidade. O início e o resumo ficam neste dispositivo e nesta conta.</p>
+            <p id="sleep-clock" class="sleep-clock">Modo sono desligado</p>
+            <p id="sleep-detail">Ative quando for descansar e encerre ao acordar.</p>
+            <div class="sleep-controls"><label for="sleep-hours">Meta em horas<input id="sleep-hours" type="number" min="0.1" max="24" step="0.1" value="8"></label>
+                <label><input id="sleep-test" type="checkbox"> Teste de 10 segundos (não registra metas)</label></div>
+            <button type="button" id="sleep-start">Ativar modo sono</button>
+            <button type="button" id="sleep-stop" disabled>Encerrar modo sono</button>
+            <button type="button" id="sleep-notify" disabled>Ativar aviso da meta</button>
+            <p id="sleep-status" class="settings-status" role="status"></p>
+            <button type="button" id="sleep-record" hidden>Conferir e registrar duração</button>
+            <div id="sleep-poll" hidden><h3>Como se sentiu ao acordar? (opcional)</h3>
+                <button type="button" data-feeling="Disposto">Disposto</button><button type="button" data-feeling="Mais ou menos">Mais ou menos</button><button type="button" data-feeling="Cansado">Cansado</button><button type="button" data-feeling="">Pular</button></div>
+            <a href="preferencias.html">Preferências e acessibilidade</a> <a href="prisma.html">Conversar com a Prisma</a>
+        </section>
     </main>
 
   
@@ -222,11 +240,14 @@
     </div>
 </footer>
     <script src="../assets/js/features/streak.js"></script>
+    <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
     <script src="../assets/js/features/streak-widget.js"></script>
     <script src="../assets/js/pages/dashboard.js"></script>
     <script src="../assets/js/core/horizontal-nav-scroll.js"></script>
     <script src="../assets/js/core/app.js"></script>
 
+  <script src="../assets/js/features/engagement.js"></script>
+  <script type="module" src="../assets/js/features/sleep-mode.js"></script>
 </body>
 </html>

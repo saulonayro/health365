@@ -16,7 +16,7 @@ for (const page of pages) {
     const stack = [];
     for (const match of html.matchAll(/<(\/)?([a-z][a-z0-9-]*)\b[^>]*>/gi)) {
         const tag = match[2].toLowerCase();
-        if (voids.has(tag)) continue;
+        if (voids.has(tag) || /\/>$/.test(match[0])) continue;
         if (!match[1]) stack.push(tag);
         else if (stack.pop() !== tag) throw new Error(`${page}: fechamento de ${tag} fora de ordem`);
     }
