@@ -24,7 +24,8 @@ for (const htmlFile of htmlFiles) {
   try { new Script(code, { filename: htmlFile }); } catch (error) { missing.push(error.message); }
   const createdIds = [...code.matchAll(/(?:\.id\s*=\s*['"]|\bid=['"])([^'"<>]+)['"]/g)].map(match => match[1]);
   const knownIds = new Set([...ids, ...createdIds]);
-  for (const path of normalizedScripts.filter(path => !path.includes('vendor/') && !path.includes('js/mobile/'))) {
+  // O bundle React é verificado pelo build; seus IDs pertencem ao JSX, não ao HTML estático.
+  for (const path of normalizedScripts.filter(path => !path.includes('vendor/') && !path.includes('js/mobile/') && !path.endsWith('prisma-ui.js'))) {
     const ownCode = readFileSync(resolve(root, path), 'utf8');
     for (const match of ownCode.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
       if (!knownIds.has(match[1])) missing.push(`${htmlFile}: ID inexistente ${match[1]} em ${path}`);
@@ -33,6 +34,7 @@ for (const htmlFile of htmlFiles) {
   if (normalizedScripts.includes('assets/js/core/supabase-client.js')) {
     for (const [first, second] of [['assets/vendor/supabase-js.js', 'assets/js/core/supabase-client.js'],
       ['assets/js/core/config.js', 'assets/js/core/supabase-client.js'], ['assets/js/core/supabase-client.js', 'assets/js/core/data-utils.js']]) {
+      if (second.endsWith('data-utils.js') && !normalizedScripts.includes(second)) continue;
       if (normalizedScripts.indexOf(first) < 0 || normalizedScripts.indexOf(second) < normalizedScripts.indexOf(first)) missing.push(`${htmlFile}: ordem de scripts inválida`);
     }
   }

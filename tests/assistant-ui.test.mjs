@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { webcrypto } from 'node:crypto';
 
-async function ui(reply = async () => new Response(JSON.stringify({ ready: true })), official = false) {
+async function ui(reply = async () => new Response(JSON.stringify({ ready: true }))) {
   const elements = new Map(), calls = [], session = { user: { id: 'test-a' }, access_token: 'test-session' };
   let authChange;
   function node(id = '') {
@@ -19,7 +19,7 @@ async function ui(reply = async () => new Response(JSON.stringify({ ready: true 
       requestSubmit() { return events.get('submit')({ preventDefault() {} }); }
     };
   }
-  const html = readFileSync(new URL(official ? '../pages/prisma.html' : '../prototipos/assistente/index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../prototipos/assistente/index.html', import.meta.url), 'utf8');
   for (const [, id] of html.matchAll(/id="([^"]+)"/g)) elements.set(id, node(id));
   const suggestion = node(); suggestion.dataset.question = 'Como funciona a sequência?';
   const context = createContext({
@@ -30,12 +30,7 @@ async function ui(reply = async () => new Response(JSON.stringify({ ready: true 
     supabaseClient: { auth: { onAuthStateChange(fn) { authChange = fn; }, getSession: async () => ({ data: { session } }) } }
   });
   context.window = context;
-  if (official) context.Health365Prisma = {request: async (action,payload={},signal) => {
-    const response=await context.fetch('https://fixture.invalid/'+action,{body:JSON.stringify(payload),signal});
-    if(!response.ok) throw new Error((await response.json()).message);
-    return response.json();
-  }};
-  runInContext(readFileSync(new URL(official ? '../assets/js/features/prisma.js' : '../prototipos/assistente/assistente.js', import.meta.url), 'utf8'), context);
+  runInContext(readFileSync(new URL('../prototipos/assistente/assistente.js', import.meta.url), 'utf8'), context);
   const settle = () => new Promise(resolve => setImmediate(resolve));
   await settle();
   return { elements, calls, suggestion, authChange: next => authChange('SIGNED_IN', next), settle };
@@ -59,26 +54,8 @@ test('painel não envia perguntas sem configuração, login ou consentimento', a
   assert.equal(active.elements.get('send').disabled, true);
 });
 
-test('Prisma oficial congela consentimento da memória antes de bloquear controles', async()=>{
-  const u=await ui(async url=>Response.json(url.endsWith('/preferences') ? {preferences:{assistant_nickname:'Prisma',memory_enabled:true,share_progress:true,retention_days:90}} : url.endsWith('/history') ? {turns:[]} : url.endsWith('/status') ? {ready:true} : {answer:'Olá!',sources:[],origin:'groq',memorySaved:true}),true);
-  await u.settle();
-  assert.equal(u.elements.get('use-memory').disabled,false);
-  u.elements.get('use-memory').checked=true;u.elements.get('use-progress').checked=true;
-  compose(u);await u.elements.get('question-form').requestSubmit();
-  const payload=JSON.parse(u.calls.find(c=>c.url.endsWith('/chat')).options.body);
-  assert.equal(payload.useMemory,true);assert.equal(payload.personalize,true);assert.match(payload.requestId,/^[a-f0-9-]{36}$/);
-  assert.equal(u.elements.get('use-memory').checked,false);assert.equal(u.elements.get('consent').checked,false);
-});
-
-test('Nova conversa oficial ignora histórico tardio sem desativar preferências',async()=>{
-  let finish;
-  const u=await ui(url=>url.endsWith('/preferences') ? Response.json({preferences:{assistant_nickname:'Prisma',memory_enabled:true,share_progress:false,retention_days:90}}) : url.endsWith('/history') ? new Promise(resolve=>{finish=resolve;}) : Response.json({ready:true}),true);
-  await u.settle();
-  u.elements.get('reset').events.get('click')();
-  finish(Response.json({turns:[{question:'Antiga',answer:'Antiga',source_ids:[]}]}));await u.settle();
-  assert.equal(u.elements.get('messages').children.length,0);
-  assert.equal(u.elements.get('use-memory').disabled,false);
-});
+// Contratos da Prisma oficial migraram para prisma-react.test.mjs:
+// exercitam o hook React real, e não os IDs aposentados da interface estática.
 test('sugestão preenche texto e edição revoga consentimento anterior', async () => {
   const u = await ui(); compose(u);
   u.suggestion.events.get('click')();

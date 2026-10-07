@@ -1,11 +1,16 @@
 (async function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  let appearanceDirty = false;
+  let appearanceDirty = false, prismaDirty = false;
+  window.addEventListener('beforeunload', event => {
+    // Estas rotas são MPA: sair recarrega a página inteira, não troca um painel.
+    if (appearanceDirty || prismaDirty) { event.preventDefault(); event.returnValue = ''; }
+  });
   function renderAppearance() {
     const appearance = Health365Preferences.get();
     $('theme').value = appearance.theme; $('text-scale').value = String(appearance.textScale); $('reduce-motion').checked = appearance.reduceMotion;
   }
+  if ($('appearance-form')) {
   renderAppearance();
   $('appearance-form').addEventListener('change', () => { appearanceDirty = true; });
   window.addEventListener('health365:appearance', () => { if (!appearanceDirty) renderAppearance(); });
@@ -14,7 +19,11 @@
     try { Health365Preferences.set({ theme: $('theme').value, textScale: Number($('text-scale').value), reduceMotion: $('reduce-motion').checked }); appearanceDirty = false; $('appearance-status').textContent = 'Aparência salva neste dispositivo.'; }
     catch (error) { $('appearance-status').textContent = error.message; }
   });
+  }
+  // Ajustes gerais e Prisma têm rotas separadas, com o mesmo dono das preferências.
+  if (!$('prisma-form')) return;
   let busy = false, user;
+  $('prisma-form').addEventListener('change', () => { prismaDirty = true; });
   const status = text => { $('prisma-status').textContent = text; };
   function render(p) {
     $('nickname').value = p.assistant_nickname; $('interests').value = p.interests; $('retention').value = String(p.retention_days);
@@ -22,9 +31,9 @@
   }
   async function action(run) {
     if (busy) return;
-    busy = true; $('prisma-fields').disabled = true;
+    busy = true; $('prisma-fields').disabled = true; $('prisma-form').setAttribute('aria-busy', 'true');
     try { await run(); } catch (error) { status(error.message); }
-    finally { busy = false; $('prisma-fields').disabled = false; }
+    finally { busy = false; $('prisma-fields').disabled = !user; $('prisma-form').setAttribute('aria-busy', 'false'); }
   }
   $('prisma-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -35,14 +44,25 @@
         const p = await Health365LocalNotifications.requestPermissions();
         if (p.display !== 'granted') throw new Error('Ative a permissão de notificações no aparelho antes de habilitar este lembrete.');
       }
-      const data = await Health365Prisma.request('settings', payload); render(data.preferences);
+      const data = await Health365Prisma.request('settings', payload); render(data.preferences); prismaDirty = false;
       status('Preferências salvas na sua conta.');
       if (window.Health365Engagement) await Health365Engagement.refresh(user);
     });
   });
-  $('clear-memory').addEventListener('click', () => $('clear-dialog').showModal());
-  $('clear-dialog').addEventListener('close', () => {
-    if ($('clear-dialog').returnValue === 'delete') action(async () => { await Health365Prisma.request('clear'); status('Conversas salvas apagadas.'); });
+  const dialog = $('clear-dialog');
+  $('clear-memory').addEventListener('click', () => { $('clear-status').textContent = ''; dialog.showModal(); });
+  dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  dialog.querySelector('form').addEventListener('submit', event => {
+    if (event.submitter?.value !== 'delete') return;
+    event.preventDefault();
+    action(async () => {
+      const buttons = [...dialog.querySelectorAll('button')]; buttons.forEach(button => { button.disabled = true; });
+      $('clear-status').textContent = 'Apagando conversas…';
+      try {
+        await Health365Prisma.request('clear'); status('Conversas salvas apagadas.'); dialog.close(); $('clear-memory').focus();
+      } catch (error) { $('clear-status').textContent = 'Não foi possível apagar as conversas. ' + error.message; throw error; }
+      finally { buttons.forEach(button => { button.disabled = false; }); }
+    });
   });
   try {
     user = await Health365Auth.currentUser();

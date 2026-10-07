@@ -6,6 +6,7 @@ import { read } from './harness.mjs';
 function icon(key, viewBox) {
     const attributes = new Map(viewBox ? [['viewBox', viewBox]] : []);
     const svg = {
+        localName: 'svg',
         innerHTML: '<use></use>',
         getAttribute: name => attributes.get(name) ?? null,
         setAttribute: (name, value) => attributes.set(name, value)

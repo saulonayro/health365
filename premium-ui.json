@@ -1,6 +1,6 @@
 {
   "profile": "product-admin",
-  "sourceRoots": ["pages", "assets/css", "assets/js"],
+  "sourceRoots": ["pages", "assets/css", "assets/js", "src/prisma"],
   "locale": "pt-BR",
   "canonicalMap": "UX-CONTRACT.md",
   "ownership": { "Select/Listbox": "native", "Date": "native" },

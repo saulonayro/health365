@@ -2,45 +2,55 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Preferências e acessibilidade | Health365</title>
+  <title>Configurações | Health365</title>
   <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
   <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
+  <script defer src="../assets/js/core/icons.js"></script>
   <script defer src="../assets/vendor/supabase-js.js"></script>
   <script defer src="../assets/js/core/config.js"></script>
   <script defer src="../assets/js/core/supabase-client.js"></script>
   <script defer src="../assets/js/mobile/local-notifications.js"></script>
-  <script defer src="../assets/js/features/prisma-client.js"></script>
-  <script defer src="../assets/js/features/engagement.js"></script>
+  <script defer src="../assets/js/features/push-notifications.js"></script>
   <script defer src="../assets/js/pages/preferences.js"></script>
+  <script defer src="../assets/js/pages/settings-notifications.js"></script>
 </head>
-<body><main class="settings-page">
-  <a href="dashboard.html">Voltar ao início</a>
-  <h1>Preferências e acessibilidade</h1>
-  <p>A aparência é salva neste dispositivo. As opções da Prisma ficam vinculadas à sua conta.</p>
-  <form id="appearance-form" novalidate>
-    <fieldset><legend>Aparência</legend>
-      <label for="theme">Tema</label><select id="theme"><option value="system">Seguir o dispositivo</option><option value="light">Claro</option><option value="dark">Noturno</option></select>
-      <label for="text-scale">Tamanho dos textos</label><select id="text-scale"><option value="1">Padrão (100%)</option><option value="1.25">Ampliado (125%)</option><option value="1.5">Grande (150%)</option><option value="2">Muito grande (200%)</option></select>
-      <label><input id="reduce-motion" type="checkbox"> Reduzir animações</label>
-      <p>O modo sono aplica o tema noturno enquanto estiver ativo, sem apagar esta preferência.</p>
-    </fieldset><button type="submit">Salvar aparência</button>
-    <p id="appearance-status" class="settings-status" role="status"></p>
-  </form>
-  <form id="prisma-form" novalidate>
-    <fieldset id="prisma-fields" disabled><legend>Prisma e privacidade</legend>
-      <label for="nickname">Como quer chamar a Prisma?</label><input id="nickname" maxlength="32" value="Prisma" aria-describedby="prisma-status">
-      <label for="interests">Interesses (sem dados pessoais ou clínicos)</label><input id="interests" maxlength="240" aria-describedby="prisma-status">
-      <label><input id="memory" type="checkbox"> Salvar conversas e usar as últimas 6 interações como contexto</label>
-      <label for="retention">Conservar conversas por</label><select id="retention"><option value="90">90 dias</option><option value="30">30 dias</option></select>
-      <label><input id="progress-sharing" type="checkbox"> Autorizar envio à Groq de resumo das metas e sequência, sem nome, e-mail ou medidas corporais</label>
-      <label><input id="inactivity" type="checkbox"> Lembrete no Android após 14 dias sem abrir o aplicativo nem registrar metas</label>
-      <p>Memória e resumo só serão enviados à Groq nas perguntas em que você autorizar. Lembretes Android dependem da permissão do aparelho.</p>
-      <button type="submit">Salvar preferências da Prisma</button>
-      <button type="button" id="clear-memory">Apagar conversas salvas</button>
-    </fieldset>
-    <p id="prisma-status" class="settings-status" role="status">Carregando preferências da conta…</p>
-  </form>
-  <dialog id="clear-dialog" aria-labelledby="clear-title"><h2 id="clear-title">Apagar conversas salvas?</h2><p>Isso remove todas as conversas da Prisma desta conta. Não pode ser desfeito.</p><form method="dialog" novalidate><button value="cancel" autofocus>Cancelar</button><button value="delete">Apagar conversas</button></form></dialog>
-  <p><a href="prisma.html">Pedir ajuda à Prisma</a> · <a href="dashboard.html#sleep-panel">Abrir modo sono</a></p>
-</main><script type="module" src="../assets/js/features/sleep-mode.js"></script></body></html>
+<body class="settings-body">
+<main class="settings-page settings-page--list">
+  <a class="settings-back" href="dashboard.html">← Voltar ao início</a>
+  <h1><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#settings"></use></svg> Configurações</h1>
+  <p class="settings-intro">Deixe o Health365 mais confortável para você.</p>
+  <nav class="settings-destinations" aria-label="Áreas de configurações">
+    <a class="settings-destination" href="#acessibilidade"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#user"></use></svg><span><strong>Acessibilidade e preferências</strong><small>Textos, tema, notificações e privacidade</small></span><span aria-hidden="true">›</span></a>
+    <a class="settings-destination" href="configuracoes-prisma.html"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg><span><strong>Prisma</strong><small>Apelido, memória e compartilhamento de metas</small></span><span aria-hidden="true">›</span></a>
+  </nav>
+  <section id="acessibilidade" aria-labelledby="access-title">
+    <h2 id="access-title">Acessibilidade e preferências</h2>
+    <form id="appearance-form" novalidate>
+      <fieldset class="settings-group"><legend>Aparência e leitura</legend>
+        <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#moon"></use></svg><div><label for="theme">Tema do site e aplicativo</label><p id="theme-help">O modo sono usa o noturno enquanto estiver ativo e depois restaura sua escolha.</p></div><select id="theme" aria-describedby="theme-help"><option value="system">Seguir o dispositivo</option><option value="light">Claro</option><option value="dark">Noturno (escuro)</option></select></div>
+        <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#text"></use></svg><div><label for="text-scale">Tamanho dos textos</label><p>Amplie a leitura sem mudar os seus dados.</p></div><select id="text-scale"><option value="1">Padrão (100%)</option><option value="1.25">Ampliado (125%)</option><option value="1.5">Grande (150%)</option><option value="2">Muito grande (200%)</option></select></div>
+        <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#refresh"></use></svg><div><label for="reduce-motion">Reduzir animações</label><p>Evita movimentos decorativos na interface.</p></div><input class="settings-switch" id="reduce-motion" type="checkbox" role="switch"></div>
+      </fieldset>
+      <button type="submit">Salvar aparência</button>
+      <p id="appearance-status" class="settings-status" role="status"></p>
+    </form>
+    <form id="notification-form" novalidate>
+      <fieldset id="notification-fields" class="settings-group" disabled><legend>Notificações</legend>
+        <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg><div><label for="daily-reminder">Lembrete diário</label><p id="reminder-help">Receba um lembrete para registrar suas metas. A permissão só será solicitada ao salvar com esta opção ligada.</p></div><input class="settings-switch" id="daily-reminder" type="checkbox" role="switch" aria-describedby="reminder-help"></div>
+        <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#calendar"></use></svg><div><label for="reminder-time">Horário do lembrete</label><p>Horário local deste dispositivo.</p></div><input id="reminder-time" type="time" value="20:00" aria-describedby="notification-status"></div>
+        <button type="submit">Salvar notificações</button>
+      </fieldset>
+      <p id="notification-status" class="settings-status" role="status">Verificando notificações…</p>
+      <p class="settings-note">No Android, o lembrete é agendado no aparelho. No navegador, o envio diário depende do serviço de push disponível.</p>
+      <a class="settings-inline-link" href="configuracoes-prisma.html#prisma-reminders">Configurar lembrete de retorno após 14 dias</a>
+    </form>
+    <section class="settings-group" aria-labelledby="privacy-title"><h3 id="privacy-title">Privacidade</h3>
+      <div class="settings-destination"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#shield"></use></svg><span><strong>Uso dos seus dados</strong><small>Aparência salva neste dispositivo. Autorizações da Prisma vinculadas à conta. A política de privacidade pública ainda precisa ser publicada.</small></span></div>
+      <a class="settings-destination" href="configuracoes-prisma.html#prisma-privacy"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg><span><strong>Privacidade da Prisma</strong><small>Autorizações opcionais e conversas salvas, em uma área separada</small></span><span aria-hidden="true">›</span></a>
+    </section>
+  </section>
+  <p><a href="prisma.html">Pedir ajuda à Prisma para usar estas opções</a></p>
+</main><script type="module" src="../assets/js/features/sleep-mode.js"></script>
+</body></html>

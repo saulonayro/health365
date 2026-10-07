@@ -1,6 +1,9 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
+import postcss from 'postcss';
+import tailwindcss from 'tailwindcss';
+import tailwindConfig from '../tailwind.config.cjs';
 
 const root = resolve(import.meta.dirname, '..');
 const outputDirectory = resolve(root, 'assets', 'vendor');
@@ -20,6 +23,8 @@ const common = {
 };
 
 await Promise.all([
+  build({ ...common, entryPoints: [resolve(root, 'src/prisma/index.jsx')],
+    outfile: resolve(root, 'assets/js/features/prisma-ui.js'), jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } }),
   build({
     ...common,
     entryPoints: [resolve(root, 'src', 'vendor', 'supabase-entry.js')],
@@ -48,3 +53,5 @@ await Promise.all([
 ]);
 
 console.log('Bundles locais do Health365 gerados.');
+const styles = await postcss([tailwindcss(tailwindConfig)]).process(await readFile(resolve(root, 'src/prisma/styles.css'), 'utf8'), { from: resolve(root, 'src/prisma/styles.css') });
+await writeFile(resolve(root, 'assets/css/prisma-react.css'), styles.css);

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Configurações da Prisma | Health365</title>
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script defer src="../assets/js/core/icons.js"></script>
+  <script src="../assets/js/core/preferences.js"></script>
+  <script defer src="../assets/vendor/supabase-js.js"></script>
+  <script defer src="../assets/js/core/config.js"></script>
+  <script defer src="../assets/js/core/supabase-client.js"></script>
+  <script defer src="../assets/js/mobile/local-notifications.js"></script>
+  <script defer src="../assets/js/features/prisma-client.js"></script>
+  <script defer src="../assets/js/features/engagement.js"></script>
+  <script defer src="../assets/js/pages/preferences.js"></script>
+</head>
+<body class="settings-body"><main class="settings-page settings-page--list">
+<a class="settings-back" href="preferencias.html">← Voltar às configurações</a>
+<h1><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg> Configurações da Prisma</h1>
+<p class="settings-intro">A clareza que faltava pra sua rotina. Estas opções ficam vinculadas à sua conta.</p>
+  <form id="prisma-form" novalidate>
+    <fieldset id="prisma-fields" class="settings-group" disabled><legend>Personalização e autorizações</legend>
+      <label for="nickname">Como quer chamar a Prisma?</label><input id="nickname" maxlength="32" value="Prisma" aria-describedby="prisma-status">
+      <label for="interests">Interesses (sem dados pessoais ou clínicos)</label><input id="interests" maxlength="240" aria-describedby="prisma-status">
+      <label id="prisma-privacy"><input class="settings-switch" role="switch" id="memory" type="checkbox"> Salvar conversas e usar as últimas 6 interações como contexto</label>
+      <label for="retention">Conservar conversas por</label><select id="retention"><option value="90">90 dias</option><option value="30">30 dias</option></select>
+      <label><input class="settings-switch" role="switch" id="progress-sharing" type="checkbox"> Autorizar envio à Groq de resumo das metas e sequência, sem nome, e-mail ou medidas corporais</label>
+      <label id="prisma-reminders"><input class="settings-switch" role="switch" id="inactivity" type="checkbox"> Lembrete no Android após 14 dias sem abrir o aplicativo nem registrar metas</label>
+      <p>Memória e resumo só serão enviados à Groq nas perguntas em que você autorizar. Lembretes Android dependem da permissão do aparelho.</p>
+      <button type="submit">Salvar preferências da Prisma</button>
+      <button type="button" id="clear-memory" class="settings-danger">Apagar conversas salvas</button>
+    </fieldset>
+    <p id="prisma-status" class="settings-status" role="status">Carregando preferências da conta…</p>
+  </form>
+  <dialog id="clear-dialog" aria-labelledby="clear-title"><h2 id="clear-title">Apagar conversas salvas?</h2><p>Isso remove todas as conversas da Prisma desta conta. Não pode ser desfeito.</p><p id="clear-status" role="status"></p><form method="dialog" novalidate><button value="cancel" autofocus>Cancelar</button><button value="delete" class="settings-danger">Apagar conversas</button></form></dialog>
+<p><a href="prisma.html">Conversar com a Prisma</a> · <a href="preferencias.html#acessibilidade">Acessibilidade e tema</a></p>
+</main><script type="module" src="../assets/js/features/sleep-mode.js"></script></body></html>

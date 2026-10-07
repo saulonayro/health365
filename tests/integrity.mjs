@@ -27,8 +27,8 @@ for (const path of cssFiles) {
     const result = await transform(readFileSync(path, 'utf8'), { loader: 'css', sourcefile: path });
     if (result.warnings.length) throw new Error(`${path}: ${result.warnings.map(w => w.text).join('; ')}`);
 }
-for (const path of walk(resolve(root, 'src')).filter(path => path.endsWith('.js'))) {
-    await transform(readFileSync(path, 'utf8'), { loader: 'js', sourcefile: path });
+for (const path of walk(resolve(root, 'src')).filter(path => /\.(js|jsx)$/.test(path))) {
+    await transform(readFileSync(path, 'utf8'), { loader: path.endsWith('.jsx') ? 'jsx' : 'js', sourcefile: path });
 }
 for (const path of walk(resolve(root, 'supabase/functions')).filter(path => path.endsWith('.ts'))) {
     await transform(readFileSync(path, 'utf8'), { loader: 'ts', sourcefile: path });

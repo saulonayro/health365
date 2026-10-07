@@ -41,6 +41,24 @@ textarea {
   max-width: none;
 }
 
+/* A conta não pode comprimir a foto nem fazê-la oval ao carregar o nome. */
+:is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) .user-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+:is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) .user-section {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: white;
+}
+:is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) :is(.streak-badge,.logout-btn) { flex-shrink: 0; }
+:is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) .user-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 h1,
 h2,
 h3,

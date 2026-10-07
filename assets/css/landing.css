@@ -11,6 +11,8 @@
 }
 
 .landing-page {
+  margin: 0;
+  width: 100%;
   min-width: 320px;
   color: var(--landing-ink);
   background:
@@ -46,6 +48,9 @@
 
 .landing-brand { display: inline-flex; width: 170px; }
 .landing-brand img { width: 100%; height: auto; display: block; }
+.landing-brand .landing-logo-night { display: none; }
+html[data-theme=dark] .landing-brand .landing-logo-day { display: none; }
+html[data-theme=dark] .landing-brand .landing-logo-night { display: block; }
 
 .landing-nav { display: flex; align-items: center; gap: 1.8rem; color: #3d5969; font-size: 0.92rem; font-weight: 650; }
 .landing-header .landing-nav a { color: #3d5969 !important; }
@@ -121,7 +126,7 @@
 .hero-panel::after { width: 230px; height: 230px; right: -78px; bottom: -128px; background: rgba(255, 255, 255, .06); }
 .hero-panel > * { position: relative; z-index: 1; }
 
-.panel-topline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 700; }
+.panel-topline { display: flex; flex-wrap:wrap; align-items: center; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 700; }
 .panel-status { padding: .42rem .65rem; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255,255,255,.18); font-size: .72rem; }
 .panel-score { padding: 2.75rem 0 1.75rem; }
 .panel-score strong { display: block; font-size: clamp(1.6rem, 3vw, 2.25rem); letter-spacing: -.035em; }
@@ -182,7 +187,9 @@
   .landing-brand { width: 145px; }
   .landing-nav { gap: .85rem; font-size: .82rem; }
   .landing-nav a:not(.landing-login) { display: none; }
-  .landing-hero, .tracking-section { grid-template-columns: 1fr; }
+  .landing-hero, .tracking-section { grid-template-columns: minmax(0,1fr); }
+  .tracking-copy, .tracking-list, .tracking-list li > * { min-width:0; overflow-wrap:anywhere; }
+  .tracking-copy .text-link { max-width:100%; }
   .landing-hero { gap: 2.5rem; min-height: 0; padding: 3rem 0 4rem; }
   .hero-copy { min-width: 0; }
   .hero-panel { max-width: 510px; width: 100%; }
@@ -202,7 +209,7 @@
   .hero-description { font-size: 1rem; }
   .hero-actions, .landing-button { width: 100%; }
   .panel-metrics { grid-template-columns: 1fr; }
-  .tracking-list li { grid-template-columns: 12px 1fr; }
+  .tracking-list li { grid-template-columns: 12px minmax(0,1fr); }
   .tracking-list li > span:last-child { grid-column: 2; }
 }
 

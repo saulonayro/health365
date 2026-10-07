@@ -109,8 +109,8 @@ function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHo
     document.getElementById('bioUsuario').textContent = perfil.bio || 'Adicione uma biografia para personalizar seu perfil.';
 
     const fotoPerfil = document.getElementById('fotoPerfil');
-    fotoPerfil.onerror = function() { this.onerror = null; this.src = 'assets/icons/avatar.svg'; };
-    fotoPerfil.src = perfil.foto_url || 'assets/icons/avatar.svg';
+    fotoPerfil.onerror = function() { this.onerror = null; this.src = '../assets/icons/avatar.svg'; };
+    fotoPerfil.src = perfil.foto_url || '../assets/icons/avatar.svg';
 
     document.getElementById('idadeStat').textContent = idade ? idade + ' anos' : '--';
     document.getElementById('alturaStat').textContent = perfil.altura ? perfil.altura + ' cm' : '--';

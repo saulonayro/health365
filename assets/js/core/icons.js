@@ -2,6 +2,11 @@
    Mantém os ícones no HTML e insere os traços diretamente no SVG visível. */
 (function () {
     const paths = {
+        settings: '<path d="m9 3-.5 2.2-1.8 1L4.6 5.5 2.6 9l1.6 1.5v3L2.6 15l2 3.5 2.1-.7 1.8 1L9 21h4l.5-2.2 1.8-1 2.1.7 2-3.5-1.6-1.5v-3L19.4 9l-2-3.5-2.1.7-1.8-1L13 3Z"/><circle cx="11" cy="12" r="3"/>',
+        moon: '<path d="M20 15a8 8 0 0 1-11-11A8.5 8.5 0 1 0 20 15Z"/>',
+        bell: '<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3ZM10 20h4"/>',
+        text: '<path d="M3 6h12M9 6v14M5 20h8M16 11h6M19 11v9M17 20h4"/>',
+        shield: '<path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/>',
         grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
         chart: '<path d="M4 20V5M4 20h16"/><path d="M7 16v-4M12 16V8M17 16V5"/>',
         trend: '<path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/>',
@@ -33,6 +38,8 @@
             const key = (use.getAttribute('href') || '').split('#').pop();
             if (paths[key]) {
                 const svg = use.parentElement;
+                // O observer pode receber um <use> já removido por outra hidratação.
+                if (!svg || svg.localName !== 'svg') return;
                 // Ao substituir o <use>, o viewBox do <symbol> externo se perde.
                 // Preserva a escala e o centro do desenho em qualquer tamanho CSS.
                 if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 24 24');

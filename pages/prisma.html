@@ -1,94 +1,23 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prisma | Health365</title>
-  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
-  <link rel="stylesheet" href="../assets/css/prisma.css">
-  <script defer src="../assets/vendor/supabase-js.js"></script>
-  <script defer src="../assets/js/core/config.js"></script>
-  <script defer src="../assets/js/core/supabase-client.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0f766e">
+  <title>Prisma — Health365</title>
   <link rel="stylesheet" href="../assets/css/preferences.css">
   <script src="../assets/js/core/preferences.js"></script>
-  <script defer src="../assets/js/features/prisma-client.js"></script>
-  <script defer src="../assets/js/features/prisma.js"></script>
+  <link rel="stylesheet" href="../assets/css/prisma-react.css">
+  <script src="../assets/vendor/supabase-js.js" defer></script>
+  <script src="../assets/js/core/config.js" defer></script>
+  <script src="../assets/js/core/supabase-client.js" defer></script>
+  <script src="../assets/js/features/prisma-client.js" defer></script>
+  <script src="../assets/js/features/prisma-ui.js" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#question">Ir para a mensagem</a>
-  <header class="test-header">
-    <a class="brand" href="landing.html">Health365</a>
-    <a class="back-link" href="relatorios.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h15"/></svg>Voltar aos relatórios</a>
-  </header>
-  <main>
-    <h1>Prisma</h1>
-    <p class="intro">A clareza que faltava pra sua rotina.</p>
-    <div class="test-layout">
-      <section class="chat-panel" aria-labelledby="chat-title">
-        <div class="chat-heading"><h2 id="chat-title">Conversa</h2><button type="button" id="reset">Nova conversa</button></div>
-        <div id="welcome" class="welcome">
-          <h3>Um espaço para conversar</h3>
-          <p>Sou a Prisma, a IA do Health365. Podemos falar do seu dia, organizar a rotina ou tirar uma dúvida sobre hábitos.</p>
-          <div class="suggestions">
-            <button type="button" data-question="Oi, Prisma! Quero conversar um pouco.">Quero conversar um pouco<span aria-hidden="true">›</span></button>
-            <button type="button" data-question="Como posso organizar minha rotina de estudos sem me sobrecarregar?">Quero organizar minha rotina<span aria-hidden="true">›</span></button>
-            <button type="button" data-question="O modo sono mede o sono de verdade?">O modo sono mede o sono de verdade?<span aria-hidden="true">›</span></button>
-            <button type="button" data-question="Onde posso ler sobre atividade física?">Onde posso ler sobre atividade física?<span aria-hidden="true">›</span></button>
-          </div>
-        </div>
-        <div id="messages" class="messages" role="log" aria-label="Conversa com a Prisma" aria-live="polite" aria-relevant="additions" hidden></div>
-        <form id="question-form" class="composer" novalidate>
-          <label for="question">Sua mensagem</label>
-          <textarea class="resize-none" id="question" rows="3" maxlength="800" aria-describedby="privacy-hint form-error" placeholder="O que você gostaria de conversar? Evite dados identificáveis e detalhes clínicos."></textarea>
-          <p id="form-error" class="form-error" role="alert"></p>
-          <div class="composer-actions">
-            <label class="consent"><input id="consent" type="checkbox">Autorizo enviar esta mensagem à GroqCloud.</label>
-            <button type="submit" id="send" class="primary" disabled>Enviar mensagem</button>
-            <button type="button" id="cancel" hidden>Cancelar envio</button>
-          </div>
-          <p id="privacy-hint" class="privacy-hint">Sou uma IA, não uma profissional de saúde. Seu texto será enviado à GroqCloud. Evite informações íntimas. Memória e resumo das metas são opcionais.</p>
-          <label class="consent"><input id="use-memory" type="checkbox" disabled> Usar e salvar esta pergunta na memória autorizada</label>
-          <label class="consent"><input id="use-progress" type="checkbox" disabled> Enviar o resumo autorizado das metas nesta pergunta</label>
-          <p id="memory-status" role="status"></p>
-          <p><a href="preferencias.html">Configurar apelido, memória e acessibilidade</a></p>
-          <p id="session-hint" class="session-hint" role="status"></p>
-        </form>
-      </section>
-      <aside class="connection-panel" aria-labelledby="connection-title">
-        <h2 id="connection-title">Conexão da Prisma</h2>
-        <p id="connection-status" class="connection-status" role="status">Verificando configuração…</p>
-        <p id="connection-detail">Nenhuma resposta da IA foi recebida.</p>
-        <button type="button" id="check" class="outline">Verificar conexão</button>
-        <section class="side-section" aria-labelledby="sources-title">
-          <h3 id="sources-title">Fontes disponíveis</h3>
-          <a href="https://www.who.int/news-room/fact-sheets/detail/physical-activity" target="_blank" rel="noopener noreferrer">Organização Mundial da Saúde<span aria-hidden="true">↗</span></a>
-          <a href="https://medlineplus.gov/healthysleep.html" target="_blank" rel="noopener noreferrer">MedlinePlus<span aria-hidden="true">↗</span></a>
-          <a href="https://www.gov.br/saude/pt-br/composicao/saps/promocao-da-saude/guias-alimentares" target="_blank" rel="noopener noreferrer">Ministério da Saúde<span aria-hidden="true">↗</span></a>
-          <p>Respostas educativas usam notas selecionadas. Conversa casual não recebe citações artificiais. Não pesquiso nem reviso artigos em tempo real.</p>
-        </section>
-        <section class="side-section" aria-labelledby="scope-title">
-          <h3 id="scope-title">Podemos conversar sobre</h3>
-          <p>Seu dia, lazer, motivação e sentimentos cotidianos, sem julgamentos.</p>
-          <p>Organização de tarefas, estudos e prioridades, sem cobranças.</p>
-          <p>Sono, água, alimentação e movimento, de forma geral e com fontes.</p>
-          <p>Metas, sequência, registros e recursos do Health365.</p>
-        </section>
-        <section class="side-section" aria-labelledby="professional-title">
-          <h3 id="professional-title">Quando buscar ajuda humana</h3>
-          <p>Sofrimento persistente ou que atrapalhe sua rotina: psicólogo ou profissional de saúde; uma UBS pode orientar.</p>
-          <p>Sintomas, exames, medicamentos e metas clínicas: profissional de saúde. Dietas individuais: nutricionista.</p>
-          <p>Risco imediato: SAMU 192 ou pronto-socorro. CVV 188 oferece apoio emocional, não atendimento de emergência.</p>
-          <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao" target="_blank" rel="noopener noreferrer">Onde buscar ajuda — Ministério da Saúde<span aria-hidden="true">↗</span></a>
-        </section>
-        <section class="side-section" aria-labelledby="limits-title">
-          <h3 id="limits-title">Limites</h3>
-          <p>Não sou terapeuta nem substituo apoio humano.</p><p>Sem diagnósticos ou prescrições.</p><p>Sem alterações automáticas nas suas metas ou preferências.</p>
-          <p>Sem memória, cada pergunta é independente. Com sua autorização, usamos as últimas 6 interações salvas. Você pode apagar a memória nas preferências.</p>
-        </section>
-      </aside>
-    </div>
-    <p class="test-note">Conversa casual e educativa. Não é um serviço de emergência. A cota gratuita pode limitar respostas, sem migração automática para um serviço pago.</p>
-  </main>
-<script type="module" src="../assets/js/features/sleep-mode.js"></script>
+<body class="prisma-page">
+  <a class="skip-link" href="#question">Pular para a mensagem</a>
+  <div id="prisma-root"></div>
+  <noscript>Ative o JavaScript para conversar com a Prisma. <a href="dashboard.html">Voltar ao Health365</a>.</noscript>
+  <script type="module" src="../assets/js/features/sleep-mode.js"></script>
 </body>
 </html>

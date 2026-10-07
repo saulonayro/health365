@@ -1,0 +1,62 @@
+import { useEffect, useRef, useState } from 'react';
+import { Copy, Check, ThumbsUp, ThumbsDown, Volume2, Square, Sparkles } from 'lucide-react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeHighlight from 'rehype-highlight';
+import { sourceList, safeLink } from '../model.js';
+import { IconButton } from './Primitives.jsx';
+
+const plugins = [remarkGfm], highlighting = [rehypeHighlight];
+export function MessageContent({ text }) {
+  return <Markdown remarkPlugins={plugins} rehypePlugins={highlighting} skipHtml urlTransform={safeLink}
+    components={{ a: ({ children, href }) => href ? <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">{children}</a> : <span>{children}</span>,
+      img: ({ alt }) => <span>{alt}</span>, pre: ({ children }) => <pre tabIndex={0} aria-label="Bloco de código rolável">{children}</pre>,
+      table: ({ children }) => <div className="prisma-markdown-table" tabIndex={0} role="region" aria-label="Tabela na resposta"><table>{children}</table></div> }}>
+    {text}
+  </Markdown>;
+}
+export function MessageActions({ text }) {
+  const [copied, setCopied] = useState(false), [feedback, setFeedback] = useState(null), [speaking, setSpeaking] = useState(false), [status, setStatus] = useState('');
+  const timer = useRef(null);
+  const speechAvailable = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+  useEffect(() => () => { clearTimeout(timer.current); if (speechAvailable) window.speechSynthesis.cancel(); }, []);
+  async function copy() {
+    try { await navigator.clipboard.writeText(text); setCopied(true); setStatus('Resposta copiada.'); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 2000); }
+    catch { setStatus('O navegador não permitiu copiar. Selecione o texto da resposta e copie manualmente.'); }
+  }
+  function rate(value) { setFeedback(value === feedback ? null : value); setStatus('Feedback marcado apenas nesta sessão; não enviado ao servidor.'); }
+  function read() {
+    if (!speechAvailable) return;
+    window.speechSynthesis.cancel();
+    if (speaking) { setSpeaking(false); return; }
+    const utterance = new SpeechSynthesisUtterance(text); utterance.lang = 'pt-BR';
+    utterance.onend = () => setSpeaking(false); utterance.onerror = () => { setSpeaking(false); setStatus('A leitura em voz alta não está disponível neste dispositivo.'); };
+    setSpeaking(true); window.speechSynthesis.speak(utterance);
+  }
+  return <div className="prisma-actions mt-2"><div className="flex items-center gap-1 flex-wrap">
+    <IconButton label={copied ? 'Resposta copiada' : 'Copiar resposta'} onClick={copy}>{copied ? <Check /> : <Copy />}</IconButton>
+    <IconButton label="Feedback positivo" aria-pressed={feedback === 'up'} onClick={() => rate('up')}><ThumbsUp /></IconButton>
+    <IconButton label="Feedback negativo" aria-pressed={feedback === 'down'} onClick={() => rate('down')}><ThumbsDown /></IconButton>
+    <IconButton label={!speechAvailable ? 'Leitura indisponível neste dispositivo' : speaking ? 'Parar leitura' : 'Ler em voz alta'} disabled={!speechAvailable} onClick={read}>{speaking ? <Square /> : <Volume2 />}</IconButton>
+  </div><p className="prisma-action-status" role="status">{status}</p></div>;
+}
+export function MessageFeed({ messages, busy, question }) {
+  const scroller = useRef(null), nearBottom = useRef(true);
+  useEffect(() => {
+    if (nearBottom.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
+  }, [messages, busy]);
+  return <div ref={scroller} className="prisma-feed flex-1 min-h-0 overflow-y-auto" tabIndex={0} role="region" aria-label="Mensagens da conversa"
+    onScroll={() => { const el = scroller.current; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
+    <div className="prisma-message-list mx-auto w-full max-w-3xl" role="log" aria-live="polite" aria-relevant="additions">{messages.map(message => {
+      const sources = sourceList(message.sources);
+      return <article key={message.id} className={`prisma-message prisma-message-${message.role}`}>
+        {message.role === 'assistant' ? <div className="prisma-assistant-avatar"><Sparkles size={22} aria-hidden="true" /></div> : null}
+        <div className="prisma-message-body min-w-0"><span className="prisma-author">{message.role === 'user' ? 'Você' : 'Prisma'}</span>
+          <div className="prisma-message-text">{message.role === 'user' ? <p>{message.text}</p> : <MessageContent text={message.text} />}</div>
+          {sources.length ? <ul className="prisma-sources">{sources.map(source => <li key={source.id}><a href={source.href} target={source.href.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">{source.title}</a></li>)}</ul> : null}
+          {message.role === 'assistant' ? <><small className="prisma-answer-note">{message.origin === 'safety' ? 'Orientação de segurança do Health365; sem chamada à IA.' : sources.length ? 'Resposta educativa. Confirme as informações nas fontes.' : 'Conversa gerada por IA; não é orientação clínica.'}</small><MessageActions text={message.text} /></> : null}
+        </div>
+      </article>;
+    })}{busy ? <><article className="prisma-message prisma-message-user"><div className="prisma-message-body"><span className="prisma-author">Você</span><p>{question}</p></div></article><p role="status" className="text-muted">Prisma está preparando uma resposta…</p></> : null}</div>
+  </div>;
+}

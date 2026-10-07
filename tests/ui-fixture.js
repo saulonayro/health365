@@ -5,7 +5,7 @@
     const user = { id: '00000000-0000-4000-8000-000000000001', email: 'teste@example.invalid' };
     const profile = { id: user.id, nome: 'Pessoa de Teste', perfil_completo: scenario !== 'onboarding', data_nascimento: '2000-03-15',
         altura: 175, peso: 70, genero: 'prefiro_nao_dizer', meta_sono: 8, meta_alimentacao: 90, meta_exercicio_minutos: 30,
-        meta_agua_ml: 2450, tipo_sanguineo: null, foto_url: 'assets/icons/avatar.svg' };
+        meta_agua_ml: 2450, tipo_sanguineo: null, foto_url: '../assets/icons/avatar.svg' };
     const rows = scenario === 'empty' ? [] : Array.from({ length: 7 }, (_, i) => {
         const date = new Date(); date.setDate(date.getDate() - i);
         return { user_id: user.id, data: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`,
@@ -14,8 +14,8 @@
     });
     const api = {
         auth: {
-            getUser: async () => ({ data: { user: location.pathname.endsWith('/entrar.html') ? null : user }, error: scenario === 'offline' ? new Error('Falha de rede simulada') : null }),
-            getSession: async () => ({ data: { session: null }, error: null }),
+            getUser: async () => ({ data: { user: scenario === 'guest' || location.pathname.endsWith('/entrar.html') ? null : user }, error: scenario === 'offline' ? new Error('Falha de rede simulada') : null }),
+            getSession: async () => ({ data: { session: scenario === 'guest' || location.pathname.endsWith('/entrar.html') ? null : { user, access_token: 'fixture-not-a-real-token' } }, error: null }),
             onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
             signInWithPassword: async () => ({ data: { user }, error: null }), signUp: async () => ({ data: { session: null }, error: null }),
             resetPasswordForEmail: async () => ({ error: null }), updateUser: async () => ({ error: null }), signOut: async () => ({ error: null })
@@ -52,6 +52,22 @@
     };
     window.supabase = { createClient: () => api };
     window.addEventListener('DOMContentLoaded', () => {
+        if (window.Health365Prisma) window.Health365Prisma.request = async (action, payload = {}, signal) => {
+            if (scenario === 'offline') throw new Error('Falha de rede simulada');
+            if (action === 'status') return { ready: true };
+            if (action === 'preferences') return { preferences: { assistant_nickname: 'Prisma', memory_enabled: scenario === 'memory', share_progress: false, retention_days: 90 } };
+            if (action === 'history') return { turns: [{ question: 'Como uso o modo sono?', answer: 'O modo sono é um temporizador, não um detector.', source_ids: ['health365-guide'] }] };
+            if (action === 'chat') {
+                await new Promise((resolve, reject) => {
+                    const timer = setTimeout(resolve, scenario === 'slow' ? 10000 : 300);
+                    const stop = () => { clearTimeout(timer); const error = new Error('Cancelado'); error.name = 'AbortError'; reject(error); };
+                    if (signal?.aborted) stop(); else signal?.addEventListener('abort', stop, { once: true });
+                });
+                if (payload.question.includes('falhar')) throw new Error('Resposta indisponível simulada. Sua pergunta foi preservada.');
+                return { answer: '**Resposta fictícia de teste — não gerada por IA.**\n\nPosso ajudar a conhecer as funções do Health365.\n\n```js\nconst rotina = "um passo de cada vez";\nconsole.log(rotina);\n```\n\n- Seu consentimento é necessário.\n- O modo sono é um temporizador.', sources: [{ id: 'health365-guide' }], origin: 'groq', memorySaved: false };
+            }
+            throw new Error('Operação não disponível no teste isolado');
+        };
         // O servidor proíbe workers/conexões. Não pedir permissão real de push nos testes visuais.
         window.Health365Push = { supported: false, status: async () => ({ supported: false, enabled: false }), disable: async () => {} };
     });

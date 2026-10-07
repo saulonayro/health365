@@ -33,17 +33,20 @@
   });
   apply();
   let registeredChart = null;
+  function chartTokens() {
+    const tokens = getComputedStyle(document.documentElement);
+    return { text: tokens.getPropertyValue('--ui-muted').trim(), grid: tokens.getPropertyValue('--ui-border').trim() };
+  }
   function chartsAppearance() {
     const Chart = window.Chart;
     if (!Chart?.register || !Chart.defaults) return;
-    const dark = document.documentElement.dataset.theme === 'dark';
-    Chart.defaults.color = dark ? '#e4f1f4' : '#53665f';
+    Chart.defaults.color = chartTokens().text;
     Chart.defaults.font.size = 12 * preferences.textScale;
     if (registeredChart !== Chart) { Chart.register({
       id: 'health365-appearance',
       beforeUpdate(chart) {
-        const dark = document.documentElement.dataset.theme === 'dark';
-        const color = dark ? '#e4f1f4' : '#53665f';
+        const tokens = chartTokens();
+        const color = tokens.text;
         const options = chart.options;
         options.color = color;
         for (const plugin of ['title','subtitle','legend']) {
@@ -54,7 +57,7 @@
         for (const scale of Object.values(options.scales || {})) {
           if (scale.ticks) scale.ticks.color = color;
           if (scale.title) scale.title.color = color;
-          if (scale.grid) scale.grid.color = dark ? '#3b5967' : '#d5e2dd';
+          if (scale.grid) scale.grid.color = tokens.grid;
         }
       }
     }); registeredChart = Chart; }
@@ -63,10 +66,19 @@
   window.addEventListener('health365:appearance', chartsAppearance);
   document.addEventListener('DOMContentLoaded', () => {
     chartsAppearance();
-      const host = document.querySelector('header .nav-menu, header nav, .user-info, .user-section, header');
+      // Seletores em lista seguem ordem do DOM, não prioridade: `header` ganhava
+      // dos descendentes e criava uma quarta célula/linha solta no cabeçalho.
+      const host = document.querySelector('header .nav-menu') || document.querySelector('header nav') || document.querySelector('header');
       if (host && !host.querySelector('a[href="preferencias.html"]')) {
         const link = document.createElement('a'); link.href = 'preferencias.html';
-        link.className = 'nav-link preferences-link'; link.textContent = 'Preferências'; host.append(link);
+        link.className = 'nav-link preferences-link';
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('class', 'ui-icon'); icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('viewBox', '0 0 24 24');
+        // Desenho estático inline: funciona também no pacote Android e em file://.
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'm9 3-.5 2.2-1.8 1L4.6 5.5 2.6 9l1.6 1.5v3L2.6 15l2 3.5 2.1-.7 1.8 1L9 21h4l.5-2.2 1.8-1 2.1.7 2-3.5-1.6-1.5v-3L19.4 9l-2-3.5-2.1.7-1.8-1L13 3Z');
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); circle.setAttribute('cx','11'); circle.setAttribute('cy','12'); circle.setAttribute('r','3');
+        icon.append(path, circle); link.append(icon, document.createTextNode('Configurações')); host.append(link);
       }
   });
 })();
