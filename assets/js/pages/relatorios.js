@@ -2,6 +2,15 @@ let userProfile = null;
 let historicoData = [];
 let charts = {};
 let reportRequest = 0;
+window.addEventListener('health365:exercise-saved', event => {
+    if (userProfile && event.detail?.owner === userProfile.id) void carregarRelatorios();
+});
+
+window.addEventListener('health365:sleep-saved', event => {
+    if (!userProfile || event.detail?.user_id !== userProfile.id) return;
+    // Recalcular resumo e gráficos sem esperar encerramento ou reload.
+    void carregarRelatorios();
+});
 
 
 document.addEventListener('DOMContentLoaded', function() {

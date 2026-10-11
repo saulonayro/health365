@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <title>Treinos — Health365</title>
+  <link rel="stylesheet" href="../assets/css/atividade.css">
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/auth-fields.css">
+  <link rel="stylesheet" href="../assets/css/treinos.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <link rel="manifest" href="../manifest.json">
+  <script src="../assets/vendor/supabase-js.js"></script>
+  <script src="../assets/js/core/config.js"></script>
+  <script src="../assets/js/core/supabase-client.js"></script>
+  <script src="../assets/js/core/data-utils.js"></script>
+  <script src="../assets/js/mobile/local-notifications.js"></script>
+  <script src="../assets/js/features/push-notifications.js"></script>
+  <script src="../assets/js/core/preferences.js"></script>
+</head>
+<body>
+  <header class="activity-header">
+    <a class="logo" href="dashboard.html">Health365</a>
+    <nav class="nav-menu" aria-label="Páginas do Health365">
+      <a href="dashboard.html">Início</a>
+      <a href="historico.html">Histórico</a>
+      <a href="relatorios.html">Relatórios</a>
+      <a class="active" href="treinos.html" aria-current="page">Treinos</a>
+      <a href="atividade.html">Caminhada e corrida</a>
+      <a href="preferencias.html">Configurações</a>
+    </nav>
+    <div class="user-section"><button class="logout-btn" id="workout-logout" type="button" disabled>Sair</button></div>
+  </header>
+  <main class="activity-main workouts-page">
+    <section class="workout-intro">
+      <div><h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg>Seu cronograma de treinos</h1>
+        <p>Organize sua semana. Escolha um dia e monte o treino do seu jeito.</p></div>
+      <a href="preferencias.html#notifications" class="workout-button"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg>Configurar lembrete diário</a>
+    </section>
+    <div class="workout-load-row">
+      <p id="workout-load-status" role="status" class="form-status">Carregando seu cronograma…</p>
+      <button id="workout-reload" type="button" class="workout-button" disabled><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#refresh"></use></svg>Atualizar cronograma</button>
+    </div>
+    <section class="workout-week-section" aria-labelledby="workout-week-title">
+      <div class="workout-section-heading workout-week-heading">
+        <div><h2 id="workout-week-title">Sua semana</h2><p id="workout-week-help">Toque em um dia para consultar. A edição abre em uma página separada.</p></div>
+        <p id="workout-week-summary" class="workout-week-summary" role="status">Consultando os dias…</p>
+      </div>
+      <div id="workout-week" class="workout-week" aria-label="Escolha um dia para consultar e editar"></div>
+      <div class="workout-prisma-shortcut">
+        <div><strong>Não sabe por onde começar?</strong><p>Abra um pedido pronto no chat e escolha suas preferências. Você revisa antes de importar.</p></div>
+        <a id="workout-prisma-link" href="prisma.html?pedido=cronograma" class="workout-button workout-button--prisma"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg>Montar com a Prisma<svg class="workout-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+      </div>
+    </section>
+    <section id="workout-editor" class="workout-card" aria-labelledby="workout-day-title">
+      <div class="workout-section-heading"><div><p class="workout-eyebrow" id="workout-date-label"></p><h2 id="workout-day-title">Treino do dia</h2></div>
+        <a href="#workout-session" class="workout-button">Cronometrar treino realizado</a></div>
+      <div id="workout-read" class="workout-read" aria-live="polite"></div>
+      <p class="form-hint">Este é um planejamento, não um registro de atividade realizada. O treino não soma minutos às suas métricas.</p>
+      <a id="workout-edit-link" href="treino-editar.html" class="workout-button workout-button--primary" hidden>Configurar este dia</a>
+      <p class="form-hint">O Health365 organiza os exercícios que você informa; não prescreve treinos. Se precisar de orientação, procure um profissional de educação física.</p>
+    </section>
+    <section class="workout-card workout-reminder" aria-labelledby="workout-reminder-title">
+      <svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg>
+      <div><h2 id="workout-reminder-title">Um lembrete, todos os dias</h2>
+        <p>Escolha o horário em Configurações para lembrar das metas e de conferir o treino do dia. Ative ou desative quando quiser.</p>
+        <p class="form-hint">Android usa o agendamento local do aparelho. No site, push depende de HTTPS e do serviço de envio configurado. O sistema pode atrasar a entrega.</p></div>
+    </section>
+    <section id="workout-session" class="workout-card" aria-labelledby="workout-session-title">
+      <h2 id="workout-session-title">Tempo de treino realizado</h2>
+      <p>Minutos inteiros são somados à métrica de exercício do dia em que você iniciou, no fuso do perfil. Pausas não contam. O cronômetro depende de você iniciar e concluir; não detecta atividade física.</p>
+      <output id="workout-time" aria-label="Tempo ativo de treino" class="workout-timer">00:00:00</output>
+      <div id="workout-session-controls" class="workout-save-actions">
+        <button id="workout-start" type="button" class="workout-button workout-button--primary" disabled>Iniciar treino</button>
+        <button id="workout-pause" type="button" class="workout-button" hidden disabled>Pausar</button>
+        <button id="workout-resume" type="button" class="workout-button" hidden disabled>Retomar</button>
+          <button id="workout-finish" type="button" class="workout-button workout-button--primary" hidden disabled>Concluir e somar minutos</button>
+          <button id="workout-discard" type="button" class="workout-button" hidden disabled>Descartar sessão sem registrar</button>
+      </div>
+      <p id="workout-session-status" role="status" class="form-status">Preparando cronômetro…</p>
+      <a href="dashboard.html#metrica-exercicio" class="workout-button">Ver métrica de exercício</a>
+      <a href="atividade.html" class="workout-button">Registrar caminhada ou corrida</a>
+    </section>
+      <dialog id="workout-discard-dialog" aria-labelledby="workout-discard-title">
+        <h2 id="workout-discard-title">Descartar esta sessão?</h2>
+        <p>O tempo deste cronômetro será apagado sem registrar minutos. Seu cronograma e métricas salvas não mudam.</p>
+        <form method="dialog" novalidate><div class="workout-save-actions">
+          <button value="cancel" class="workout-button" autofocus>Continuar treinando</button>
+          <button value="discard" class="workout-button">Descartar sem registrar</button>
+        </div></form>
+      </dialog>
+    </main>
+  <script src="../assets/js/core/icons.js"></script>
+  <script src="../assets/js/core/auth-fields.js"></script>
+  <script type="module" src="../assets/js/pages/treinos.js"></script>
+  <script src="../assets/js/features/engagement.js"></script>
+  <script src="../assets/js/core/horizontal-nav-scroll.js"></script>
+  <script src="../assets/js/core/app.js"></script>
+</body>
+</html>

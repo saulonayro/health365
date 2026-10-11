@@ -87,3 +87,59 @@ O aplicativo não utiliza esse banco. Auth e Storage são representados apenas
 por seus contratos SQL; os serviços reais precisarão de homologação posterior.
 O cluster é parado e removido ao fim. Nenhum Supabase hospedado foi acessado ou modificado.
 Resultado e limites: [relatório da etapa SQL](../../docs/SQL-HEALTH365-ETAPA-1.md).
+
+## Cronograma semanal de treinos — preparado, ainda não publicado
+
+O arquivo [07-treinos-semanais.sql](07-treinos-semanais.sql) é uma extensão independente
+para o projeto Health365 existente. Não executar o instalador `01` novamente.
+Ele cria somente `treinos_semanais` e suas funções/policies, sem alterar métricas,
+perfis ou tabelas de outros projetos. Cada conta acessa apenas seus sete dias;
+séries, repetições e quantidade de exercícios também são validadas no banco.
+
+Em 09/10/2026, o script foi aprovado em PostgreSQL descartável, mas **não aplicado
+no Supabase hospedado**: a conexão do plugin não permitiu consultar o projeto.
+Depois de reconectar o plugin e confirmar a publicação, revisar a ausência de
+objetos com esses nomes, aplicar o script completo na transação e homologar com
+duas contas de teste. O frontend já consulta essa tabela; sem a instalação,
+informa falha de carregamento e não simula um salvamento bem-sucedido.
+
+O lembrete de treinos reutiliza o lembrete diário de metas. A nova mensagem do
+Android exige um APK atualizado. No navegador, publicar também a Edge Function
+`send-streak-reminders`, mantendo secrets, inscrições, consentimento e cron
+existentes. A instalação da tabela não configura nem comprova entrega de push.
+
+## Minutos de treinos realizados — preparado, ainda não publicado
+
+[08-treinos-realizados.sql](08-treinos-realizados.sql) adiciona um histórico de
+conclusões e a RPC `finish_workout`. Requer a estrutura do Health365 existente;
+não executar `01` novamente. Só a conta autenticada pode concluir sua sessão,
+consultar seus créditos e somar minutos inteiros à métrica de exercício. Pausas
+são excluídas pelo cronômetro; a data é derivada do início no fuso do perfil.
+Conclusão e incremento são atômicos; o mesmo ID/payload não soma novamente.
+Não detecta exercício, não impede edição manual posterior do total diário e não
+é prova de que a atividade foi realizada. Dados locais são apenas timestamps,
+duração e identificador por conta, nunca os textos da Prisma.
+
+Verificação local: `node tests/sql/workout-sessions.mjs`, PostgreSQL descartável.
+Publicação e homologação remotas estão pendentes de reconexão e autorização.
+Modelos da Prisma também exigem atualizar a função com o código atual de
+`server/assistant.mjs`; o pacote `deploy.js` anterior não contém essa extensão.
+
+## Carga opcional e calorias — etapa de 11/10/2026
+
+`09-carga-treinos.sql` e `10-calorias-refeicoes.sql` foram aplicados somente ao
+Health365 (`qvlrehdgsdlpgjyhllbc`), pela conexão **conta saulo**. Não executar o
+instalador `01` sobre a instalação existente. `09` requer `07`; conserva exercícios
+antigos sem carga e impede que um cliente antigo apague silenciosamente uma carga.
+
+`10` adiciona refeições privadas por conta, total diário invoker e a RPC `save_meal`.
+O cliente não recebe INSERT/UPDATE/DELETE direto; revisão e IDs de operação
+protegem conflitos e repetição. Remoção é recuperável, restauração recalcula o total.
+Não converte nem altera `refeicoes_saudaveis`/`refeicoes_total` do histórico antigo.
+
+Testes em PostgreSQL descartável: `node tests/sql/workouts.mjs` (7 verificações)
+e `node tests/sql/calories.mjs` (8 verificações). No remoto foram conferidos RLS,
+ausência de leitura anônima/escrita direta e `security_invoker=true` da view.
+Não foram gravadas refeições de teste nas contas reais. A página `alimentacao.html`
+é a etapa piloto; a troca da métrica em Início/Perfil/Histórico/Relatórios/Sequência
+e a homologação em telefone permanecem para a próxima etapa.

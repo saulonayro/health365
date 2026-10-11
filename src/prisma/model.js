@@ -1,9 +1,13 @@
 // Conversas de tela são transitórias. Só o backend autorizado é dono da memória.
+import { validateWorkoutModel } from '../../assets/js/features/workout-models.js';
+import { NUTRITION_REFERENCES } from '../../assets/js/features/nutrition-knowledge.js';
 export const references = new Map([
+  ...NUTRITION_REFERENCES.map(source=>[source.id,[source.title,source.url]]),
+  ['cdc-strength', ['Atividade aeróbica e fortalecimento — CDC', 'https://www.cdc.gov/physical-activity-basics/adding-adults/what-counts.html']],
+  ['who-ai-safety', ['IA na saúde: riscos e governança — OMS', 'https://www.who.int/news/item/18-01-2024-who-releases-ai-ethics-and-governance-guidance-for-large-multi-modal-models']],
   ['who-activity', ['Atividade física — OMS', 'https://www.who.int/news-room/fact-sheets/detail/physical-activity']],
   ['medline-sleep', ['Sono saudável — MedlinePlus', 'https://medlineplus.gov/healthysleep.html']],
   ['medline-water', ['Desidratação — MedlinePlus', 'https://medlineplus.gov/dehydration.html']],
-  ['ms-food', ['Guias Alimentares — Ministério da Saúde', 'https://www.gov.br/saude/pt-br/composicao/saps/promocao-da-saude/guias-alimentares']],
   ['health365-guide', ['Como funciona o Health365', '../pages/landing.html#como-funciona']]
 ]);
 export const MAX_QUESTION = 800;
@@ -17,7 +21,7 @@ export function validateReply(data) {
   if (typeof data?.answer !== 'string' || !data.answer.trim() || !Array.isArray(data.sources) || !['groq', 'safety'].includes(data.origin)) {
     throw new Error('Resposta inesperada. Sua pergunta foi preservada; tente novamente.');
   }
-  return data;
+  return {...data,...(data.workout!==undefined?{workout:validateWorkoutModel(data.workout)}:{})};
 }
 export function sourceList(sources = []) {
   return [...new Set(sources.map(source => source?.id))].filter(id => references.has(id)).map(id => ({ id, title: references.get(id)[0], href: references.get(id)[1] }));

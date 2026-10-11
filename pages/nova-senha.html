@@ -15,22 +15,26 @@
     <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
   <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/auth-fields.css">
     <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
 <body>
     <main class="login-container">
         <h2>Defina sua nova senha</h2>
-        <form id="formNovaSenha">
+        <form id="formNovaSenha" data-auth-fields novalidate>
             <label for="novaSenha">Nova senha</label>
-            <input type="password" id="novaSenha" minlength="8" autocomplete="new-password" required>
+            <input type="password" id="novaSenha" data-password-field="nova senha" minlength="8" autocomplete="new-password" aria-describedby="senha-hint" required>
+            <small id="senha-hint" class="auth-password-hint">Use pelo menos 8 caracteres.</small>
             <label for="confirmarNovaSenha">Confirmar nova senha</label>
-            <input type="password" id="confirmarNovaSenha" minlength="8" autocomplete="new-password" required>
+            <input type="password" id="confirmarNovaSenha" data-password-field="confirmação de senha" data-confirm-password="novaSenha" minlength="8" autocomplete="new-password" required>
             <button type="submit">Atualizar senha</button>
+            <p class="auth-form-status" data-auth-status role="status" aria-live="polite"></p>
         </form>
     </main>
     <div id="notificationContainer" class="notification-container"></div>
     <script src="../assets/js/core/notifications.js"></script>
+    <script src="../assets/js/core/auth-fields.js"></script>
     <script src="../assets/js/auth/nova-senha.js"></script>
 </body>
 </html>

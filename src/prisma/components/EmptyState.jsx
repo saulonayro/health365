@@ -1,9 +1,9 @@
-import { BookOpen, CalendarDays, ChevronRight, MessageCircle, Moon, Sparkles } from 'lucide-react';
+import { CalendarDays, ChevronRight, MessageCircle, Moon, Sparkles, Utensils } from 'lucide-react';
 
 const suggestions = [
-  [CalendarDays, 'Organizar minha rotina', 'Como posso organizar minha rotina de estudos e hábitos?'],
-  [Moon, 'Entender meu sono', 'O modo sono do Health365 detecta se estou dormindo?'],
-  [BookOpen, 'Usar o Health365', 'Como uso as metas e as configurações de acessibilidade do Health365?'],
+  [CalendarDays, 'Resumo da minha semana', 'Resumo da minha semana'],
+  [Moon, 'Usar o modo sono', 'Como usar o modo sono?'],
+  [Utensils, 'Estimar meu prato', 'Estimar as calorias do meu prato'],
   [MessageCircle, 'Conversar um pouco', 'Oi, Prisma! Quero conversar um pouco sobre meu dia.']
 ];
 export function EmptyState({ onChoose }) {

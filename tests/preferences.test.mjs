@@ -32,5 +32,5 @@ test('pacote oficial usa backend HTTPS e não o servidor local de testes',()=>{
   const client=readFileSync(new URL('../assets/js/features/prisma-client.js',import.meta.url),'utf8');
   assert.match(client,/functions\/v1\/prisma-test/);assert.ok(!client.includes(':5510'));
   const sleep=readFileSync(new URL('../assets/js/features/sleep-mode.js',import.meta.url),'utf8');
-  assert.match(sleep,/health365:sleep:\$\{userId\}/);assert.match(sleep,/Date\.now\(\)/);assert.ok(!sleep.includes("from('metricas_diarias')"));
+  assert.match(sleep,/health365:sleep:\$\{userId\}/);assert.match(sleep,/Date\.now\(\)/);assert.match(sleep,/createSleepSync/);
 });

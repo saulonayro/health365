@@ -59,7 +59,7 @@ Deno.serve(async request => {
               endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth }
             }, JSON.stringify({
               title: 'Health365 · Lembrete diário',
-              body: 'Reserve um momento para registrar suas métricas de hoje.',
+              body: 'Registre suas metas de hoje e confira seu treino planejado. Se for dia de descanso, respeite sua programação.',
               url: './pages/dashboard.html', tag: 'health365-' + local.date
             }), { TTL: 21600, urgency: 'normal', timeout: 10000 });
             counts.sent++;

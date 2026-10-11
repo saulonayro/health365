@@ -13,7 +13,7 @@
 .landing-page {
   margin: 0;
   width: 100%;
-  min-width: 320px;
+  min-width: 0;
   color: var(--landing-ink);
   background:
     radial-gradient(circle at 91% 5%, rgba(22, 141, 194, 0.10), transparent 24rem),

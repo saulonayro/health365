@@ -65,6 +65,10 @@
   }
   window.addEventListener('health365:appearance', chartsAppearance);
   document.addEventListener('DOMContentLoaded', () => {
+    import('./app-navigation.js').catch(() => {});
+    import('./mobile-navigation.js').catch(() => {}); // Em falha, permanece a navegação original.
+    if (window.supabaseClient?.auth) import('../features/sleep-mode.js').catch(() => {});
+    if (window.supabaseClient?.auth) import('../features/exercise-sync.js').catch(() => {});
     chartsAppearance();
       // Seletores em lista seguem ordem do DOM, não prioridade: `header` ganhava
       // dos descendentes e criava uma quarta célula/linha solta no cabeçalho.

@@ -17,6 +17,7 @@
     <script src="../assets/js/mobile/google-login.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
   <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/auth-fields.css">
     <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
@@ -25,17 +26,18 @@
         <h2>Bem-vindo de volta!</h2>
         <p>Entre na sua conta para continuar</p>
 
-        <form id="formEntrar">
+        <form id="formEntrar" data-auth-fields novalidate>
             <label for="emailLogin">Email</label>
-            <input type="email" id="emailLogin" placeholder="seu@email.com" required>
+            <input type="email" id="emailLogin" placeholder="seu@email.com" autocomplete="username" required>
 
             <label for="senhaLogin">Senha</label>
-            <input type="password" id="senhaLogin" placeholder="Sua senha" required>
+            <input type="password" id="senhaLogin" data-password-field="senha" placeholder="Sua senha" autocomplete="current-password" required>
 
             <div id="loginCaptcha" class="auth-captcha" aria-label="Verificação de segurança" hidden></div>
             <p id="loginCaptchaStatus" class="auth-captcha-status" role="status" aria-live="polite" hidden></p>
 
             <button type="submit">Entrar na Conta</button>
+            <p class="auth-form-status" data-auth-status role="status" aria-live="polite"></p>
         </form>
 
         <div class="auth-divider" aria-hidden="true"><span>ou</span></div>
@@ -61,7 +63,6 @@
 
             <div class="footer-section">
                 <ul class="footer-links">
-                    <li><a href="sobre.html">Sobre</a></li>
                     <li><a href="landing.html#como-funciona">Como funciona</a></li>
                     <li><a href="contato.html">Contato</a></li>
                 </ul>
@@ -76,6 +77,7 @@
     <div id="notificationContainer" class="notification-container"></div>
     <script src="../assets/js/core/notifications.js"></script>
     <script src="../assets/js/core/auth-captcha.js"></script>
+    <script src="../assets/js/core/auth-fields.js"></script>
     <script src="../assets/js/auth/entrar.js"></script>
     <script src="../assets/js/auth/google-login.js"></script>
     <script src="../assets/js/core/app.js"></script>

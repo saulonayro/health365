@@ -3,44 +3,19 @@ Health365Captcha.mount('signupCaptcha').catch(error => notifications.error(error
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (form.querySelector('button').disabled || !form.reportValidity()) return;
+    if (form.querySelector('button[type="submit"]').disabled || !Health365AuthFields.validate(form)) return;
 
     const nome = document.getElementById("nome").value.trim();
     const email = document.getElementById("email").value.trim();
     const senha = document.getElementById("senha").value;
     const confirmar = document.getElementById("confirmar").value;
 
-    if (senha !== confirmar) {
-        if (window.notifications) {
-            notifications.warning('As senhas não coincidem!');
-        } else {
-            alert("As senhas não coincidem!");
-        }
-        return;
-    }
-
-    if (senha.length < 8) {
-        if (window.notifications) {
-            notifications.warning('A senha deve ter pelo menos 8 caracteres!');
-        } else {
-            alert("A senha deve ter pelo menos 8 caracteres!");
-        }
-        return;
-    }
-
-    if (nome.length < 2 || nome.length > 120) {
-        if (window.notifications) {
-            notifications.warning('Informe um nome de 2 a 120 caracteres!');
-        } else {
-            alert("Por favor, informe seu nome!");
-        }
-        return;
-    }
-
-    const button = form.querySelector('button');
+    if (senha !== confirmar || senha.length < 8 || nome.length < 2 || nome.length > 120) return;
+    const button = form.querySelector('button[type="submit"]');
     const originalText = button.textContent;
     button.textContent = 'Criando conta...';
-    button.disabled = true;
+    Health365AuthFields.busy(form, true);
+    Health365AuthFields.status(form, 'Criando conta…');
 
     try {
         const captchaToken = await Health365Captcha.token();
@@ -57,7 +32,6 @@ form.addEventListener("submit", async (e) => {
         });
 
         if (error) {
-            console.error('Erro detalhado:', error);
             throw error;
         }
 
@@ -70,23 +44,19 @@ form.addEventListener("submit", async (e) => {
         }
 
     } catch (error) {
-        let mensagemErro = "Erro ao registrar: " + error.message;
+        let mensagemErro = 'Não foi possível criar a conta. Verifique a conexão e a verificação de segurança e tente novamente.';
         
         if (error.message.includes('User already registered')) {
-            mensagemErro = "Este email já está cadastrado. Tente fazer login ou use outro email.";
+            mensagemErro = 'Não foi possível concluir o cadastro. Tente entrar ou recuperar sua senha.';
         } else if (error.message.includes('Invalid email')) {
             mensagemErro = "Por favor, insira um email válido.";
         }
         
-        if (window.notifications) {
-            notifications.error(mensagemErro);
-        } else {
-            alert(mensagemErro);
-        }
+        Health365AuthFields.status(form, mensagemErro);
         
         button.textContent = originalText;
-        button.disabled = false;
+        Health365AuthFields.busy(form, false);
     } finally {
-        await Health365Captcha.reset();
+        await Health365Captcha.reset().catch(() => {});
     }
 });

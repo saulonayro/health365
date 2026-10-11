@@ -9,6 +9,7 @@
   "packageManager": "pnpm@11.19.0",
   "scripts": {
     "build:assets": "node scripts/build-assets.mjs",
+    "build:prisma-backend": "node scripts/build-prisma-backend.mjs",
     "build:mobile": "node scripts/build-mobile.mjs",
     "mobile:add:android": "node scripts/build-mobile.mjs && cap add android",
     "mobile:sync": "node scripts/build-mobile.mjs && cap sync android",

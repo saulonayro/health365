@@ -14,7 +14,8 @@
     <script src="../assets/js/core/config.js"></script>
     <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
-  <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/daily-ux.css">
     <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
@@ -46,7 +47,7 @@
         <section class="welcome-banner">
             <div class="welcome-content">
                 <h1 id="welcomeMessage">Bem-vindo de volta!</h1>
-                <p id="dailyTip">Dica do dia: Beba bastante água.</p>
+                <p id="dailyTip">Sua rotina, seus dados, no seu ritmo.</p>
             </div>
             <div class="date-display">
                 <span id="currentDate">Carregando...</span>
@@ -55,6 +56,14 @@
         </section>
 
      
+        <section class="daily-focus" aria-labelledby="dailyFocusTitle">
+            <div><h2 id="dailyFocusTitle">Seu dia em foco</h2><p id="dailyFocusText">Consultando os registros de hoje…</p></div>
+            <nav class="daily-shortcuts" aria-label="Atalhos do dia">
+                <a href="#waterCard">Registrar água</a><a href="#sleep-panel">Modo sono</a><a href="atividade.html">Caminhada ou corrida</a>
+            </nav>
+            <p id="dashboardStatus" class="daily-status" role="status">Carregando dados…</p>
+            <button type="button" id="dashboardRefresh">Atualizar dados</button>
+        </section>
         <section class="metrics-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas de Hoje</h2>
             <div class="metrics-grid">
@@ -62,7 +71,7 @@
                 <div class="metric-card">
                     <div class="metric-header">
                         <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg></span>
-                        <h3>Qualidade do Sono</h3>
+                        <h3>Tempo de sono</h3>
                     </div>
                     <div class="metric-value" id="sleepMetric">--</div>
                     <div class="metric-progress">
@@ -71,7 +80,7 @@
                         </div>
                         <span class="progress-text" id="sleepText">--</span>
                     </div>
-                    <button class="update-btn" data-metric="sono">Atualizar</button>
+                    <button class="update-btn" data-metric="sono">Corrigir horas de sono</button>
                 </div>
 
               
@@ -87,11 +96,12 @@
                         </div>
                         <span class="progress-text" id="foodText">--</span>
                     </div>
-                    <button class="update-btn" data-metric="alimentacao">Atualizar</button>
+                    <button class="update-btn" data-metric="alimentacao">Registrar refeições</button>
+                    <a class="exercise-plan-link" href="alimentacao.html">Calorias e estimativa do prato — nova etapa</a>
                 </div>
 
                 
-                <div class="metric-card">
+                <div class="metric-card" id="metrica-exercicio">
                     <div class="metric-header">
                         <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg></span>
                         <h3>Atividade Física</h3>
@@ -103,11 +113,12 @@
                         </div>
                         <span class="progress-text" id="exerciseText">--</span>
                     </div>
-                    <button class="update-btn" data-metric="exercicio">Atualizar</button>
+                    <button class="update-btn" data-metric="exercicio">Registrar minutos</button>
+                    <a class="metric-schedule-link" href="treinos.html"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg><span>Meus treinos e cronômetro</span></a>
                 </div>
 
                 
-                <div class="metric-card">
+                <div class="metric-card" id="waterCard">
                     <div class="metric-header">
                         <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#drop"></use></svg></span>
                         <h3>Hidratação</h3>
@@ -119,12 +130,50 @@
                         </div>
                         <span class="progress-text" id="waterText">--</span>
                     </div>
-                    <button class="update-btn" data-metric="agua">Registrar água</button>
+                    <div class="quick-water-actions" aria-label="Registrar água em um toque">
+                        <button type="button" data-water-quick="250" disabled>+250 mL</button>
+                        <button type="button" data-water-quick="500" disabled>+500 mL</button>
+                    </div>
+                    <p id="quickWaterStatus" class="daily-status" role="status">Aguarde os dados para registrar.</p>
+                    <button type="button" id="waterRefresh" class="water-refresh" hidden>Atualizar dados</button>
+                    <button type="button" id="waterUndo" disabled>Desfazer último registro</button>
+                    <button class="update-btn" data-metric="agua">Corrigir total de água</button>
                 </div>
             </div>
         </section>
 
        
+        <section id="sleep-panel" class="sleep-panel sleep-panel--daily" aria-labelledby="sleep-title">
+            <div class="sleep-overview">
+                <div>
+                    <h2 id="sleep-title"><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg>Modo sono</h2>
+                    <p>Ative ao descansar. O tempo vai automaticamente para suas métricas, sem preencher um formulário.</p>
+                </div>
+                <div class="sleep-readout">
+                    <p id="sleep-clock" class="sleep-clock" aria-live="off">Modo sono desligado</p>
+                    <p id="sleep-detail">Ative quando for descansar e encerre ao acordar.</p>
+                </div>
+            </div>
+            <div class="sleep-actions">
+                <button type="button" id="sleep-start">Ativar modo sono</button>
+                <button type="button" id="sleep-stop" disabled>Encerrar modo sono</button>
+                <button type="button" id="sleep-sync" hidden>Sincronizar sono</button>
+            </div>
+            <p id="sleep-status" class="settings-status" role="status"></p>
+            <p id="sleep-sync-status" class="settings-status" role="status"></p>
+            <details class="sleep-options">
+                <summary>Meta, aviso e como funciona</summary>
+                <div class="sleep-controls">
+                    <label for="sleep-hours">Meta em horas<input id="sleep-hours" type="number" min="0.1" max="24" step="0.1" value="8"></label>
+                    <label><input id="sleep-test" type="checkbox"> Teste de 10 segundos (não registra metas)</label>
+                </div>
+                <button type="button" id="sleep-notify" disabled>Ativar aviso da meta</button>
+                <p>O tema fica noturno e a contagem continua após a meta. Isso mede o tempo do modo ligado, não detecta sono nem sua qualidade.</p>
+                <p>O registro substitui apenas as horas de sono no dia da ativação. Com o app fechado, o tempo é recuperado e sincronizado ao reabrir.</p>
+            </details>
+            <div id="sleep-poll" hidden><h3>Como se sentiu ao acordar? (opcional)</h3>
+                <button type="button" data-feeling="Disposto">Disposto</button><button type="button" data-feeling="Mais ou menos">Mais ou menos</button><button type="button" data-feeling="Cansado">Cansado</button><button type="button" data-feeling="">Pular</button></div>
+        </section>
         <section class="actions-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#target"></use></svg>Ações Rápidas</h2>
             <div class="actions-grid">
@@ -170,33 +219,17 @@
                 </div>
             </div>
         </section>
-        <section id="sleep-panel" class="sleep-panel" aria-labelledby="sleep-title">
-            <h2 id="sleep-title">Modo sono</h2>
-            <p>Um temporizador de descanso: não detecta sono nem mede sua qualidade. O início e o resumo ficam neste dispositivo e nesta conta.</p>
-            <p id="sleep-clock" class="sleep-clock">Modo sono desligado</p>
-            <p id="sleep-detail">Ative quando for descansar e encerre ao acordar.</p>
-            <div class="sleep-controls"><label for="sleep-hours">Meta em horas<input id="sleep-hours" type="number" min="0.1" max="24" step="0.1" value="8"></label>
-                <label><input id="sleep-test" type="checkbox"> Teste de 10 segundos (não registra metas)</label></div>
-            <button type="button" id="sleep-start">Ativar modo sono</button>
-            <button type="button" id="sleep-stop" disabled>Encerrar modo sono</button>
-            <button type="button" id="sleep-notify" disabled>Ativar aviso da meta</button>
-            <p id="sleep-status" class="settings-status" role="status"></p>
-            <button type="button" id="sleep-record" hidden>Conferir e registrar duração</button>
-            <div id="sleep-poll" hidden><h3>Como se sentiu ao acordar? (opcional)</h3>
-                <button type="button" data-feeling="Disposto">Disposto</button><button type="button" data-feeling="Mais ou menos">Mais ou menos</button><button type="button" data-feeling="Cansado">Cansado</button><button type="button" data-feeling="">Pular</button></div>
-            <a href="preferencias.html">Preferências e acessibilidade</a> <a href="prisma.html">Conversar com a Prisma</a>
-        </section>
     </main>
 
   
-    <div id="metricModal" class="modal">
+    <dialog id="metricModal" class="modal metric-dialog" aria-labelledby="modalTitle">
         <div class="modal-content">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <button type="button" class="close-btn" onclick="closeModal()" aria-label="Fechar registro">&times;</button>
             <h3 id="modalTitle">Atualizar Métrica</h3>
-            <form id="metricForm">
+            <form id="metricForm" novalidate>
                 <div class="form-group">
                     <label id="metricLabel" for="metricValue">Valor:</label>
-                    <input type="number" id="metricValue" step="0.1" min="0" required>
+                    <input type="number" id="metricValue" step="0.1" min="0" required aria-describedby="metricFormStatus">
                     <span id="metricUnit">horas</span>
                 </div>
                 <div class="form-group" id="mealsGroup" hidden>
@@ -212,13 +245,14 @@
                     </div>
                 </div>
                 <div class="form-group" id="qualityGroup" style="display: none;">
-                    <label>Qualidade (0 = não informada; 1–5):</label>
+                    <label for="metricQuality">Qualidade (0 = não informada; 1–5):</label>
                     <input type="number" id="metricQuality" min="0" max="5" value="0">
                 </div>
                 <button type="submit" class="submit-btn">Salvar</button>
+                <p id="metricFormStatus" class="daily-status" role="status"></p>
             </form>
         </div>
-    </div>
+    </dialog>
 
    <footer class="health-footer">
     <div class="footer-content">
@@ -228,7 +262,6 @@
         
         <div class="footer-section">
             <ul class="footer-links">
-                <li><a href="sobre.html">Sobre</a></li>
                 <li><a href="landing.html#como-funciona">Como funciona</a></li>
                 <li><a href="contato.html">Contato</a></li>
             </ul>
@@ -243,6 +276,7 @@
     <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
     <script src="../assets/js/features/streak-widget.js"></script>
+    <script src="../assets/js/features/quick-water.js"></script>
     <script src="../assets/js/pages/dashboard.js"></script>
     <script src="../assets/js/core/horizontal-nav-scroll.js"></script>
     <script src="../assets/js/core/app.js"></script>

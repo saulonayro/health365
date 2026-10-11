@@ -96,6 +96,11 @@ test('editor do perfil atualiza informações e metas somente do usuário autent
         return { data: null, error: null };
     });
     h.load('assets/js/pages/perfil.js');
+    // Este dublê verifica a consulta; o dialog real/foco/validação são cobertos em form-ux.test.mjs.
+    h.context.document.querySelector = () => ({ disabled: false, focus() {} });
+    h.elements.get('profileEditForm').hasAttribute = () => false;
+    h.elements.get('profileEditModal').close = () => { h.elements.get('profileEditModal').hidden = true; };
+    h.run('profileGuard = { clean() {} };');
     h.run(`profileAtual = { id: 'user-a', ...${JSON.stringify(profile)}, perfil_completo: true }; profileEmail = 'fixture@example.invalid'; preencherEditorPerfil();`);
     h.elements.get('editNome').value = 'Pessoa Atualizada';
     await h.context.salvarEdicaoPerfil({ preventDefault() {}, currentTarget: h.elements.get('profileEditForm') });
@@ -103,7 +108,8 @@ test('editor do perfil atualiza informações e metas somente do usuário autent
     assert.ok(update);
     assert.equal(update.steps.find(step => step[0] === 'update')[1].nome, 'Pessoa Atualizada');
     assert.deepEqual(update.steps.find(step => step[0] === 'eq').slice(1), ['id', 'user-a']);
-    assert.ok(h.notices.some(notice => notice[0] === 'success'));
+    assert.equal(h.elements.get('profileSaveStatus').textContent, 'Perfil e metas atualizados.');
+    assert.equal(h.elements.get('profileEditModal').hidden, true);
 });
 test('avatar rejeita SVG/tamanho inválido e usa caminho do dono com URL única', async () => {
     const h = harness(), d = h.context.Health365Data;
@@ -163,7 +169,7 @@ test('dashboard salva zero e separa falha no streak de falha na métrica', async
 test('gravação falha mantém modal e libera botão para nova tentativa', async () => {
     const h = harness('dashboard', () => ({ data: null, error: new Error('offline') }));
     h.load('assets/js/pages/dashboard.js');
-    h.run("userProfile={id:'user-a'}; metricasHoje=Health365Data.metrics({}); openMetricModal('sono');");
+    h.run("userProfile={id:'user-a'}; metricasHoje=Health365Data.metrics({}); loadingData=false; openMetricModal('sono');");
     const form = h.elements.get('metricForm');
     await form.events.get('submit')({ preventDefault() {}, currentTarget: form });
     assert.equal(h.elements.get('metricModal').style.display, 'block');
@@ -192,10 +198,14 @@ test('lembrete Android agenda diariamente no horário local, pede permissão por
     assert.equal(permissionRequests, 1);
     const scheduledReminder = scheduled.find(entry => entry[0] === 'schedule')[1].notifications[0];
     assert.equal(scheduledReminder.id, 36501);
+    assert.match(scheduledReminder.body, /metas de hoje.*treino planejado/);
+    assert.match(scheduledReminder.body, /dia de descanso/);
     assert.deepEqual(JSON.parse(JSON.stringify(scheduledReminder.schedule)), { on: { hour: 20, minute: 30, second: 0 } });
     assert.equal(scheduledReminder.isExactNotification, false);
     assert.equal((await h.context.Health365Push.status()).enabled, true);
     assert.equal((await h.context.Health365Push.status()).reminderTime, '20:30');
+    assert.equal(scheduled.filter(entry => entry[0] === 'schedule').length, 1);
+    assert.equal(pending.length, 1);
     await h.context.Health365Push.disable();
     assert.equal(cancelled.at(-1).notifications[0].id, 36501);
     assert.equal((await h.context.Health365Push.status()).enabled, false);
@@ -221,7 +231,7 @@ test('status migra lembrete legado que repetia pelo intervalo até o primeiro di
     assert.deepEqual(JSON.parse(JSON.stringify(replacement.schedule)), { on: { hour: 17, minute: 45, second: 0 } });
     assert.equal(status.enabled, true);
     assert.equal(status.reminderTime, '17:45');
-    assert.equal(JSON.parse(h.context.localStorage.getItem('health365:daily-reminder:user-a')).scheduleVersion, 2);
+    assert.equal(JSON.parse(h.context.localStorage.getItem('health365:daily-reminder:user-a')).scheduleVersion, 3);
 });
 test('teste nativo agenda uma notificação única para alguns segundos depois', async () => {
     const h = harness(); let requestCount = 0; let notification;
@@ -292,7 +302,7 @@ test('submissões simultâneas de métrica produzem uma única escrita', async (
         return { data: [], error: null };
     });
     h.load('assets/js/pages/dashboard.js');
-    h.run("userProfile={id:'user-a'}; metricasHoje=Health365Data.metrics({}); openMetricModal('sono');");
+    h.run("userProfile={id:'user-a'}; metricasHoje=Health365Data.metrics({}); loadingData=false; openMetricModal('sono');");
     const form = h.elements.get('metricForm'), event = { preventDefault() {}, currentTarget: form };
     const first = form.events.get('submit')(event);
     await form.events.get('submit')(event);

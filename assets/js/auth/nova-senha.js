@@ -2,16 +2,14 @@ document.getElementById('formNovaSenha').addEventListener('submit', async (event
     event.preventDefault();
     const senha = document.getElementById('novaSenha').value;
     const confirmacao = document.getElementById('confirmarNovaSenha').value;
-    const button = event.currentTarget.querySelector('button');
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
 
-    if (button.disabled || !event.currentTarget.reportValidity()) return;
-    if (senha.length < 8) return notifications.warning('Use pelo menos 8 caracteres.');
-    if (senha !== confirmacao) {
-        notifications.warning('As senhas não coincidem.');
-        return;
-    }
+    if (button.disabled || !Health365AuthFields.validate(form)) return;
+    if (senha.length < 8 || senha !== confirmacao) return;
 
-    button.disabled = true;
+    Health365AuthFields.busy(form, true);
+    Health365AuthFields.status(form, 'Atualizando senha…');
     button.textContent = 'Atualizando...';
     try {
         const user = await Health365Auth.currentUser();
@@ -21,8 +19,8 @@ document.getElementById('formNovaSenha').addEventListener('submit', async (event
         notifications.success('Senha atualizada com sucesso.');
         setTimeout(() => window.location.replace('dashboard.html'), 900);
     } catch (error) {
-        notifications.error(error.message, 'Não foi possível atualizar a senha');
-        button.disabled = false;
+        Health365AuthFields.status(form, 'Não foi possível atualizar a senha. Verifique a conexão; se o link expirou, solicite um novo link de recuperação.');
+        Health365AuthFields.busy(form, false);
         button.textContent = 'Atualizar senha';
     }
 });

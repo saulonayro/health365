@@ -36,9 +36,9 @@
       <button type="submit">Salvar aparência</button>
       <p id="appearance-status" class="settings-status" role="status"></p>
     </form>
-    <form id="notification-form" novalidate>
+    <form id="notification-form" novalidate aria-label="Notificações diárias"><span id="notifications"></span>
       <fieldset id="notification-fields" class="settings-group" disabled><legend>Notificações</legend>
-        <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg><div><label for="daily-reminder">Lembrete diário</label><p id="reminder-help">Receba um lembrete para registrar suas metas. A permissão só será solicitada ao salvar com esta opção ligada.</p></div><input class="settings-switch" id="daily-reminder" type="checkbox" role="switch" aria-describedby="reminder-help"></div>
+        <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg><div><label for="daily-reminder">Lembrete diário</label><p id="reminder-help">Receba um único lembrete por dia para registrar suas metas e conferir o treino planejado. A permissão só será solicitada ao salvar com esta opção ligada.</p></div><input class="settings-switch" id="daily-reminder" type="checkbox" role="switch" aria-describedby="reminder-help"></div>
         <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#calendar"></use></svg><div><label for="reminder-time">Horário do lembrete</label><p>Horário local deste dispositivo.</p></div><input id="reminder-time" type="time" value="20:00" aria-describedby="notification-status"></div>
         <button type="submit">Salvar notificações</button>
       </fieldset>

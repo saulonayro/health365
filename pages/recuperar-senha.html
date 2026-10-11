@@ -15,6 +15,8 @@
     <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
   <link rel="stylesheet" href="../assets/css/preferences.css">
+    <link rel="stylesheet" href="../assets/css/auth-fields.css">
+    <link rel="stylesheet" href="../assets/css/forms.css">
     <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
@@ -22,11 +24,12 @@
     <main class="login-container">
         <h2>Recuperar senha</h2>
         <p>Informe seu e-mail para receber o link de redefinição.</p>
-        <form id="formRecuperarSenha">
+        <form id="formRecuperarSenha" data-form-fields novalidate>
             <label for="emailRecuperacao">E-mail</label>
-            <input type="email" id="emailRecuperacao" autocomplete="email" required>
+            <input type="email" id="emailRecuperacao" autocomplete="email" maxlength="254" required>
             <div id="recoveryCaptcha" class="auth-captcha" aria-label="Verificação de segurança" hidden></div>
             <p id="recoveryCaptchaStatus" class="auth-captcha-status" role="status" aria-live="polite" hidden></p>
+            <p class="form-status" data-form-status role="status" aria-live="polite"></p>
             <button type="submit">Enviar link</button>
         </form>
         <div class="registrar-link"><a href="entrar.html">Voltar ao login</a></div>
@@ -34,6 +37,7 @@
     <div id="notificationContainer" class="notification-container"></div>
     <script src="../assets/js/core/notifications.js"></script>
     <script src="../assets/js/core/auth-captcha.js"></script>
+    <script src="../assets/js/core/auth-fields.js"></script>
     <script src="../assets/js/auth/recuperar-senha.js"></script>
 </body>
 </html>

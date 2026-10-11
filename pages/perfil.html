@@ -17,6 +17,8 @@
     <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
   <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/auth-fields.css">
+  <link rel="stylesheet" href="../assets/css/forms.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
@@ -35,6 +37,8 @@
   <main class="conteudo">
     <div class="perfil-container">
     
+      <div class="profile-toolbar"><div><h2>Meu perfil</h2><p>Dados pessoais e metas, em um só lugar.</p></div><button class="btn-editar" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#edit"></use></svg> Editar perfil</button></div>
+      <p class="form-status profile-save-status" id="profileSaveStatus" role="status"></p>
       <section class="perfil-header">
         <div class="foto-section">
           <div class="foto-container">
@@ -189,32 +193,30 @@
 </section>
      
       <section class="acoes-section">
-        <button class="btn-editar" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#edit"></use></svg> Editar Perfil</button>
         <button class="btn-relatorios" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#trend"></use></svg> Ver relatórios</button>
       </section>
     </div>
   </main>
 
-  <div class="profile-edit-modal" id="profileEditModal" hidden>
-    <div class="profile-edit-backdrop" data-close-profile-editor></div>
-    <section class="profile-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="profileEditTitle">
+  <dialog class="profile-edit-dialog" id="profileEditModal" aria-labelledby="profileEditTitle">
       <div class="profile-edit-header">
         <div>
           <p class="profile-edit-eyebrow">MEU PERFIL</p>
           <h2 id="profileEditTitle">Editar informações</h2>
-          <p>Atualize seus dados, metas e preferências quando precisar.</p>
+          <p>Atualize seus dados e metas. Nada é salvo até você confirmar.</p>
         </div>
         <button class="profile-edit-close" type="button" data-close-profile-editor aria-label="Fechar edição">×</button>
       </div>
 
-      <form id="profileEditForm" class="profile-edit-form">
+      <form id="profileEditForm" class="profile-edit-form" data-form-fields novalidate>
+        <p class="form-hint">Obrigatórios: nome, nascimento, gênero, medidas e metas. Os demais campos são opcionais.</p>
         <fieldset>
           <legend>Informações pessoais</legend>
           <div class="profile-edit-grid">
-            <label>Nome completo<input id="editNome" name="nome" type="text" minlength="2" maxlength="120" required></label>
+            <label>Nome completo<input id="editNome" name="nome" type="text" autocomplete="name" minlength="2" maxlength="120" required></label>
             <label>Data de nascimento<input id="editDataNascimento" name="data_nascimento" type="date" required></label>
             <label>Gênero<select id="editGenero" name="genero" required><option value="">Selecione</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="outro">Outro</option><option value="prefiro_nao_dizer">Prefiro não dizer</option></select></label>
-            <label>Cidade<input id="editCidade" name="cidade" type="text" maxlength="120"></label>
+            <label>Cidade (opcional)<input id="editCidade" name="cidade" type="text" autocomplete="address-level2" maxlength="120"></label>
             <label>Tipo sanguíneo<select id="editTipoSanguineo" name="tipo_sanguineo"><option value="">Não informado</option><option value="a_plus">A+</option><option value="a_minus">A-</option><option value="b_plus">B+</option><option value="b_minus">B-</option><option value="ab_plus">AB+</option><option value="ab_minus">AB-</option><option value="o_plus">O+</option><option value="o_minus">O-</option></select></label>
           </div>
         </fieldset>
@@ -231,14 +233,14 @@
           </div>
         </fieldset>
 
-        <label class="profile-edit-bio">Biografia<textarea class="resize-none" id="editBio" name="bio" rows="3" maxlength="1000" placeholder="Conte um pouco sobre você..."></textarea></label>
+        <label class="profile-edit-bio">Biografia (opcional)<textarea class="resize-none" id="editBio" name="bio" rows="4" maxlength="1000" placeholder="Conte um pouco sobre você..."></textarea></label>
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p>
         <div class="profile-edit-actions">
           <button type="button" class="profile-edit-cancel" data-close-profile-editor>Cancelar</button>
           <button type="submit" class="profile-edit-save">Salvar alterações</button>
         </div>
       </form>
-    </section>
-  </div>
+  </dialog>
 
   <footer class="health-footer">
     <div class="footer-content">
@@ -248,7 +250,6 @@
         
         <div class="footer-section">
             <ul class="footer-links">
-                <li><a href="sobre.html">Sobre</a></li>
                 <li><a href="landing.html#como-funciona">Como funciona</a></li>
                 <li><a href="contato.html">Contato</a></li>
             </ul>
@@ -265,6 +266,7 @@
   <script src="../assets/js/core/notifications.js"></script>
   <script src="../assets/js/features/streak.js"></script>
   <script src="../assets/js/features/streak-widget.js"></script>
+  <script src="../assets/js/core/auth-fields.js"></script>
   <script src="../assets/js/pages/perfil.js"></script>
   <script src="../assets/js/core/horizontal-nav-scroll.js"></script>
   <script src="../assets/js/core/app.js"></script>

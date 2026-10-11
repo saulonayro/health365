@@ -17,7 +17,12 @@
           ...(action === 'status' ? {} : { body: JSON.stringify(payload) }), signal: controller.signal, cache: 'no-store'
         });
         const body = await response.json();
-        if (!response.ok) throw new Error(body.message || 'Não foi possível acessar a Prisma. Verifique sua sessão e tente novamente.');
+        if (!response.ok) {
+          const message = payload.workoutPreferences && response.status === 400 && body.code === 'INVALID_REQUEST'
+            ? 'O servidor da Prisma não aceitou este pedido de treino. A integração precisa ser atualizada; suas escolhas foram mantidas. Isso não é um erro no tamanho da sua pergunta.'
+            : body.message || 'Não foi possível acessar a Prisma. Verifique sua sessão e tente novamente.';
+          throw new Error(message);
+        }
         return body;
       } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
     }

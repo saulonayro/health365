@@ -15,24 +15,18 @@ async function checkExistingSession() {
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (form.querySelector('button').disabled || !form.reportValidity()) return;
+    if (form.querySelector('button[type="submit"]').disabled || !Health365AuthFields.validate(form)) return;
 
     const email = document.getElementById("emailLogin").value.trim();
     const senha = document.getElementById("senhaLogin").value;
 
-    if (!email || !senha) {
-        if (window.notifications) {
-            notifications.warning('Por favor, preencha todos os campos.');
-        } else {
-            alert("Por favor, preencha todos os campos.");
-        }
-        return;
-    }
+    if (!email || !senha) return;
 
-    const button = form.querySelector('button');
+    const button = form.querySelector('button[type="submit"]');
     const originalText = button.textContent;
     button.textContent = 'Entrando...';
-    button.disabled = true;
+    Health365AuthFields.busy(form, true);
+    Health365AuthFields.status(form, 'Entrando…');
 
     try {
         const captchaToken = await Health365Captcha.token();
@@ -43,7 +37,6 @@ form.addEventListener("submit", async (e) => {
         });
 
         if (error) {
-            console.error('Erro no login:', error);
             throw error;
         }
 
@@ -59,43 +52,31 @@ form.addEventListener("submit", async (e) => {
         
         if (profile?.perfil_completo) {
         
-            if (window.notifications) {
-                notifications.success(`Bem-vindo de volta, ${nomeUsuario}!`);
-            } else {
-                alert(`Bem-vindo de volta, ${nomeUsuario}!`);
-            }
+            notifications.success(`Bem-vindo de volta, ${nomeUsuario}!`);
             window.location.href = "dashboard.html";
         } else {
            
-            if (window.notifications) {
-                notifications.info(`Olá, ${nomeUsuario}! Vamos completar seu perfil.`);
-            } else {
-                alert(`Olá, ${nomeUsuario}! Vamos completar seu perfil.`);
-            }
+            notifications.info(`Olá, ${nomeUsuario}! Vamos completar seu perfil.`);
             window.location.href = "onboarding.html";
         }
 
     } catch (error) {
-        let mensagemErro = "Erro ao entrar: " + error.message;
+        let mensagemErro = 'Não foi possível entrar. Verifique a conexão e a verificação de segurança e tente novamente.';
         
         if (error.message.includes('Invalid login credentials')) {
             mensagemErro = "Email ou senha incorretos. Tente novamente.";
         } else if (error.message.includes('Email not confirmed')) {
             mensagemErro = "Email não confirmado. Verifique sua caixa de entrada.";
         } else if (error.message.includes('User not found')) {
-            mensagemErro = "Usuário não encontrado. Verifique o email ou crie uma conta.";
+            mensagemErro = 'Email ou senha incorretos. Tente novamente.';
         }
    
-        if (window.notifications) {
-            notifications.error(mensagemErro);
-        } else {
-            alert(mensagemErro);
-        }
+        Health365AuthFields.status(form, mensagemErro);
         
         button.textContent = originalText;
-        button.disabled = false;
+        Health365AuthFields.busy(form, false);
     } finally {
-        await Health365Captcha.reset();
+        await Health365Captcha.reset().catch(() => {});
     }
 });
 

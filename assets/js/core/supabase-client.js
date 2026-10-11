@@ -21,7 +21,7 @@
     );
 
     window.Health365Recovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
-    const privatePages = ['dashboard.html', 'perfil.html', 'historico.html', 'relatorios.html', 'atividade.html', 'onboarding.html', 'prisma.html'];
+    const privatePages = ['dashboard.html', 'perfil.html', 'historico.html', 'relatorios.html', 'atividade.html', 'treinos.html', 'treino-editar.html', 'alimentacao.html', 'onboarding.html', 'prisma.html'];
     const privatePage = privatePages.some(page => window.location.pathname.endsWith('/' + page));
     let sessionUserId = null;
     window.supabaseClient.auth.onAuthStateChange((event, session) => {

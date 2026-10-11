@@ -1,6 +1,15 @@
 let userProfile = null;
 let historicoData = [];
 let historyRequest = 0;
+window.addEventListener('health365:exercise-saved', event => {
+    if (userProfile && event.detail?.owner === userProfile.id) void carregarHistorico();
+});
+
+window.addEventListener('health365:sleep-saved', event => {
+    if (!userProfile || event.detail?.user_id !== userProfile.id) return;
+    // Ler novamente a linha confirmada, mantendo o período escolhido.
+    void carregarHistorico();
+});
 
 document.addEventListener('DOMContentLoaded', function() {
 

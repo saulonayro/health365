@@ -1,9 +1,9 @@
-const CACHE_NAME = 'health365-v7';
+const CACHE_NAME = 'health365-v13';
 const STATIC_ASSETS = [
     './index.html', './pages/landing.html', './pages/entrar.html', './pages/registro.html', './pages/onboarding.html',
     './pages/recuperar-senha.html', './pages/nova-senha.html', './pages/dashboard.html', './pages/perfil.html',
-    './pages/historico.html', './pages/relatorios.html', './pages/atividade.html', './pages/contato.html',
-    './pages/sobre.html', './pages/mobile-diagnostico.html', './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
+    './pages/historico.html', './pages/relatorios.html', './pages/atividade.html', './pages/treinos.html', './pages/treino-editar.html', './pages/alimentacao.html', './pages/contato.html',
+    './pages/mobile-diagnostico.html', './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
     './assets/icons/pwa-192.png', './assets/icons/pwa-512.png', './assets/icons/pwa-maskable-512.png',
     './assets/images/health365-logo.png', './assets/css/paleta-profissional.css', './assets/css/landing.css',
     './assets/css/responsive.css', './assets/js/auth/landing.js', './assets/js/features/pwa-install.js',

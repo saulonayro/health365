@@ -1,11 +1,25 @@
 import { createSession, sessionSnapshot, finishSession, formatDuration, describeDifference, parsePrototypeState, markGoalAnnounced } from './sleep-engine.js';
+import { createSleepSync, sleepMetric, storageSleepConfirmation } from './sleep-sync.js';
 
 const notificationId = 36503;
 let userId = null, state = null, key = null, timer, busy = false, goalEdited = false;
+let initializing = 0;
 const $ = id => document.getElementById(id);
 const native = () => window.Capacitor?.isNativePlatform?.() === true;
 function save() { localStorage.setItem(key, JSON.stringify(state)); }
 function status(text) { if ($('sleep-status')) $('sleep-status').textContent = text; }
+function syncStatus(text) { if ($('sleep-sync-status')) $('sleep-sync-status').textContent = text; }
+const synchronize = createSleepSync({
+  client: window.supabaseClient, getState: () => state, getOwner: () => userId,
+  acknowledge(id, hours) {
+    const session = state.activeSession || state.lastSession;
+    if (session?.id !== id) return;
+    session.syncedHours = hours;
+    try { save(); } catch { syncStatus('O sono foi gravado no banco, mas a confirmação local não pôde ser salva.'); }
+  }, onStatus: syncStatus,
+  onSaved(data) { window.dispatchEvent(new CustomEvent('health365:sleep-saved', { detail: data })); },
+  lock: navigator.locks ? (name, write) => navigator.locks.request(name, { ifAvailable: true }, lease => lease ? write() : null) : null
+});
 function render() {
   Health365Preferences.setSleeping(Boolean(state?.activeSession));
   if (!$('sleep-panel') || !state) return;
@@ -14,7 +28,7 @@ function render() {
   $('sleep-stop').disabled = busy || !active;
   $('sleep-hours').disabled = Boolean(active); $('sleep-test').disabled = Boolean(active);
   $('sleep-notify').disabled = !active || busy;
-  $('sleep-record').hidden = !state.lastSession || state.lastSession.isDemo === true;
+  $('sleep-sync').hidden = !(active || state.lastSession) || (active || state.lastSession).isDemo === true;
   $('sleep-poll').hidden = !state.lastSession || Boolean(state.lastSession.wakeFeeling) || state.lastSession.pollSkipped;
   $('sleep-clock').textContent = active ? formatDuration(sessionSnapshot(active).elapsedMs) : 'Modo sono desligado';
   $('sleep-detail').textContent = active ? `Meta: ${formatDuration(active.goalMs)} · ${describeDifference(sessionSnapshot(active).differenceMs)}` : state.lastSession ? `Última sessão: ${formatDuration(state.lastSession.durationMs)} · ${describeDifference(state.lastSession.differenceMs)}${state.lastSession.wakeFeeling ? ' · Ao acordar: '+state.lastSession.wakeFeeling : ''}` : 'Ative quando for descansar e encerre ao acordar.';
@@ -37,16 +51,22 @@ async function notify() {
   status('Aviso agendado no aparelho. A economia de bateria pode atrasar a entrega.');
 }
 async function initialize() {
-  const { data } = await supabaseClient.auth.getSession();
+  const generation = ++initializing;
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (generation !== initializing) return;
+  if (error) throw error;
   userId = data?.session?.user?.id || null;
   clearInterval(timer);
   if (!userId) { state = null; Health365Preferences.setSleeping(false); return; }
   key = `health365:sleep:${userId}`;
   try { state = parsePrototypeState(localStorage.getItem(key)); }
   catch { state = { activeSession: null, lastSession: null, history: [] }; }
-  render(); timer = setInterval(render, 1000);
+  const remembered = state.activeSession || state.lastSession;
+  if (typeof remembered?.syncedHours === 'number') syncStatus(`Último registro confirmado: ${remembered.syncedHours.toLocaleString('pt-BR')}h. ${state.activeSession ? 'O tempo continua sendo atualizado automaticamente.' : 'Esta sessão está encerrada.'}`);
+  render(); void synchronize({ retry: true });
+  timer = setInterval(() => { render(); void synchronize(); }, 1000);
 }
-document.addEventListener('DOMContentLoaded', async () => {
+async function boot() {
   if ($('sleep-panel')) {
     $('sleep-hours').addEventListener('input', () => { goalEdited = true; });
     $('sleep-start').addEventListener('click', () => {
@@ -54,7 +74,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const hours = Number($('sleep-hours').value);
       if (!$('sleep-test').checked && (!Number.isFinite(hours) || hours < 0.1 || hours > 24)) { status('Defina uma meta entre 0,1 e 24 horas.'); $('sleep-hours').focus(); return; }
       const previous = state;
-      try { state = { ...state, activeSession: { ...createSession({ goalMs: $('sleep-test').checked ? 10000 : hours * 3600000, id: crypto.randomUUID() }), isDemo: $('sleep-test').checked }, lastSession: null }; save(); status('Modo sono ativado. Isso mede tempo ativado, não sono detectado.'); render(); }
+      let pending;
+      try { pending = sleepMetric(state.lastSession); }
+      catch { status('A sessão anterior está inválida. Confira o registro manual antes de iniciar outra.'); return; }
+      if (pending && state.lastSession.syncedHours !== pending.horas_sono) { status('Sincronize a sessão anterior antes de iniciar outra.'); void synchronize({ retry: true }); return; }
+      try { state = { ...state, activeSession: { ...createSession({ goalMs: $('sleep-test').checked ? 10000 : hours * 3600000, id: crypto.randomUUID() }), recordDate: Health365Date.localDate(), isDemo: $('sleep-test').checked }, lastSession: null }; save(); syncStatus('O tempo será registrado automaticamente em décimos de hora, no dia da ativação.'); status('Modo sono ativado. Isso mede tempo ativado, não sono detectado.'); render(); }
       catch { state = previous; status('Não foi possível salvar o início. Verifique o armazenamento do navegador.'); }
     });
     $('sleep-stop').addEventListener('click', async () => {
@@ -62,21 +86,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       busy = true; render();
       try {
         await cancelNotice();
-        const completed = { ...finishSession(state.activeSession), isDemo: state.activeSession.isDemo === true };
+        const completed = { ...finishSession(state.activeSession), recordDate: state.activeSession.recordDate, syncedHours: state.activeSession.syncedHours, isDemo: state.activeSession.isDemo === true };
         const next = { activeSession: null, lastSession: completed, history: [completed,...state.history].slice(0,5) };
         localStorage.setItem(key, JSON.stringify(next)); state = next;
-        status('Sessão encerrada. Confira a duração antes de registrar como sono.');
+        status('Sessão encerrada. O registro de sono é automático; sua percepção ao acordar é opcional.');
+        void synchronize({ retry: true });
       } catch { status('Não foi possível encerrar com segurança. Tente novamente.'); }
       finally { busy = false; render(); }
     });
     $('sleep-notify').addEventListener('click', () => notify().catch(error => status(error.message)));
-    $('sleep-record').addEventListener('click', () => {
-      if (!state?.lastSession || state.lastSession.isDemo === true) return;
-      if (state.lastSession.durationMs > 86400000) { status('A sessão ultrapassou 24 horas. Use o registro manual para corrigir a duração.'); return; }
-      window.openMetricModal('sono');
-      $('metricValue').value = (state.lastSession.durationMs / 3600000).toFixed(1);
-      status('Confira o total de horas do dia e clique em Salvar. Isso substitui o total anterior, não o soma.');
-    });
+    $('sleep-sync').addEventListener('click', () => { void synchronize({ retry: true }); });
     $('sleep-poll').addEventListener('click', event => {
       const button = event.target.closest('button[data-feeling]');
       if (!button || !state?.lastSession) return;
@@ -87,11 +106,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   try { await initialize(); } catch { status('Entre na conta para usar o modo sono.'); }
   supabaseClient.auth.onAuthStateChange((_event, session) => {
-    if ((session?.user?.id || null) !== userId) setTimeout(() => initialize().catch(()=>{}), 0);
+    if ((session?.user?.id || null) !== userId) {
+      initializing += 1; userId = null; state = null; clearInterval(timer); Health365Preferences.setSleeping(false);
+      setTimeout(() => initialize().catch(()=>{}), 0);
+    }
   });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else void boot();
+window.addEventListener('storage', event => {
+  if (event.key !== key || !userId) return;
+  const next = parsePrototypeState(event.newValue);
+  const confirmed = storageSleepConfirmation(state, next, userId);
+  state = next; render();
+  if (confirmed) {
+    syncStatus(`Sono confirmado em outra guia: ${confirmed.horas_sono.toLocaleString('pt-BR')}h em ${confirmed.data.split('-').reverse().join('/')}.`);
+    window.dispatchEvent(new CustomEvent('health365:sleep-saved', { detail: confirmed }));
+  }
 });
-window.addEventListener('storage', event => { if (event.key === key) { state = parsePrototypeState(event.newValue); render(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); void synchronize({ retry: true }); } });
+window.addEventListener('online', () => { void synchronize({ retry: true }); });
 window.addEventListener('health365:sleep-goal', event => {
   const hours = Number(event.detail?.hours);
   if ($('sleep-hours') && !goalEdited && !state?.activeSession && hours >= 0.1 && hours <= 24) $('sleep-hours').value = hours;

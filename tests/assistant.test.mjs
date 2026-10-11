@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAssistant, sources } from '../server/assistant.mjs';
+import { WORKOUT_MODEL_QUESTION } from '../assets/js/features/workout-models.js';
 
 const config = { apiKey: 'test-only', freeTierConfirmed: true };
 const request = (question, extra = {}) => ({ question, consent: true, ...extra });
@@ -11,6 +12,51 @@ const dependencies = (response, calls = []) => ({ fetch: async (url, options) =>
   return new Response(JSON.stringify(response), { status: 200 });
 } });
 const completion = { choices: [{ message: { content: JSON.stringify({ answer: 'Atividade física inclui movimentos do corpo que gastam energia.', sourceIds: ['who-activity'] }) } }] };
+test('modelo de treino usa escolhas explícitas, estrutura limitada e fontes educativas',async()=>{
+  const prefs={tipo:'academia',nivel:'iniciante',objetivo:'fortalecer'},workout={titulo:'Exemplo educativo',tipo:'academia',exercicios:[{nome:'Agachamento sem carga',series:1,repeticoes:8}]},calls=[];
+  const answer={choices:[{message:{content:JSON.stringify({answer:'Exemplo geral para revisar com profissional.',sourceIds:['cdc-strength'],workout})}}]};
+  const api=createAssistant(config,dependencies(answer,calls));const reply=await api.ask(request(WORKOUT_MODEL_QUESTION,{workoutPreferences:prefs}),'token');assert.equal(reply.status,200);assert.equal(reply.body.origin,'groq');assert.deepEqual(reply.body.workout,workout);const body=JSON.parse(calls.at(-1).options.body);assert.equal(body.max_completion_tokens,1100);assert.match(body.messages.at(-2).content,/academia/);
+  for(const extra of [{workoutPreferences:{...prefs,peso:70}},{workoutPreferences:prefs,useMemory:true},{workoutPreferences:prefs,personalize:true}])assert.equal((await api.ask(request('modelo de treino',extra),'token')).status,400);
+});
+test('treino para lesão pede profissional; tipo alterado pelo modelo é rejeitado',async()=>{
+  const prefs={tipo:'academia',nivel:'iniciante',objetivo:'fortalecer'},calls=[],answer={choices:[{message:{content:JSON.stringify({answer:'Exemplo.',sourceIds:['cdc-strength'],workout:{titulo:'Exemplo',tipo:'outro',exercicios:[{nome:'Caminhada',series:null,repeticoes:null}]}})}}]};
+  const api=createAssistant(config,dependencies(answer,calls));assert.equal((await api.ask(request('modelo de treino para lesão no joelho',{workoutPreferences:prefs}),'token')).body.origin,'safety');assert.equal(calls.length,1);
+  assert.equal((await api.ask(request('modelo de treino',{workoutPreferences:prefs}),'token')).status,502);
+});
+
+test('geração estruturada restringe repetições e fontes sem relaxar a validação final', async () => {
+  for (const tipo of ['academia', 'outro']) {
+    const calls = [], prefs = {tipo, nivel:'iniciante', objetivo:'rotina'};
+    const workout = {titulo:'Modelo de teste', tipo, exercicios:[{nome:'Exemplo de movimento', series:tipo==='academia'?1:null, repeticoes:tipo==='academia'?8:null}]};
+    const response = {choices:[{message:{content:JSON.stringify({answer:'Exemplo educativo.', sourceIds:['cdc-strength'], workout})}}]};
+    const api = createAssistant(config, dependencies(response, calls));
+    assert.equal((await api.ask(request(WORKOUT_MODEL_QUESTION, {workoutPreferences:prefs}), 'token')).status, 200);
+    const format = JSON.parse(calls.at(-1).options.body).response_format;
+    assert.equal(format.type, 'json_schema'); assert.equal(format.json_schema.strict, true);
+    const schema = format.json_schema.schema;
+    assert.equal(schema.additionalProperties, false);
+    assert.deepEqual(schema.properties.sourceIds.items.enum, ['cdc-strength','who-activity']);
+    assert.deepEqual(schema.properties.workout.properties.tipo.enum, [tipo]);
+    const exercise = schema.properties.workout.properties.exercicios.items;
+    assert.equal(exercise.additionalProperties, false);
+    assert.ok(!exercise.properties.repeticoes.enum.includes(30));
+    assert.equal(exercise.properties.repeticoes.enum.includes(null), tipo==='outro');
+    workout.exercicios[0].repeticoes = 30;
+    response.choices[0].message.content = JSON.stringify({answer:'Não exibir.',sourceIds:['cdc-strength'],workout});
+    assert.equal((await api.ask(request(WORKOUT_MODEL_QUESTION,{workoutPreferences:prefs}), 'token')).status,502);
+  }
+  const calls = [], api = createAssistant(config, dependencies(completion,calls));
+  await api.ask(request('O que é exercício?'),'token');
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body).response_format,{type:'json_object'});
+});
+
+test('referência OMS sobre IA é selecionada por limites e não contamina todas as respostas de saúde',async()=>{
+  const calls=[],answer={choices:[{message:{content:JSON.stringify({answer:'A IA pode errar. Confira as fontes.',sourceIds:['who-ai-safety']})}}]};
+  const api=createAssistant(config,dependencies(answer,calls));
+  const reply=await api.ask(request('Posso confiar na IA?'),'token');assert.equal(reply.status,200);assert.deepEqual(reply.body.sources.map(s=>s.id),['who-ai-safety']);
+  assert.match(sources.find(s=>s.id==='who-ai-safety').note,/não sustenta recomendações clínicas/);
+  assert.ok(!sources.find(s=>s.id==='who-ai-safety').topics.some(topic=>'o que é sono?'.includes(topic)));
+});
 
 test('sem chave ou sem confirmação do plano gratuito não chama fornecedores', async () => {
   for (const options of [{}, { apiKey: 'test-only' }]) {

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <title>Editar treino — Health365</title>
+  <link rel="stylesheet" href="../assets/css/atividade.css">
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/auth-fields.css">
+  <link rel="stylesheet" href="../assets/css/treinos.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <link rel="manifest" href="../manifest.json">
+  <script src="../assets/vendor/supabase-js.js"></script>
+  <script src="../assets/js/core/config.js"></script>
+  <script src="../assets/js/core/supabase-client.js"></script>
+  <script src="../assets/js/core/data-utils.js"></script>
+  <script src="../assets/js/mobile/local-notifications.js"></script>
+  <script src="../assets/js/features/push-notifications.js"></script>
+  <script src="../assets/js/core/preferences.js"></script>
+</head>
+<body>
+  <header class="activity-header">
+    <a class="logo" href="dashboard.html">Health365</a>
+    <nav class="nav-menu" aria-label="Páginas do Health365">
+      <a href="dashboard.html">Início</a>
+      <a href="historico.html">Histórico</a>
+      <a href="relatorios.html">Relatórios</a>
+      <a class="active" href="treinos.html" aria-current="page">Treinos</a>
+      <a href="atividade.html">Caminhada e corrida</a>
+      <a href="preferencias.html">Configurações</a>
+    </nav>
+    <div class="user-section"><button class="logout-btn" id="workout-logout" type="button" disabled>Sair</button></div>
+  </header>
+  <main class="activity-main workouts-page">
+    <section class="workout-intro"><div><h1>Editar treino</h1><p>Configure somente este dia. Programar não registra minutos de exercício.</p></div></section>
+    <div class="workout-load-row"><p id="workout-load-status" role="status" class="form-status">Carregando o dia…</p><button id="workout-reload" type="button" class="workout-button" disabled>Atualizar versão salva</button></div>
+    <section class="workout-card" aria-labelledby="workout-day-title">
+      <p class="workout-eyebrow" id="workout-date-label"></p><h2 id="workout-day-title">Configurar este dia</h2>
+      <form id="workout-form" data-form-fields novalidate>
+        <fieldset id="workout-fields" disabled>
+          <legend>Editar este dia</legend>
+          <div><label for="workout-day">Dia da semana</label><select id="workout-day" disabled><option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option></select></div>
+          <div class="workout-fields-grid">
+            <div><label for="workout-title">Nome do treino</label><input id="workout-title" type="text" minlength="2" maxlength="80" required placeholder="Ex.: Treino A — pernas"></div>
+            <div><label for="workout-kind">Tipo escolhido por você</label><select id="workout-kind" required><option value="">Escolha o tipo</option><option value="academia">Academia / musculação</option><option value="outro">Outra atividade</option></select></div>
+          </div>
+          <label class="workout-rest" for="workout-rest"><input id="workout-rest" type="checkbox">Dia de descanso</label>
+          <div id="workout-exercise-editor">
+            <p class="form-hint" id="workout-exercise-help">Na academia, informe séries e repetições. A carga em kg é opcional e escolhida por você; informe o peso total utilizado, não uma recomendação da Prisma. Até 30 exercícios por dia.</p>
+            <div id="workout-exercises" class="workout-exercises"></div>
+            <button id="workout-add" type="button" class="workout-button" disabled>Adicionar exercício</button>
+          </div>
+          <div class="workout-save-actions"><button type="submit" class="workout-button workout-button--primary">Salvar treino</button>
+            <button id="workout-reset" type="button" class="workout-button" disabled>Restaurar versão salva</button><a id="workout-cancel" href="treinos.html" class="workout-button">Cancelar</a></div>
+        </fieldset>
+        <p data-form-status class="form-status" role="status"></p>
+      </form>
+      <p class="form-hint">O Health365 organiza os exercícios que você informa; não prescreve treinos. Procure um profissional de educação física quando precisar de orientação.</p>
+    </section>
+  </main>
+  <script src="../assets/js/core/icons.js"></script>
+  <script src="../assets/js/core/auth-fields.js"></script>
+  <script type="module" src="../assets/js/pages/treino-editar.js"></script>
+  <script src="../assets/js/features/engagement.js"></script>
+  <script src="../assets/js/core/horizontal-nav-scroll.js"></script>
+  <script src="../assets/js/core/app.js"></script>
+</body>
+</html>

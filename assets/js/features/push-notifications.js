@@ -1,9 +1,9 @@
 (function () {
     const LOCAL_REMINDER_ID = 36501;
     const LOCAL_TEST_ID = 36502;
-    const LOCAL_REMINDER_SCHEDULE_VERSION = 2;
+    const LOCAL_REMINDER_SCHEDULE_VERSION = 3;
     const LOCAL_REMINDER_TITLE = 'Health365 · Lembrete diário';
-    const LOCAL_REMINDER_BODY = 'Reserve um momento para registrar suas metas de hoje.';
+    const LOCAL_REMINDER_BODY = 'Registre suas metas de hoje e confira seu treino planejado. Se for dia de descanso, respeite sua programação.';
 
     function isNative() {
         return window.Capacitor?.isNativePlatform?.() === true;

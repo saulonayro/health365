@@ -2,12 +2,32 @@ let userProfile = null;
 let currentMetric = '';
 let metricasHoje = null;
 let savingMetric = false;
+let hasTodayRecord = true;
+let loadingData = true;
+let waterUndo = null;
+let waterNeedsRefresh = false;
+let dataGeneration = 0;
+let sleepIsActive = null;
+let sleepRevision = 0;
+let confirmedSleepRow = null;
+let weeklyRequest = 0;
 
 document.addEventListener('DOMContentLoaded', function() {
     updateDate();
     window.setInterval(updateDate, 1000);
     checkAuth();
     setupEventListeners();
+    supabaseClient.auth.onAuthStateChange(event => {
+        if (event !== 'SIGNED_OUT') return;
+        dataGeneration++;
+        userProfile = null;
+        confirmedSleepRow = null;
+        weeklyRequest++;
+        metricasHoje = null;
+        waterUndo = null;
+        loadingData = true;
+        updateWaterControls();
+    });
 });
 
 function setupEventListeners() {
@@ -31,6 +51,23 @@ function setupEventListeners() {
             const input = document.getElementById('metricValue');
             input.value = Math.min(15000, Health365Data.number(input.value) + Number(this.dataset.waterAdd));
         });
+    });
+
+    document.querySelectorAll('[data-water-quick]').forEach(btn => {
+        btn.addEventListener('click', () => saveQuickWater({ add: Number(btn.dataset.waterQuick) }));
+    });
+    document.getElementById('waterUndo')?.addEventListener('click', () => {
+        if (waterUndo) void saveQuickWater({ undo: waterUndo });
+    });
+    document.getElementById('dashboardRefresh')?.addEventListener('click', () => {
+        if (!savingMetric && !loadingData) void checkAuth();
+    });
+    document.getElementById('waterRefresh')?.addEventListener('click', () => {
+        if (!savingMetric && !loadingData) void checkAuth();
+    });
+    document.getElementById('metricModal').addEventListener('cancel', event => {
+        event.preventDefault();
+        closeModal();
     });
 
 }
@@ -63,28 +100,33 @@ function handleQuickAction(action) {
 }
 
 async function checkAuth() {
+    loadingData = true;
+    setDashboardStatus('Consultando seus dados…');
+    updateWaterControls();
     try {
         const context = await Health365Auth.requireProfile();
         if (!context) return;
         await loadUserData(context.user.id, context.profile);
     } catch (error) {
-        notifications.error(error.message, 'Não foi possível carregar sua conta');
+        waterNeedsRefresh = true;
+        setDashboardStatus('Não foi possível carregar os dados. Verifique sua conexão e use Atualizar dados.');
+        setWaterStatus('Sem confirmação do total atual. Atualize os dados antes de registrar água.');
+        notifications.error('Verifique sua conexão e tente atualizar os dados.', 'Não foi possível carregar sua conta');
+    } finally {
+        loadingData = false;
+        updateWaterControls();
     }
 }
 
 
 async function loadUserData(userId, profile) {
-    try {
+        if (userProfile?.id !== userId) confirmedSleepRow = null;
         userProfile = profile;
         window.dispatchEvent(new CustomEvent('health365:sleep-goal', { detail: { hours: profile.meta_sono || 8 } }));
 
 
         updateUserInfo(userProfile);
         await loadMetricasHoje(userId);
-
-    } catch (error) {
-        notifications.error(error.message, 'Erro ao carregar dados');
-    }
 }
 
 
@@ -105,11 +147,21 @@ function updateUserInfo(profile) {
 }
 
 async function loadMetricasHoje(userId) {
+    const generation = ++dataGeneration;
+    const date = Health365Date.localDate();
+    const revision = sleepRevision;
     const { data, error } = await supabaseClient.from('metricas_diarias').select('*')
-        .eq('user_id', userId).eq('data', Health365Date.localDate()).maybeSingle();
+        .eq('user_id', userId).eq('data', date).maybeSingle();
+    if (generation !== dataGeneration || userProfile?.id !== userId || date !== Health365Date.localDate()) return;
     if (error) throw error;
-    metricasHoje = Health365Data.metrics(data || {});
+    const latest = revision !== sleepRevision && confirmedSleepRow?.user_id === userId && confirmedSleepRow.data === date ? confirmedSleepRow : null;
+    hasTodayRecord = Boolean(data || latest);
+    metricasHoje = Health365Data.metrics(latest ? { ...data, horas_sono: latest.horas_sono } : data || {});
+    waterNeedsRefresh = false;
+    waterUndo = null;
     updateDashboard();
+    setDashboardStatus('Dados de hoje consultados. Novos registros só aparecem como salvos após a confirmação do banco.');
+    setWaterStatus('Use os atalhos para adicionar ao total. Para corrigir um valor, escolha Corrigir total de água.');
     await updateWeeklySummary();
     window.dispatchEvent(new CustomEvent('health365:metric-saved'));
 }
@@ -158,12 +210,103 @@ function updateDashboard() {
     document.getElementById('waterProgress').style.width = `${waterPercent}%`;
     document.getElementById('waterText').textContent = `${Math.round(waterPercent)}% da meta de ${waterGoal} mL`;
 
+    if (!hasTodayRecord) {
+        ['sleep', 'food', 'exercise', 'water'].forEach(metric => {
+            document.getElementById(`${metric}Metric`).textContent = 'Sem registro';
+            document.getElementById(`${metric}Text`).textContent = 'Nenhum registro diário encontrado para hoje.';
+        });
+    }
+    updateDailyFocus();
+
     updateDate();
+}
+
+function updateDailyFocus() {
+    const text = document.getElementById('dailyFocusText');
+    if (!text || !metricasHoje || !userProfile) return;
+    const sleeping = sleepIsActive ?? document.getElementById('sleep-stop')?.disabled === false;
+    if (sleeping) {
+        text.textContent = 'Modo sono em andamento. Nas sessões normais, o tempo é registrado automaticamente no dia da ativação; o teste de 10 segundos não grava métricas. Confira a confirmação no painel de sono.';
+    } else if (!hasTodayRecord) {
+        text.textContent = 'Ainda não há um registro diário para hoje. Comece por um atalho de água ou ative o modo sono quando for descansar.';
+    } else {
+        text.textContent = 'Um campo zerado não prova ausência do hábito: também pode ser uma informação não preenchida. Use os atalhos ou revise seus totais abaixo.';
+    }
+}
+
+function setDashboardStatus(message) {
+    const status = document.getElementById('dashboardStatus');
+    if (status) status.textContent = message;
+}
+
+function setWaterStatus(message) {
+    const status = document.getElementById('quickWaterStatus');
+    if (status) status.textContent = message;
+}
+
+// Cada escrita confirma só seus campos; uma resposta atrasada não reverte outro cartão.
+function applyTodayFields(row, fields) {
+    const next = { ...(metricasHoje || {}) };
+    fields.forEach(field => { if (row[field] !== undefined) next[field] = row[field]; });
+    metricasHoje = Health365Data.metrics(next);
+    hasTodayRecord = true;
+    updateDashboard();
+}
+
+function updateWaterControls() {
+    const disabled = savingMetric || loadingData || waterNeedsRefresh || !userProfile || !metricasHoje;
+    document.querySelectorAll('[data-water-quick]').forEach(button => { button.disabled = disabled; });
+    const undo = document.getElementById('waterUndo');
+    if (undo) undo.disabled = disabled || !waterUndo;
+    const refresh = document.getElementById('dashboardRefresh');
+    if (refresh) refresh.disabled = savingMetric || loadingData;
+    const waterRefresh = document.getElementById('waterRefresh');
+    if (waterRefresh) {
+        waterRefresh.hidden = !waterNeedsRefresh;
+        waterRefresh.disabled = savingMetric || loadingData;
+    }
+    document.querySelectorAll('.update-btn').forEach(button => { button.disabled = disabled; });
+    document.getElementById('waterCard')?.setAttribute('aria-busy', String(savingMetric));
+}
+
+async function saveQuickWater(action) {
+    if (savingMetric || loadingData || waterNeedsRefresh || !userProfile || !metricasHoje) return;
+    const owner = userProfile.id;
+    const date = Health365Date.localDate();
+    const generation = dataGeneration;
+    const isCurrent = () => userProfile?.id === owner && dataGeneration === generation && Health365Date.localDate() === date;
+    savingMetric = true;
+    updateWaterControls();
+    setWaterStatus(action.undo ? 'Confirmando o total e desfazendo…' : `Registrando ${action.add} mL…`);
+    try {
+        const result = await Health365QuickWater.change(supabaseClient, owner, date, action, isCurrent);
+        if (!isCurrent()) return;
+        applyTodayFields(result.row, ['agua_ml']);
+        waterUndo = result.undo;
+        updateDashboard();
+        setWaterStatus(action.undo ? `Último registro desfeito. Total confirmado: ${metricasHoje.agua_ml} mL.` : `${action.add} mL registrados. Total confirmado: ${metricasHoje.agua_ml} mL. Você pode desfazer esta ação.`);
+        setDashboardStatus('Água salva e confirmada no banco.');
+        window.dispatchEvent(new CustomEvent('health365:metric-saved'));
+    } catch (error) {
+        if (!isCurrent()) return;
+        waterNeedsRefresh = true;
+        setWaterStatus(`${error.message || 'Não foi possível confirmar o registro.'} Use Atualizar dados antes de tentar novamente.`);
+        setDashboardStatus('Registro de água sem confirmação. Não repetimos a ação automaticamente; atualize os dados para consultar o total.');
+    } finally {
+        savingMetric = false;
+        updateWaterControls();
+    }
+    if (waterNeedsRefresh || !isCurrent()) return;
+    await updateWeeklySummary();
+    try { if (window.streakSync) await window.streakSync(date); }
+    catch { setDashboardStatus('Água salva. A sequência não pôde ser atualizada agora.'); }
 }
 
 
 async function updateWeeklySummary() {
     if (!userProfile) return;
+    const owner = userProfile.id;
+    const request = ++weeklyRequest;
 
     try {
         const umaSemanaAtras = new Date();
@@ -172,12 +315,13 @@ async function updateWeeklySummary() {
         const { data: metricasSemana, error } = await supabaseClient
             .from('metricas_diarias')
             .select('*')
-            .eq('user_id', userProfile.id)
+            .eq('user_id', owner)
             .gte('data', Health365Date.localDate(umaSemanaAtras))
             .lte('data', Health365Date.localDate())
             .order('data', { ascending: true });
 
         if (error) throw error;
+        if (userProfile?.id !== owner || request !== weeklyRequest) return;
 
         if (metricasSemana && metricasSemana.length > 0) {
             calcularResumoSemanal(metricasSemana);
@@ -188,6 +332,7 @@ async function updateWeeklySummary() {
             document.getElementById('weeklyWater').textContent = '--';
         }
     } catch (error) {
+        if (userProfile?.id !== owner || request !== weeklyRequest) return;
         notifications.warning('Não foi possível atualizar o resumo dos últimos 7 dias.');
     }
 }
@@ -226,8 +371,9 @@ function updateDate() {
 
 function openMetricModal(metric) {
     if (savingMetric) return;
-    if (!userProfile || !metricasHoje) return notifications.warning('Aguarde o carregamento dos dados.');
+    if (loadingData || waterNeedsRefresh || !userProfile || !metricasHoje) return notifications.warning('Aguarde o carregamento ou use Atualizar dados.');
     if (!['sono', 'alimentacao', 'exercicio', 'agua'].includes(metric)) return;
+    if (metric === 'sono' && document.getElementById('sleep-stop')?.disabled === false) return notifications.info('O modo sono está atualizando esta métrica automaticamente. Encerre o modo antes de corrigir manualmente.');
 
     currentMetric = metric;
     const modal = document.getElementById('metricModal');
@@ -294,13 +440,18 @@ function openMetricModal(metric) {
     document.getElementById('mealsGroup').hidden = metric !== 'alimentacao';
     document.getElementById('waterQuickGroup').hidden = metric !== 'agua';
     document.getElementById('metricTotalMeals').value = metricasHoje?.refeicoes_total ?? 0;
+    document.getElementById('metricFormStatus').textContent = '';
+    metricInput.removeAttribute?.('aria-invalid');
     modal.style.display = 'block';
+    modal.showModal?.();
 
 }
 
 function closeModal() {
     if (savingMetric) return;
-    document.getElementById('metricModal').style.display = 'none';
+    const modal = document.getElementById('metricModal');
+    modal.close?.();
+    modal.style.display = 'none';
 }
 
 
@@ -314,24 +465,37 @@ document.getElementById('metricForm').addEventListener('submit', async function(
             ...Health365Data.metricPayload(currentMetric, document.getElementById('metricValue').value,
                 document.getElementById('metricQuality').value, document.getElementById('metricTotalMeals').value) };
     } catch (error) {
-        notifications.warning(error.message);
+        document.getElementById('metricFormStatus').textContent = error.message;
+        document.getElementById('metricValue').setAttribute('aria-invalid', 'true');
+        document.getElementById('metricValue').focus();
         return;
     }
     savingMetric = true;
+    updateWaterControls();
+    document.getElementById('metricForm').setAttribute('aria-busy', 'true');
+    document.getElementById('metricFormStatus').textContent = 'Confirmando salvamento…';
     const button = e.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
         const { data, error } = await supabaseClient.from('metricas_diarias')
             .upsert(payload, { onConflict: 'user_id,data' }).select().single();
         if (error) throw error;
-        metricasHoje = Health365Data.metrics(data);
+        if (!data) throw new Error('O banco não confirmou a métrica.');
+        if (payload.user_id !== userProfile?.id || payload.data !== Health365Date.localDate()) return;
+        applyTodayFields(data, Object.keys(payload));
+        waterUndo = null;
         updateDashboard();
+        setDashboardStatus('Métrica salva e confirmada no banco.');
+        window.dispatchEvent(new CustomEvent('health365:metric-saved'));
     } catch (error) {
+        document.getElementById('metricFormStatus').textContent = 'Não foi possível confirmar o salvamento. Os valores preenchidos foram mantidos para você revisar.';
         notifications.error(error.message, 'Não foi possível confirmar o salvamento');
         return;
     } finally {
         savingMetric = false;
         button.disabled = false;
+        document.getElementById('metricForm').setAttribute('aria-busy', 'false');
+        updateWaterControls();
     }
     closeModal();
     notifications.success('Métrica salva com sucesso!');
@@ -352,6 +516,39 @@ window.onclick = function(event) {
         closeModal();
     }
 }
+
+window.addEventListener('health365:sleep-saved', event => {
+    const row = event.detail;
+    if (!row || row.user_id !== userProfile?.id) return;
+    if (row.data === Health365Date.localDate()) {
+        confirmedSleepRow = row;
+        sleepRevision++;
+        applyTodayFields(row, ['horas_sono']);
+    }
+    void updateWeeklySummary();
+    window.dispatchEvent(new CustomEvent('health365:metric-saved'));
+    if (window.streakSync) void window.streakSync(row.data).catch(() => {});
+});
+
+window.addEventListener('health365:appearance', event => {
+    sleepIsActive = event.detail?.sleeping === true;
+    updateDailyFocus();
+});
+
+window.addEventListener('health365:exercise-saved', event => {
+    if (!userProfile || event.detail?.owner !== userProfile.id) return;
+    void loadMetricasHoje(userProfile.id).catch(() => setDashboardStatus('Exercício confirmado, mas não foi possível atualizar a tela. Use Atualizar dados.'));
+});
+
+// O WebView pode voltar do segundo plano sem DOMContentLoaded. Reconsultar
+// o banco também cobre créditos feitos em outra página/dispositivo.
+function refreshAutomaticMetrics() {
+    if (document.hidden || !userProfile || savingMetric || loadingData) return;
+    void loadMetricasHoje(userProfile.id).catch(() => setDashboardStatus('Não foi possível atualizar as métricas ao retornar. Verifique a conexão e use Atualizar dados.'));
+}
+document.addEventListener('visibilitychange', refreshAutomaticMetrics);
+window.addEventListener('online', refreshAutomaticMetrics);
+window.addEventListener('pageshow', event => { if (event.persisted) refreshAutomaticMetrics(); });
 
 
 document.addEventListener('keydown', function(event) {

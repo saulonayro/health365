@@ -1,34 +1,34 @@
-document.querySelector('.form-contato').addEventListener('submit', async (event) => {
+const contactForm = document.querySelector('.form-contato');
+const contactGuard = Health365FormFields.protect(contactForm);
+contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const button = form.querySelector('button');
-    if (button.disabled || !form.reportValidity()) return;
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled || !Health365FormFields.validate(form)) return;
     const payload = {
         nome: document.getElementById('nome').value.trim(),
         email: document.getElementById('email').value.trim(),
         mensagem: document.getElementById('mensagem').value.trim()
     };
 
-    if (payload.nome.length < 2 || payload.nome.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) || payload.mensagem.length < 10 || payload.mensagem.length > 5000) {
-        notifications.warning('Preencha nome, e-mail e uma mensagem com pelo menos 10 caracteres.');
-        return;
-    }
-
-    button.disabled = true;
+    Health365FormFields.busy(form, true);
+    Health365FormFields.status(form, 'Enviando sua mensagem…');
     button.textContent = 'Enviando...';
     try {
-        const user = await Health365Auth.currentUser();
-        const { error } = await supabaseClient.from('contact_messages').insert({
-            ...payload,
-            user_id: user?.id || null
+        const { error } = await Health365FormFields.request(async signal => {
+            const user = await Health365Auth.currentUser();
+            if (signal.aborted) throw new Error('Operação interrompida');
+            return supabaseClient.from('contact_messages').insert({ ...payload, user_id: user?.id || null }).abortSignal(signal);
         });
         if (error) throw error;
-        notifications.success('Mensagem enviada. Obrigado pelo contato!');
+        Health365FormFields.status(form, 'Mensagem enviada. Obrigado pelo contato!');
         form.reset();
+        contactGuard.clean();
+        Health365FormFields.clear(form);
     } catch (error) {
-        notifications.error(error.message, 'Não foi possível enviar a mensagem');
+        Health365FormFields.status(form, 'Não foi possível confirmar o envio. Seu texto foi mantido; confira sua conexão antes de tentar novamente.');
     } finally {
-        button.disabled = false;
-        button.textContent = 'Enviar';
+        Health365FormFields.busy(form, false);
+        button.textContent = 'Enviar mensagem';
     }
 });

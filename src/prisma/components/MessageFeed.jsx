@@ -5,6 +5,10 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { sourceList, safeLink } from '../model.js';
 import { IconButton } from './Primitives.jsx';
+import { guides } from '../tools.js';
+import { WorkoutModel } from './WorkoutTools.jsx';
+import { NutritionEstimate } from './NutritionTools.jsx';
+import { usePageScroll } from '../usePageScroll.js';
 
 const plugins = [remarkGfm], highlighting = [rehypeHighlight];
 export function MessageContent({ text }) {
@@ -40,21 +44,19 @@ export function MessageActions({ text }) {
     <IconButton label={!speechAvailable ? 'Leitura indisponível neste dispositivo' : speaking ? 'Parar leitura' : 'Ler em voz alta'} disabled={!speechAvailable} onClick={read}>{speaking ? <Square /> : <Volume2 />}</IconButton>
   </div><p className="prisma-action-status" role="status">{status}</p></div>;
 }
-export function MessageFeed({ messages, busy, question }) {
-  const scroller = useRef(null), nearBottom = useRef(true);
-  useEffect(() => {
-    if (nearBottom.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
-  }, [messages, busy]);
-  return <div ref={scroller} className="prisma-feed flex-1 min-h-0 overflow-y-auto" tabIndex={0} role="region" aria-label="Mensagens da conversa"
-    onScroll={() => { const el = scroller.current; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
+export function MessageFeed({ messages, busy, question, owner }) {
+  usePageScroll(messages, busy);
+  return <div className="prisma-feed flex-1 min-h-0" tabIndex={0} role="region" aria-label="Mensagens da conversa">
     <div className="prisma-message-list mx-auto w-full max-w-3xl" role="log" aria-live="polite" aria-relevant="additions">{messages.map(message => {
       const sources = sourceList(message.sources);
       return <article key={message.id} className={`prisma-message prisma-message-${message.role}`}>
         {message.role === 'assistant' ? <div className="prisma-assistant-avatar"><Sparkles size={22} aria-hidden="true" /></div> : null}
         <div className="prisma-message-body min-w-0"><span className="prisma-author">{message.role === 'user' ? 'Você' : 'Prisma'}</span>
           <div className="prisma-message-text">{message.role === 'user' ? <p>{message.text}</p> : <MessageContent text={message.text} />}</div>
+          {message.role === 'assistant' && message.workout ? <WorkoutModel model={message.workout} owner={owner}/> : null}
+          {message.role === 'assistant' && message.origin === 'local' && message.nutrition ? <NutritionEstimate items={message.nutrition} owner={owner}/> : null}
           {sources.length ? <ul className="prisma-sources">{sources.map(source => <li key={source.id}><a href={source.href} target={source.href.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">{source.title}</a></li>)}</ul> : null}
-          {message.role === 'assistant' ? <><small className="prisma-answer-note">{message.origin === 'safety' ? 'Orientação de segurança do Health365; sem chamada à IA.' : sources.length ? 'Resposta educativa. Confirme as informações nas fontes.' : 'Conversa gerada por IA; não é orientação clínica.'}</small><MessageActions text={message.text} /></> : null}
+          {message.role === 'assistant' ? <><div className="prisma-guide-actions">{[...new Set(message.actions || [])].filter(key=>Object.hasOwn(guides,key)).map(key=><a key={key} className="prisma-guide-action" href={guides[key].href}>Abrir {guides[key].title}</a>)}</div><small className="prisma-answer-note">{message.origin==='local' ? 'Recurso do Health365; sem geração por IA ou envio à Groq. Não é avaliação clínica.' : message.origin === 'safety' ? 'Orientação de segurança do Health365; não é avaliação clínica.' : sources.length ? 'Resposta educativa. Confirme as informações nas fontes.' : 'Conversa gerada por IA; não é orientação clínica.'}</small><MessageActions text={message.text} /></> : null}
         </div>
       </article>;
     })}{busy ? <><article className="prisma-message prisma-message-user"><div className="prisma-message-body"><span className="prisma-author">Você</span><p>{question}</p></div></article><p role="status" className="text-muted">Prisma está preparando uma resposta…</p></> : null}</div>

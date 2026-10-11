@@ -13,6 +13,7 @@
 #prisma-root .mt-5 { margin-top:1.25rem; }
 #prisma-root .mt-6 { margin-top:1.5rem; }
 #prisma-root .mt-8 { margin-top:2rem; }
+#prisma-root .block { display:block; }
 #prisma-root .flex { display:flex; }
 #prisma-root .table { display:table; }
 #prisma-root .grid { display:grid; }
@@ -51,6 +52,23 @@
 #prisma-root .text-muted { color:var(--ui-muted); }
 #prisma-root .filter { filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow); }
 
+.prisma-tools-trigger,.prisma-tool-option,.prisma-tool-grid button,.prisma-guide-action { min-height:44px;padding:.6rem .85rem;border:1px solid var(--ui-border);border-radius:.75rem;background:var(--ui-surface);color:var(--ui-text);display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;overflow-wrap:anywhere; }
+.prisma-tool-option[aria-pressed="true"] {background:var(--ui-accent);color:var(--ui-on-accent);border-color:var(--ui-accent);}
+.prisma-style-options {border:0;padding:0;margin:1rem 0;}
+.prisma-modal-heading h2 {min-width:0;overflow-wrap:anywhere;}
+.prisma-modal-body {overflow-wrap:anywhere;}
+.prisma-style-options legend {margin-bottom:.5rem;font-weight:600;}
+.prisma-tool-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.5rem;margin-top:.75rem;}
+.prisma-tool-grid button {text-align:left;}
+.prisma-tool-grid svg,.prisma-tools-trigger svg {flex-shrink:0;}
+.prisma-guide-actions {display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0;}
+.prisma-guide-action {text-decoration:none;}
+.prisma-preview-actions {margin:1rem 0;}
+.prisma-tools-trigger:hover,.prisma-tool-option:hover,.prisma-guide-action:hover,.prisma-tool-grid button:hover {border-color:var(--ui-accent);}
+.prisma-tools-trigger:disabled,.prisma-tool-option:disabled,.prisma-tool-grid button:disabled {opacity:.6;cursor:not-allowed;}
+.prisma-local-label {color:var(--ui-muted);font-size:.85rem;}
+@media (max-width:480px) {.prisma-tools-trigger {padding:.5rem;}.prisma-toolbar-actions {flex-wrap:wrap;justify-content:flex-end;}.prisma-return span {display:none;}.prisma-return {min-width:44px;justify-content:center;}.prisma-preview-actions>* {width:100%;justify-content:center;}}
+
 /* Canonical theme: preferences.css. Preflight is off for legacy pages. */
 body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-text); font-family:'Segoe UI',system-ui,sans-serif; }
 .prisma-page > .skip-link { position:fixed; top:.5rem; left:.5rem; transform:translateY(-150%); padding:.75rem; background:var(--ui-surface); color:var(--ui-text); z-index:800; }
@@ -65,8 +83,9 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
 #prisma-root p { line-height:1.6; margin-block:.6rem; }
 #prisma-root h1, #prisma-root h2, #prisma-root h3 { margin:0; color:var(--ui-text); }
 #prisma-root svg { flex-shrink:0; width:1.25rem; height:1.25rem; max-width:none; }
-#prisma-root .prisma-shell { height:var(--prisma-viewport,100vh); height:var(--prisma-viewport,100dvh); min-height:0; overflow:hidden; }
-#prisma-root .prisma-desktop-sidebar { width:256px; border-right:1px solid var(--ui-border); background:var(--ui-surface); }
+#prisma-root .prisma-shell { height:auto; min-height:var(--prisma-viewport,100dvh); overflow:visible; align-items:flex-start; }
+#prisma-root .prisma-main { min-height:var(--prisma-viewport,100dvh); }
+#prisma-root .prisma-desktop-sidebar { position:sticky; top:0; height:var(--prisma-viewport,100dvh); width:256px; border-right:1px solid var(--ui-border); background:var(--ui-surface); }
 #prisma-root [data-collapsed=true] .prisma-desktop-sidebar { width:0; border:0; }
 #prisma-root .prisma-sidebar { padding:max(1rem,env(safe-area-inset-top)) 1rem max(1rem,env(safe-area-inset-bottom)); }
 #prisma-root .prisma-brand { font-size:1.5rem; font-weight:800; color:var(--ui-text); white-space:nowrap; }
@@ -90,7 +109,10 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
 #prisma-root .prisma-history-note { font-size:.75rem; color:var(--ui-muted); margin-top:1.5rem; }
 #prisma-root .prisma-sidebar-footer a { display:flex; min-height:44px; padding:.5rem; border-radius:.5rem; color:var(--ui-text); }
 #prisma-root .prisma-sidebar-footer a:hover { background:var(--prisma-input); text-decoration:none; }
-#prisma-root .prisma-toolbar { min-height:72px; padding:max(.8rem,env(safe-area-inset-top)) 1.5rem .8rem; }
+#prisma-root .prisma-toolbar { position:sticky; top:0; z-index:10; flex-wrap:wrap; background:var(--ui-bg); min-height:72px; padding:max(.8rem,env(safe-area-inset-top)) 1.5rem .8rem; }
+#prisma-root .prisma-compose-link { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; font-size:.9rem; }
+#prisma-root .prisma-toolbar-actions { flex-wrap:wrap; }
+#prisma-root #question, #prisma-root .prisma-composer-area, #prisma-root .prisma-feed, #prisma-root .prisma-empty-scroll { scroll-margin-block:8rem; }
 #prisma-root .prisma-toolbar h1 { font-size:1.25rem; font-weight:600; }
 #prisma-root .prisma-return { font-size:.9rem; min-height:44px; }
 #prisma-root .prisma-empty-scroll { padding:1.5rem; }
@@ -102,7 +124,7 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
 #prisma-root .prisma-suggestions button { border:1px solid var(--ui-border); border-radius:.8rem; padding:1rem; min-height:72px; color:var(--ui-text); background:transparent; }
 #prisma-root .prisma-suggestions button > span { min-width:0; overflow-wrap:anywhere; }
 #prisma-root .prisma-suggestions button:hover { background:var(--prisma-input); border-color:var(--prisma-action); }
-#prisma-root .prisma-composer-area { padding:.5rem 1.5rem max(.7rem,env(safe-area-inset-bottom)); flex-shrink:0; max-height:55%; overflow-y:auto; background:var(--ui-bg); }
+#prisma-root .prisma-composer-area { padding:.5rem 1.5rem max(.7rem,env(safe-area-inset-bottom)); flex-shrink:0; background:var(--ui-bg); }
 #prisma-root .prisma-consent-row { font-size:.75rem; color:var(--ui-muted); }
 #prisma-root input[type=checkbox] { width:1rem; height:1rem; flex-shrink:0; accent-color:var(--prisma-action); margin:.15rem 0 0; }
 #prisma-root .prisma-privacy-button { border:1px solid var(--ui-border); border-radius:.5rem; background:transparent; color:var(--ui-muted); padding:.4rem .6rem; min-height:36px; }
@@ -143,8 +165,9 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
 #prisma-root .hljs-string, #prisma-root .hljs-attr { color:var(--ui-code-string); }
 #prisma-root .hljs-number, #prisma-root .hljs-literal { color:var(--ui-code-number); }
 #prisma-root .hljs-comment { color:var(--ui-muted); }
-#prisma-root .prisma-modal { width:min(540px,calc(100% - 2rem)); max-height:calc(100dvh - 2rem); border:1px solid var(--ui-border); border-radius:1rem; background:var(--ui-surface); color:var(--ui-text); padding:0; }
+#prisma-root .prisma-modal { box-sizing:border-box; width:min(540px,calc(100% - 24px)); max-width:calc(100% - 24px); max-height:calc(100dvh - 24px); border:1px solid var(--ui-border); border-radius:1rem; background:var(--ui-surface); color:var(--ui-text); padding:0; }
 #prisma-root .prisma-modal-body { padding:1.25rem; }
+@media(max-width:720px) { #prisma-root .prisma-modal-body { padding:16px; } }
 #prisma-root .prisma-modal h2 { font-size:1.15rem; }
 #prisma-root .prisma-modal::backdrop, #prisma-root .prisma-mobile-drawer::backdrop { background:rgb(0 0 0 / .6); }
 #prisma-root .prisma-modal input:not([type=checkbox]) { width:100%; margin-top:.5rem; padding:.75rem; border:1px solid var(--ui-border); border-radius:.5rem; background:var(--ui-bg); color:var(--ui-text); }
@@ -168,15 +191,28 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
   #prisma-root .prisma-consent-row { font-size:.75rem; gap:.4rem; }
   #prisma-root .prisma-message-user .prisma-message-body { max-width:92%; }
 }
-/* Ampliação ou teclado: fluxo natural evita esconder ações. */
-html:not([data-text-scale="1"]) #prisma-root .prisma-shell { height:auto; min-height:var(--prisma-viewport,100vh); overflow:visible; }
-html:not([data-text-scale="1"]) #prisma-root .prisma-composer-area { max-height:none; }
-html:not([data-text-scale="1"]) #prisma-root .prisma-feed, html:not([data-text-scale="1"]) #prisma-root .prisma-empty-scroll { overflow:visible; }
-@media (max-height:480px) {
-  #prisma-root .prisma-shell { height:auto; min-height:var(--prisma-viewport,100vh); overflow:visible; }
-  #prisma-root .prisma-feed, #prisma-root .prisma-empty-scroll { overflow:visible; }
-  #prisma-root .prisma-composer-area { max-height:none; }
-}
+/* Em texto ampliado/tela curta, cabeçalho natural não cobre campos focados. */
+html:not([data-text-scale="1"]) #prisma-root .prisma-toolbar { position:static; }
+@media (max-height:480px) { #prisma-root .prisma-toolbar { position:static; } }
+/* Modelos editáveis reutilizam tokens, controles e diálogos da Prisma. */
+.prisma-workout-form { display: grid; gap: 1rem; }
+.prisma-workout-form label { display: block; margin-bottom: .4rem; }
+.prisma-workout-form select { width: 100%; min-width: 0; min-height: 44px; padding: .65rem; border: 1px solid var(--ui-border); border-radius: .5rem; background: var(--ui-surface); color: var(--ui-text); font: inherit; }
+.prisma-workout-form .prisma-workout-consent { display: flex; align-items: start; gap: .75rem; min-height: 44px; }
+.prisma-workout-consent input { flex-shrink: 0; width: 22px; height: 22px; margin-top: .2rem; }
+.prisma-workout-model { margin-top: 1rem; padding: 1rem; border: 1px solid var(--ui-border); border-radius: .75rem; background: var(--ui-surface); overflow-wrap: anywhere; }
+.prisma-workout-model h3 { display: flex; gap: .5rem; align-items: center; }
+.prisma-workout-model h3 svg { flex-shrink: 0; }
+.prisma-workout-model ol { padding-left: 1.25rem; }
+.prisma-workout-model li { padding-block: .5rem; }
+.prisma-workout-model li span { display: block; color: var(--ui-muted); }
+.prisma-nutrition-item { min-width:0; border:1px solid var(--ui-border); border-radius:.75rem; padding:1rem; display:grid; gap:.75rem; }
+.prisma-nutrition-item legend { font-weight:600; padding-inline:.25rem; }
+.prisma-nutrition-form .prisma-tool-option { display:flex; gap:.5rem; align-items:center; justify-content:center; }
+.prisma-nutrition-form :is(p,details) { font-size:.9375rem; line-height:1.6; }
+.prisma-nutrition-form summary { cursor:pointer; min-height:44px; display:list-item; padding-block:.5rem; }
+.prisma-nutrition-results { padding-inline-start:1.25rem; }
+.prisma-nutrition-results a { color:var(--ui-accent); display:inline-block; min-height:44px; padding-block:.5rem; }
 @media (min-width: 640px) {
  #prisma-root .sm\:grid-cols-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 768px) {

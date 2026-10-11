@@ -41,6 +41,20 @@ textarea {
   max-width: none;
 }
 
+/* Texto ampliado: separar navegação e conta em vez de cortar Sair. */
+@media (min-width: 1081px) {
+  html:is([data-text-scale="1.5"],[data-text-scale="2"]) :is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  html:is([data-text-scale="1.5"],[data-text-scale="2"]) :is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) .nav-menu {
+    order: 3; flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%;
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;
+  }
+  html:is([data-text-scale="1.5"],[data-text-scale="2"]) :is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) .nav-menu a { flex-shrink: 0; }
+}
+
 /* A conta não pode comprimir a foto nem fazê-la oval ao carregar o nome. */
 :is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) .user-avatar {
   flex: 0 0 auto;
@@ -192,9 +206,9 @@ p,
   }
 }
 
-/* Em telefone, marca e conta ocupam a primeira linha; a navegação vira uma faixa
-   horizontal independente, alcançável por toque, arraste e roda do mouse. */
+/* A faixa original permanece como fallback; o dono mobile substitui-a após iniciar. */
 @media (max-width: 720px) {
+  body.has-mobile-nav :is(.dashboard-header,.historico-header,.relatorios-header,.topo,.activity-header) .nav-menu { display: none; }
   .dashboard-header,
   .historico-header,
   .relatorios-header,

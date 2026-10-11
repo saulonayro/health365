@@ -1,5 +1,31 @@
 package com.health365.app;
 
 import com.getcapacitor.BridgeActivity;
+import android.os.Bundle;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 
-public class MainActivity extends BridgeActivity {}
+public class MainActivity extends BridgeActivity {
+    private boolean backPending = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (backPending || getBridge() == null) return;
+                WebView view = getBridge().getWebView();
+                if (view == null) return;
+                backPending = true;
+                boolean canGoBack = view.canGoBack();
+                view.evaluateJavascript("(function(){if(window.Health365Navigation){window.Health365Navigation.back("
+                    + canGoBack + ");return true;}return false;})()", result -> {
+                    backPending = false;
+                    // Fallback durante o carregamento. Na raiz, permanece aberto.
+                    if (!"true".equals(result) && canGoBack) view.goBack();
+                });
+            }
+        });
+    }
+}

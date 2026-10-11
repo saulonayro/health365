@@ -2,26 +2,51 @@
 let profileAtual = null;
 let profileEmail = '';
 let salvandoEdicao = false;
+let metricaPerfilHoje = null;
+let profileGuard = null;
+let profileRead = 0;
+let profileSleepRevision = 0;
+let confirmedProfileSleep = null;
+window.addEventListener('health365:exercise-saved', event => {
+    if (profileAtual && event.detail?.owner === profileAtual.id) void carregarPerfil();
+});
 
 async function carregarPerfil() {
+    const request = ++profileRead;
     try {
         const context = await Health365Auth.requireProfile();
-        if (!context) return;
-        const { data: metric, error } = await supabaseClient.from('metricas_diarias').select('*')
-            .eq('user_id', context.user.id).eq('data', Health365Date.localDate()).maybeSingle();
-        if (error) throw error;
+        if (!context || request !== profileRead) return;
+        if (profileAtual?.id !== context.user.id) confirmedProfileSleep = null;
         profileAtual = context.profile;
         profileEmail = context.user.email;
-        processarDadosPerfil(profileAtual, profileEmail, metric);
+        const date = Health365Date.localDate();
+        const revision = profileSleepRevision;
+        const { data: metric, error } = await supabaseClient.from('metricas_diarias').select('*')
+            .eq('user_id', context.user.id).eq('data', date).maybeSingle();
+        if (request !== profileRead || profileAtual?.id !== context.user.id || date !== Health365Date.localDate()) return;
+        if (error) throw error;
+        const latest = revision !== profileSleepRevision && confirmedProfileSleep?.data === date ? confirmedProfileSleep : null;
+        processarDadosPerfil(profileAtual, profileEmail, latest ? { ...metric, horas_sono: latest.horas_sono } : metric);
     } catch (error) {
         mostrarMensagemErro();
         notifications.error(error.message, 'Erro ao carregar perfil');
     }
 }
 
+window.addEventListener('health365:sleep-saved', event => {
+    const row = event.detail;
+    if (!profileAtual || row?.user_id !== profileAtual.id || row.data !== Health365Date.localDate()) return;
+    confirmedProfileSleep = row;
+    profileSleepRevision++;
+    // A confirmação de sono não pode retroceder água ou outras métricas.
+    metricaPerfilHoje = { ...metricaPerfilHoje, horas_sono: row.horas_sono };
+    document.getElementById('sonoHoje').textContent = row.horas_sono + 'h';
+});
+
 function processarDadosPerfil(perfil, email, metricaHoje) {
     profileAtual = perfil;
     profileEmail = email || profileEmail;
+    metricaPerfilHoje = metricaHoje;
     const idade = perfil.data_nascimento ? 
         Health365Date.age(perfil.data_nascimento) : 
         null;
@@ -57,48 +82,53 @@ function abrirEditorPerfil() {
     if (!profileAtual || salvandoEdicao) return;
     preencherEditorPerfil();
     const modal = document.getElementById('profileEditModal');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    Health365FormFields.clear(document.getElementById('profileEditForm'));
+    Health365FormFields.status(document.getElementById('profileEditForm'), '');
+    profileGuard.clean();
+    modal.showModal();
     document.getElementById('editNome').focus();
 }
 
-function fecharEditorPerfil() {
+function fecharEditorPerfil(confirmed = false) {
     if (salvandoEdicao) return;
-    document.getElementById('profileEditModal').hidden = true;
-    document.body.style.overflow = '';
+    const close = () => { profileGuard.clean(); document.getElementById('profileEditModal').close(); };
+    if (confirmed === true) close(); else profileGuard.request(close);
 }
 
 async function salvarEdicaoPerfil(event) {
     event.preventDefault();
     if (salvandoEdicao || !profileAtual) return;
     const form = event.currentTarget;
-    if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-    }
+    if (!Health365FormFields.validate(form)) { Health365FormFields.status(form, 'Revise os campos indicados antes de salvar.'); return; }
     const button = form.querySelector('.profile-edit-save');
     const originalText = button.textContent;
     salvandoEdicao = true;
-    button.disabled = true;
+    Health365FormFields.busy(form, true);
+    form.querySelectorAll('[data-close-profile-editor]').forEach(control => { control.disabled = true; });
+    document.querySelector('.profile-edit-close').disabled = true;
+    Health365FormFields.status(form, 'Salvando suas alterações…');
     button.textContent = 'Salvando...';
     try {
-        const user = await Health365Auth.currentUser();
-        if (!user || user.id !== profileAtual.id) throw new Error('Sua sessão mudou. Recarregue a página antes de salvar.');
+        const user = await Health365FormFields.request(() => Health365Auth.currentUser());
+        if (!user || user.id !== profileAtual.id) { Health365FormFields.status(form, 'Sua sessão mudou. Recarregue a página antes de salvar.'); return; }
         const values = Object.fromEntries(Object.entries(camposEdicao).map(([campo, id]) => [campo, document.getElementById(id).value]));
         const payload = Health365Data.profilePayload(values);
-        const { data, error } = await supabaseClient.from('profiles').update(payload).eq('id', user.id).select('*').single();
+        const { data, error } = await Health365FormFields.request(signal => supabaseClient.from('profiles').update(payload).eq('id', user.id).select('*').single().abortSignal(signal));
         if (error) throw error;
-        const { data: metric, error: metricError } = await supabaseClient.from('metricas_diarias').select('*')
-            .eq('user_id', user.id).eq('data', Health365Date.localDate()).maybeSingle();
-        if (metricError) throw metricError;
-        processarDadosPerfil(data, user.email || profileEmail, metric);
-        notifications.success('Informações do perfil atualizadas.');
-        fecharEditorPerfil();
+        if (!data || data.id !== user.id) throw new Error('Resultado não confirmado');
+        const current = await Health365FormFields.request(() => Health365Auth.currentUser());
+        if (current?.id !== user.id) { Health365FormFields.status(form, 'Sua sessão mudou. Recarregue a página antes de continuar.'); return; }
+        processarDadosPerfil(data, user.email || profileEmail, metricaPerfilHoje);
+        document.getElementById('profileSaveStatus').textContent = 'Perfil e metas atualizados.';
+        salvandoEdicao = false;
+        fecharEditorPerfil(true);
     } catch (error) {
-        notifications.error(error.message, 'Não foi possível salvar as alterações');
+        Health365FormFields.status(form, 'Não foi possível confirmar o salvamento. Suas alterações foram mantidas; confira a conexão antes de tentar novamente.');
     } finally {
         salvandoEdicao = false;
-        button.disabled = false;
+        Health365FormFields.busy(form, false);
+        form.querySelectorAll('[data-close-profile-editor]').forEach(control => { control.disabled = false; });
+        document.querySelector('.profile-edit-close').disabled = false;
         button.textContent = originalText;
     }
 }
@@ -204,7 +234,6 @@ document.addEventListener('DOMContentLoaded', function() {
     inputFoto.addEventListener('change', uploadFoto);
 
     const trocarFotoBtn = document.querySelector('.trocar-foto');
-    const fotoContainer = document.querySelector('.foto-container');
     
     if (trocarFotoBtn) {
         trocarFotoBtn.addEventListener('click', (e) => {
@@ -214,24 +243,17 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    if (fotoContainer) {
-        fotoContainer.addEventListener('click', (e) => {
-            e.preventDefault();
-            inputFoto.click();
-        });
-        fotoContainer.style.cursor = 'pointer';
-    }
-
     const btnEditar = document.querySelector('.btn-editar');
     if (btnEditar) {
         btnEditar.addEventListener('click', abrirEditorPerfil);
     }
 
-    document.querySelectorAll('[data-close-profile-editor]').forEach(button => button.addEventListener('click', fecharEditorPerfil));
+    profileGuard = Health365FormFields.protect(document.getElementById('profileEditForm'));
+    document.querySelectorAll('[data-close-profile-editor]').forEach(button => button.addEventListener('click', () => fecharEditorPerfil()));
     document.getElementById('profileEditForm').addEventListener('submit', salvarEdicaoPerfil);
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !document.getElementById('profileEditModal').hidden) fecharEditorPerfil();
-    });
+    const modal = document.getElementById('profileEditModal');
+    modal.addEventListener('cancel', event => { event.preventDefault(); fecharEditorPerfil(); });
+    modal.addEventListener('close', () => document.querySelector('.btn-editar').focus());
 
     const btnRelatorios = document.querySelector('.btn-relatorios');
     if (btnRelatorios) {

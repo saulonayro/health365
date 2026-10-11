@@ -9,7 +9,7 @@ export const read = path => readFileSync(resolve(root, path), 'utf8');
 // Dublê mínimo, deliberadamente sem banco, rede ou navegador. IDs vêm do HTML real.
 export function harness(page = 'dashboard', resolver = () => ({ data: null, error: null })) {
     const calls = [], notices = [], redirects = [], elements = new Map(), listeners = new Map();
-    const storedValues = new Map();
+    const storedValues = new Map(), windowListeners = new Map();
     function element(id = '') {
         const events = new Map();
         return { id, value: '', textContent: '', innerHTML: '', disabled: false, hidden: false,
@@ -17,7 +17,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
             parentElement: { hidden: false }, classList: { add() {}, remove() {} },
             addEventListener(name, fn) { events.set(name, fn); }, events,
             getContext() { return new Proxy({}, { get: () => () => {} }); },
-            setAttribute() {}, getAttribute() { return null; }, appendChild() {}, insertBefore() {},
+            setAttribute() {}, getAttribute() { return null; }, hasAttribute() { return false; }, appendChild() {}, insertBefore() {},
             querySelector() { return this.button ||= element(); }, querySelectorAll() { return []; },
             closest() { return this.parentElement; }, checkValidity() { return true; }, reportValidity() { return true; },
             focus() {}, click() {}, reset() {}, removeChild() {}
@@ -26,6 +26,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
     for (const match of read(`pages/${page}.html`).matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
         const el = element(match[1]);
         el.value = /\bvalue="([^"]*)"/.exec(match[0])?.[1] || '';
+        el.disabled = /\sdisabled(?:\s|>|=)/.test(match[0]);
         elements.set(el.id, el);
     }
     if (elements.has('filtroPeriodo')) elements.get('filtroPeriodo').value = '7';
@@ -55,7 +56,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
     const context = createContext({
         console: { log() {}, warn() {}, error(...args) { notices.push(['console-error', ...args]); } },
         URL, URLSearchParams, Date, crypto: webcrypto, setTimeout, clearTimeout, setInterval: () => 1, clearInterval() {},
-        Intl, Uint8Array, TextEncoder, atob, btoa, Blob, AbortSignal,
+        Intl, Uint8Array, TextEncoder, atob, btoa, Blob, AbortSignal, AbortController,
         localStorage: {
             get length() { return storedValues.size; },
             getItem: key => storedValues.get(String(key)) ?? null,
@@ -67,7 +68,9 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
         document: { body: element(), head: element('head'), getElementById: id => elements.get(id) || null, createElement: () => element(),
             querySelector: () => null, querySelectorAll: () => [],
             addEventListener(name, fn) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(fn); } },
-        addEventListener() {}, dispatchEvent() {}, CustomEvent: class { constructor(name, options) { this.type = name; this.detail = options?.detail; } },
+        addEventListener(name, fn) { if (!windowListeners.has(name)) windowListeners.set(name, []); windowListeners.get(name).push(fn); },
+        dispatchEvent(event) { for (const fn of windowListeners.get(event.type) || []) fn(event); return true; },
+        CustomEvent: class { constructor(name, options) { this.type = name; this.detail = options?.detail; } },
         notifications: Object.fromEntries(['success', 'warning', 'error', 'info'].map(type => [type, (...args) => notices.push([type, ...args])])),
         supabase: { createClient: (...args) => { calls.push({ createClient: args }); return client; } },
         Chart: class { constructor(ctx, config) { this.data = config.data; this.options = config.options; } destroy() {} update() {} }
@@ -76,7 +79,8 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
     const run = code => runInContext(code, context);
     const load = path => run(read(path));
     load('assets/js/core/config.js'); load('assets/js/core/supabase-client.js'); load('assets/js/core/data-utils.js');
-    return { context, client, calls, notices, redirects, elements, listeners, run, load, ready: async () => {
+    load('assets/js/core/auth-fields.js');
+    return { context, client, calls, notices, redirects, elements, listeners, windowListeners, run, load, ready: async () => {
         for (const fn of listeners.get('DOMContentLoaded') || []) await fn();
     } };
 }
