@@ -13,7 +13,8 @@
       }
       const more = document.querySelector('.mobile-navigation-more[open]');
       if (more) { more.open = false; more.querySelector('summary')?.focus(); return 'overlay'; }
-      const route = location.pathname.split('/').pop();
+      const page = location.pathname.split('/').pop();
+      const route = page ? page.replace(/\.html$/, '') + '.html' : '';
       const publicPages = ['entrar.html','registro.html','recuperar-senha.html','nova-senha.html','politica-privacidade.html'];
       const editorDay = new URLSearchParams(location.search).get('dia');
       const destination = route === 'treino-editar.html'

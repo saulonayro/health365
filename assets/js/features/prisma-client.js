@@ -21,7 +21,10 @@
           const message = payload.workoutPreferences && response.status === 400 && body.code === 'INVALID_REQUEST'
             ? 'O servidor da Prisma não aceitou este pedido de treino. A integração precisa ser atualizada; suas escolhas foram mantidas. Isso não é um erro no tamanho da sua pergunta.'
             : body.message || 'Não foi possível acessar a Prisma. Verifique sua sessão e tente novamente.';
-          throw new Error(message);
+          const failure = new Error(message);
+          if (typeof body.code === 'string' && /^[A-Z_]{1,64}$/.test(body.code)) failure.code = body.code;
+          failure.status = response.status;
+          throw failure;
         }
         return body;
       } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }

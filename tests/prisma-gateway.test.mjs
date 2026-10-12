@@ -2,6 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPrismaGateway } from '../server/prisma-gateway.mjs';
 import { createAssistant } from '../server/assistant.mjs';
+test('homologação Cloudflare aceita só a origem exata, preserva APK e exige sessão', async () => {
+  const api=createAssistant({apiKey:'test-only',freeTierConfirmed:true},{fetch:async()=>new Response('{}',{status:401})});
+  const gateway=createPrismaGateway(api);
+  for (const origin of ['https://health365-homologacao.pages.dev','http://localhost:5500','http://127.0.0.1:5500','https://localhost','capacitor://localhost']) {
+    const preflight=await gateway(new Request('https://project.example/prisma-test/chat',{method:'OPTIONS',headers:{Origin:origin}}));
+    assert.equal(preflight.status,204,origin);
+    assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
+    const response=await gateway(new Request('https://project.example/prisma-test/chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer invalid'},body:JSON.stringify({question:'Oi',consent:true})}));
+    assert.equal(response.status,401,origin);
+  }
+  for (const origin of ['http://health365-homologacao.pages.dev','https://evil.pages.dev','https://health365-homologacao.pages.dev.evil.example']) {
+    const response=await gateway(new Request('https://project.example/prisma-test/chat',{method:'OPTIONS',headers:{Origin:origin}}));
+    assert.equal(response.status,403,origin);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'),null);
+  }
+});
 test('gateway remoto rejeita origens, formato, tamanho e operações arbitrárias',async()=>{
   const gateway=createPrismaGateway({ask:()=>assert.fail('não chama IA'),status:()=>({ready:false})});
   const post=(path,origin,body='{}',type='application/json')=>gateway(new Request('https://project.example/prisma-test/'+path,{method:'POST',headers:{Origin:origin,'Content-Type':type},body}));

@@ -22,7 +22,9 @@
 
     window.Health365Recovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
     const privatePages = ['dashboard.html', 'perfil.html', 'historico.html', 'relatorios.html', 'atividade.html', 'treinos.html', 'treino-editar.html', 'alimentacao.html', 'onboarding.html', 'prisma.html'];
-    const privatePage = privatePages.some(page => window.location.pathname.endsWith('/' + page));
+    // Cloudflare Pages redireciona .html para a mesma rota sem extensão.
+    const route = window.location.pathname.split('/').pop().replace(/\.html$/, '') + '.html';
+    const privatePage = privatePages.includes(route);
     let sessionUserId = null;
     window.supabaseClient.auth.onAuthStateChange((event, session) => {
         if (privatePage && (event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && sessionUserId && sessionUserId !== session?.user?.id))) {
@@ -31,7 +33,7 @@
         if (session?.user?.id) sessionUserId = session.user.id;
         if (event === 'PASSWORD_RECOVERY') {
             window.Health365Recovery = true;
-            if (!window.location.pathname.endsWith('/nova-senha.html')) window.location.replace('nova-senha.html');
+            if (route !== 'nova-senha.html') window.location.replace('nova-senha.html');
         }
     });
     window.addEventListener('pageshow', event => {

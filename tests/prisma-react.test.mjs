@@ -28,6 +28,25 @@ function setup(overrides = {}) {
   return {...hook,calls,account:next=>act(()=>change('SIGNED_IN',next))};
 }
 async function ready(h) { await waitFor(()=>assert.equal(h.result.current.ready,true)); await waitFor(()=>assert.ok(h.result.current.preferences)); }
+
+test('frase do print abre estimativa sem chamada ao chat, autorização à Groq ou gravação',async()=>{
+  const h=setup();await ready(h);
+  act(()=>h.result.current.edit('estima as calorias do meu almoço aí'));
+  assert.equal(h.result.current.canSend,true);
+  await act(()=>h.result.current.send());
+  assert.equal(h.result.current.pending.kind,'nutrition-request');assert.equal(h.result.current.consent,false);
+  assert.equal(h.calls.some(c=>c.action==='chat'),false);assert.equal(h.result.current.active.messages.length,0);
+  act(()=>h.result.current.cancelPending());assert.equal(h.result.current.active.draft,'estima as calorias do meu almoço aí');
+});
+
+test('falha de validação mantém pergunta e revoga opt-ins, sem resposta rejeitada ou retry automático',async()=>{
+  const h=setup({chat:async()=>{throw Object.assign(new Error('Aviso antigo'),{code:'RESPONSE_UNVERIFIED'});}});await ready(h);
+  act(()=>{h.result.current.edit('Oi Prisma');h.result.current.setConsent(true);});
+  await act(()=>h.result.current.send());
+  assert.match(h.result.current.error,/concluir ou verificar/);assert.match(h.result.current.error,/pergunta foi preservada/);
+  assert.equal(h.result.current.active.draft,'Oi Prisma');assert.equal(h.result.current.active.messages.length,0);
+  assert.equal(h.result.current.consent,false);assert.equal(h.calls.filter(c=>c.action==='chat').length,1);
+});
 test('atalho abre rascunho após login, limpa intenção e nunca envia nem concede consentimento',async()=>{
   window.history.replaceState(null,'','/pages/prisma.html?pedido=cronograma');
   const h=setup(); await ready(h);

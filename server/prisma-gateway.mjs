@@ -1,5 +1,5 @@
 // Adaptador Fetch compartilhado com a Edge Function; não serve arquivos.
-const allowedOrigins=new Set(['http://localhost:5500','http://127.0.0.1:5500','https://localhost','capacitor://localhost']);
+const allowedOrigins=new Set(['http://localhost:5500','http://127.0.0.1:5500','https://localhost','capacitor://localhost','https://health365-homologacao.pages.dev']);
 export function createPrismaGateway(api) {
   return async request => {
     const origin=request.headers.get('origin');

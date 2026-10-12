@@ -26,7 +26,7 @@ export function localIntent(raw) {
   const text=normalize(raw);
   // Ajuda de interface não pode desviar um pedido clínico ou de emergência da triagem existente.
   if (/suicid|me matar|autoagress|\bdor\b|falta de ar|nao consigo respirar|overdose|remedio|medicamento|diagnostic|tratamento|sintoma|lesao|lesoes|gestan|gravid|cirurg|doenca|diabetes|hipertens/.test(text)) return null;
-  if (!/dieta|emagrec|deficit|suplement|anorex|bulimi|restri|alergen|alergia|jejum|compensar|vomit|calorias (?:por|ao) dia|devo (?:comer|consumir|ingerir)/.test(text) && /(?:estimar|estime|calcular|calcule).*?(?:calorias|nutrientes|prato|refeicao|cafe da manha|almoco|jantar|lanche)|informacoes nutricionais.*(?:prato|refeicao)/.test(text)) return {kind:'nutrition-request'};
+  if (!/^(?:o aplicativo|o app|o health365|a prisma)\b/.test(text) && !/dieta|emagrec|deficit|suplement|anorex|bulimi|restri|alergen|alergia|jejum|compensar|vomit|calorias (?:por|ao) dia|devo (?:comer|consumir|ingerir)/.test(text) && /\b(?:estima|estime|estimar|calcula|calcule|calcular)\b.*?(?:calorias|nutrientes|prato|refeicao|cafe da manha|almoco|jantar|lanche)|informacoes nutricionais.*(?:prato|refeicao)/.test(text)) return {kind:'nutrition-request'};
   if (/^(?:como|onde).*registrar.*calorias/.test(text)) return {kind:'guide',guide:'nutrition'};
   if (/(?:modelo|montar|monta|sugira|sugerir|recomend).*treino|treino.*(?:modelo|recomend)/.test(text)) return {kind:'workout-request'};
   if (/^(?:como|onde|me ajude a|ajuda).*treinos?/.test(text)) return {kind:'guide',guide:'workouts'};

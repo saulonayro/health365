@@ -4,6 +4,7 @@
 !.env.example
 exports/
 tests/artifacts/
+premium-audit.json
 .chat-context.html
 .imported-health365/
 backups/

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const page = location.pathname.split('/').pop();
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '') + '.html';
   const primary = [['dashboard.html','Início','grid'],['historico.html','Histórico','chart'],['prisma.html','Prisma','bulb'],['perfil.html','Perfil','user']];
   const secondary = [['relatorios.html','Relatórios','trend'],['treinos.html','Treinos','dumbbell'],['atividade.html','Atividade','route'],['preferencias.html','Configurações','settings'],['mobile-diagnostico.html','Diagnóstico do aparelho','shield'],['alimentacao.html','Alimentação','leaf']];
   if (![...primary,...secondary].some(([route])=>route===page) && !['configuracoes-prisma.html','treino-editar.html'].includes(page)) return;

@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import { harness } from './harness.mjs';
 import { localIntent, weeklyReply, readWeek, styledQuestion, guides, guidePrompts } from '../src/prisma/tools.js';
 
+test('pedidos informais de calorias abrem estimativa local sem exigir conjugação específica', () => {
+  for (const phrase of ['estima as calorias do meu almoço aí', 'calcula as calorias do meu almoço', 'Prisma, estima meu prato!', 'Me ajuda a calcular os nutrientes do jantar', 'ESTIME AS CALORIAS DA REFEIÇÃO', 'estimar meu café da manhã', 'calcule as calorias do lanche']) {
+    assert.deepEqual(localIntent(phrase), {kind:'nutrition-request'}, phrase);
+  }
+});
+
+test('estimativa informal não desvia pedidos clínicos, restritivos ou conversa sem pedido de cálculo', () => {
+  for (const phrase of ['estima as calorias da dieta para minha diabetes', 'calcula calorias para emagrecer', 'estima quantas calorias devo comer', 'calcula as calorias por dia', 'estima meu prato para compensar o jantar', 'calcula nutrientes para minha alergia', 'meu almoço estava ótimo', 'o aplicativo estima calorias?', 'descalcular meu prato']) {
+    assert.equal(localIntent(phrase), null, phrase);
+  }
+});
+
 test('água aceita somente relato explícito, com quantidade e unidade sem inferências', () => {
   assert.deepEqual(localIntent('Bebi 250 mL de água'), {kind:'water',amount:250});
   assert.deepEqual(localIntent('Bebi 0,5 L de água hoje.'), {kind:'water',amount:500});

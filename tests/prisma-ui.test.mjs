@@ -25,6 +25,16 @@ test('cancelamento e falha de rede preservam explicação recuperável', () => {
   assert.match(messageError({name:'AbortError'}), /preservada/);
   assert.match(messageError(new Error('Failed to fetch')), /conexão/);
 });
+
+test('resposta não verificada explica recuperação sem exibir texto rejeitado ou culpar a pergunta', () => {
+  const error = Object.assign(new Error('Mensagem antiga do servidor'), {code:'RESPONSE_UNVERIFIED'});
+  const message = messageError(error);
+  assert.match(message, /concluir ou verificar/);
+  assert.match(message, /pergunta foi preservada/);
+  assert.match(message, /não verificada foi exibida/);
+  assert.match(message, /tente novamente/i);
+  assert.doesNotMatch(message, /Mensagem antiga|fora do escopo|800/);
+});
 test('hidratação SVG tolera use destacado e preserva viewBox', () => {
   const context = createContext({ window:{}, document:{readyState:'complete',documentElement:{},querySelectorAll:()=>[]}, Node:{ELEMENT_NODE:1}, MutationObserver:class {observe(){}} });
   new Script(readFileSync('assets/js/core/icons.js','utf8')).runInContext(context);

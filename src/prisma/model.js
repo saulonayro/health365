@@ -36,5 +36,6 @@ export function historyConversation(turns) {
 export function messageError(error) {
   if (error?.name === 'AbortError') return 'Envio interrompido ou tempo limite atingido. Sua pergunta foi preservada.';
   if (error?.message === 'Failed to fetch') return 'Não foi possível alcançar a Prisma. Verifique sua conexão e tente novamente.';
+  if (error?.code === 'RESPONSE_UNVERIFIED') return 'A Prisma não conseguiu concluir ou verificar esta resposta. Sua pergunta foi preservada e nenhuma resposta não verificada foi exibida. Aguarde um pouco e tente novamente; será necessário autorizar o novo envio.';
   return error?.message || 'Não foi possível responder. Sua pergunta foi preservada; tente novamente.';
 }
