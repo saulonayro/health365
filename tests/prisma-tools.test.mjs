@@ -42,20 +42,22 @@ test('resumo distingue dias ausentes de zeros e usa a mesma matemática dos rela
 });
 
 test('leitura semanal restringe dono, data, campos e volume; não escreve', async () => {
-  const h=harness('dashboard',q=>({data:[{user_id:'user-a',data:'2026-10-07',horas_sono:8}],error:null}));
-  const result=await readWeek(h.client,'user-a',h.context.Health365Date,new AbortController().signal);
+  const h=harness('dashboard',q=>({data:q.table==='profiles'?{timezone:'America/Sao_Paulo'}:q.table==='metricas_diarias'?[{user_id:'user-a',data:'2026-10-07',horas_sono:8}]:[],error:null}));
+  // Fixar o período mantém este teste independente da data em que a suíte roda.
+  const dates={...h.context.Health365Date,range:()=>({from:'2026-10-01',to:'2026-10-07'})};
+  const result=await readWeek(h.client,'user-a',dates,new AbortController().signal,h.context.Health365Data);
   assert.equal(result.rows.length,1);
   const steps=h.calls.find(q=>q.table==='metricas_diarias').steps;
   assert.ok(steps.some(s=>s[0]==='eq'&&s[1]==='user_id'&&s[2]==='user-a'));
   assert.ok(steps.some(s=>s[0]==='gte')); assert.ok(steps.some(s=>s[0]==='lte')); assert.ok(steps.some(s=>s[0]==='limit'&&s[1]===7));
   assert.ok(!steps.some(s=>['insert','update','upsert'].includes(s[0])));
-  await assert.rejects(readWeek(h.client,'user-b',h.context.Health365Date,new AbortController().signal),/conta/);
+  await assert.rejects(readWeek(h.client,'user-b',dates,new AbortController().signal),/conta/);
 });
 
 test('leitura rejeita dados de outra conta e duplicatas em vez de calcular resultado fictício', async () => {
   for (const rows of [[{user_id:'other',data:'2026-10-07'}],[{user_id:'user-a',data:'2026-10-07'},{user_id:'user-a',data:'2026-10-07'}]]) {
-    const h=harness('dashboard',()=>({data:rows,error:null}));
-    await assert.rejects(readWeek(h.client,'user-a',h.context.Health365Date,new AbortController().signal),/verificar/);
+    const h=harness('dashboard',q=>({data:q.table==='profiles'?{timezone:'America/Sao_Paulo'}:rows,error:null}));
+    await assert.rejects(readWeek(h.client,'user-a',{...h.context.Health365Date,range:()=>({from:'2026-10-01',to:'2026-10-07'})},new AbortController().signal),/verificar/);
   }
 });
 

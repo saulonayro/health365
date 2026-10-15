@@ -102,12 +102,13 @@ async function boot() {
       saved = new Map(rows.map(row => [row.dia_semana,row])); ready = true;
       status.textContent = new URLSearchParams(location.search).get('salvo') === '1'
         ? 'Treino salvo. Planejar não soma minutos; use o cronômetro ao realizar a atividade.'
-        : 'Cronograma atualizado. Escolha o dia que deseja consultar.';
+        : 'Cronograma atualizado.';
       const url = new URL(location.href); url.searchParams.delete('salvo'); history.replaceState(null,'',url);
     } catch (error) {
       if (current !== sequence) return;
       ready = false; saved.clear();
       status.textContent = error.code === 'SESSION' ? error.message : 'Não foi possível consultar seu cronograma. Confira a conexão e tente Atualizar cronograma.';
+      if($('workout-options'))$('workout-options').open=true;
     } finally { if (current === sequence) { busy = false; render(); } }
   }
   $('workout-reload').addEventListener('click', load);

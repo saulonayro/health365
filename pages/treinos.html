@@ -38,11 +38,14 @@
     <section class="workout-intro">
       <div><h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg>Seu cronograma de treinos</h1>
         <p>Organize sua semana. Escolha um dia e monte o treino do seu jeito.</p></div>
-      <a href="preferencias.html#notifications" class="workout-button"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg>Configurar lembrete diário</a>
+      <details id="workout-options" class="workout-options"><summary>Opções do cronograma</summary><div class="workout-options-actions">
+        <a class="workout-button" href="treinos-arquivos.html">Importar ou baixar meu treino</a>
+        <a href="preferencias.html#notification-form" class="workout-button"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg>Configurar lembrete diário</a>
+        <button id="workout-reload" type="button" class="workout-button" disabled><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#refresh"></use></svg>Atualizar cronograma</button>
+      </div></details>
     </section>
     <div class="workout-load-row">
       <p id="workout-load-status" role="status" class="form-status">Carregando seu cronograma…</p>
-      <button id="workout-reload" type="button" class="workout-button" disabled><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#refresh"></use></svg>Atualizar cronograma</button>
     </div>
     <section class="workout-week-section" aria-labelledby="workout-week-title">
       <div class="workout-section-heading workout-week-heading">
@@ -71,7 +74,8 @@
     </section>
     <section id="workout-session" class="workout-card" aria-labelledby="workout-session-title">
       <h2 id="workout-session-title">Tempo de treino realizado</h2>
-      <p>Minutos inteiros são somados à métrica de exercício do dia em que você iniciou, no fuso do perfil. Pausas não contam. O cronômetro depende de você iniciar e concluir; não detecta atividade física.</p>
+      <p>Inicie quando for treinar e conclua ao terminar. O tempo confirmado entra na sua atividade física; pausas não contam.</p>
+      <details class="workout-time-help"><summary>Como o tempo é registrado?</summary><p>Minutos inteiros são somados à métrica de exercício do dia em que você iniciou, no fuso do perfil. O cronômetro depende de você iniciar e concluir; não detecta atividade física. Só a confirmação da conclusão registra os minutos.</p></details>
       <output id="workout-time" aria-label="Tempo ativo de treino" class="workout-timer">00:00:00</output>
       <div id="workout-session-controls" class="workout-save-actions">
         <button id="workout-start" type="button" class="workout-button workout-button--primary" disabled>Iniciar treino</button>

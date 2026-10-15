@@ -19,12 +19,12 @@ test('toque no lembrete diário abre início; IDs estranhos não navegam nem alt
   action({ notification: { id: 36501 } });
   assert.equal(h.context.location.href, 'https://localhost/pages/dashboard.html');
   action({ notification: { id: 36503 } });
-  assert.equal(h.context.location.href, 'https://localhost/pages/dashboard.html#sleep-panel');
+  assert.equal(h.context.location.href, 'https://localhost/pages/sono.html');
   assert.equal(h.calls.length, callsBefore);
 });
 
 test('navegação mobile mantém quatro destinos e acesso explícito às demais páginas', () => {
-  for (const page of ['dashboard','perfil','historico','relatorios','atividade','treinos','treino-editar','prisma','preferencias']) {
+  for (const page of ['dashboard','sono','perfil','historico','relatorios','atividade','treinos','treino-editar','prisma','preferencias']) {
     const dom = new JSDOM('<body><header><nav class="nav-menu"></nav></header></body>', {url:`https://example.invalid/pages/${page}.html`,runScripts:'outside-only'});
     dom.window.eval(read('assets/js/core/mobile-navigation.js'));
     dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
@@ -94,7 +94,8 @@ test('área diária diferencia ausência de linha de zero sem inventar completud
   assert.equal(h.elements.get('waterMetric').textContent,'Sem registro');
   h.run('hasTodayRecord=true; updateDashboard();');
   assert.equal(h.elements.get('waterMetric').textContent,'0 mL');
-  assert.match(h.elements.get('dailyFocusText').textContent,/não prova/);
+  assert.match(h.elements.get('dailyFocusText').textContent,/Confira seus totais/);
+  assert.match(read('pages/dashboard.html'),/id="dailyFocusHelp"[^>]*>Um campo zerado também pode ser uma informação não preenchida/);
 });
 
 test('primeiro atalho cria uma linha parcial, sem inventar sono ou outras métricas', async () => {

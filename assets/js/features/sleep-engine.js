@@ -69,11 +69,12 @@ export function finishSession(session, now = Date.now()) {
   };
 }
 
-export function formatDuration(value, { includeSeconds = true } = {}) {
+export function formatDuration(value, { includeSeconds = true, digital = false } = {}) {
   const totalSeconds = Math.max(0, Math.floor(Number(value) / 1_000) || 0);
   const hours = Math.floor(totalSeconds / 3_600);
   const minutes = Math.floor((totalSeconds % 3_600) / 60);
   const seconds = totalSeconds % 60;
+  if (digital) return [hours,minutes,seconds].map(part=>String(part).padStart(2,'0')).join(':');
   const parts = [];
   if (hours) parts.push(`${hours}h`);
   if (minutes || hours) parts.push(`${String(minutes).padStart(hours ? 2 : 1, '0')}min`);

@@ -33,6 +33,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
     if (elements.has('filtroMetrica')) elements.get('filtroMetrica').value = 'todas';
     const client = {
         auth: {
+            getSession: async () => ({ data: { session: { user: { id: 'user-a' }, access_token: 'fixture-not-a-token' } }, error: null }),
             getUser: async () => ({ data: { user: { id: 'user-a', email: 'fixture@example.invalid' } }, error: null }),
             onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
             signOut: async () => ({ error: null }), signInWithPassword: async () => ({ data: { user: { id: 'user-a' } }, error: null }),
@@ -56,7 +57,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
     const context = createContext({
         console: { log() {}, warn() {}, error(...args) { notices.push(['console-error', ...args]); } },
         URL, URLSearchParams, Date, crypto: webcrypto, setTimeout, clearTimeout, setInterval: () => 1, clearInterval() {},
-        Intl, Uint8Array, TextEncoder, atob, btoa, Blob, AbortSignal, AbortController,
+        Intl, Uint8Array, TextEncoder, atob, btoa, Blob, AbortSignal, AbortController, DOMException,
         localStorage: {
             get length() { return storedValues.size; },
             getItem: key => storedValues.get(String(key)) ?? null,
@@ -65,7 +66,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
             key: index => [...storedValues.keys()][index] ?? null
         },
         navigator: {}, location: { hash: '', pathname: `/pages/${page}.html`, href: `https://example.invalid/pages/${page}.html`, replace: url => redirects.push(url) },
-        document: { body: element(), head: element('head'), getElementById: id => elements.get(id) || null, createElement: () => element(),
+        document: { body: element(), head: element('head'), documentElement: element('html'), getElementById: id => elements.get(id) || null, createElement: () => element(),
             querySelector: () => null, querySelectorAll: () => [],
             addEventListener(name, fn) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(fn); } },
         addEventListener(name, fn) { if (!windowListeners.has(name)) windowListeners.set(name, []); windowListeners.get(name).push(fn); },

@@ -143,3 +143,20 @@ ausência de leitura anônima/escrita direta e `security_invoker=true` da view.
 Não foram gravadas refeições de teste nas contas reais. A página `alimentacao.html`
 é a etapa piloto; a troca da métrica em Início/Perfil/Histórico/Relatórios/Sequência
 e a homologação em telefone permanecem para a próxima etapa.
+
+### Unificação preparada localmente em 15/10/2026
+
+Início, Perfil, Histórico, Relatórios e o resumo local da Prisma agora leem as
+mesmas refeições/totais, com origem manual ou estimada, sem meta calórica.
+Não há conversão dos percentuais antigos. A alteração de servidor está em
+`../migrations/20261015213343_unify_nutrition.sql`, criada pela CLI oficial e
+testada em PostgreSQL descartável. Ela requer o instalador existente e substitui
+somente a função privada de sequência: sono, exercício e água; duas áreas com
+progresso continuam necessárias. Não reinstalar `01`, não executar `db push`
+cegamente sobre uma instalação manual e não aplicar em outro projeto.
+
+Publicação desta migração no Health365, conferência dos advisors remotos e
+publicação da interface são etapas separadas, não executadas nesta rodada.
+Após a migração, a função retorna ruleVersion=2/goalCount=3. Cliente novo com
+servidor antigo mostra aviso em vez de uma sequência ainda influenciada pelo
+percentual alimentar. Não foi adicionado grant, tabela ou endpoint público.

@@ -1,6 +1,7 @@
 import { WORKOUT_DAYS, createWorkoutRepository } from '../features/workout-plans.js';
 import { readWorkoutImport } from '../features/workout-models.js';
 import { returnToWorkoutWeek } from '../features/workout-routes.js';
+import { readFileWorkout } from '../features/workout-file-draft.js';
 
 async function boot() {
   const $ = id => document.getElementById(id);
@@ -75,6 +76,17 @@ async function boot() {
       if (current !== sequence) return;
       saved = new Map(rows.map(row => [row.dia_semana, row])); ready = true; uncertain = false; populate();
       status.textContent = 'Cronograma atualizado. As alterações só são gravadas ao salvar o treino.';
+      if (new URLSearchParams(location.search).get('importar') === 'arquivo') {
+        let imported;try{imported=readFileWorkout(sessionStorage,user.id,saved.get(day)?.revision??null);}catch(error){status.textContent=error.message;const url=new URL(location.href);url.searchParams.delete('importar');history.replaceState(null,'',url);return;}
+        if(imported&&imported.plan.dia_semana===day){
+          $('workout-title').value=imported.plan.titulo;$('workout-kind').value=imported.plan.tipo;$('workout-rest').checked=imported.plan.descanso;
+          $('workout-exercises').replaceChildren();imported.plan.exercicios.forEach(item=>addExercise(item));updateControls();
+          status.textContent='Treino do arquivo preenchido como rascunho. Revise antes de salvar. Nenhum minuto foi registrado.';
+          if(imported.issues.length)status.textContent+=' Pendências: '+imported.issues.join(' ');
+          $('workout-title').focus();
+        }else status.textContent='O rascunho do arquivo expirou, já foi aberto ou pertence a outra conta. Prepare a importação novamente; nada foi alterado.';
+        const url=new URL(location.href);url.searchParams.delete('importar');history.replaceState(null,'',url);
+      }
       if (new URLSearchParams(location.search).get('importar') === 'prisma') {
         const imported = readWorkoutImport(window.sessionStorage, user.id);
         if (imported) {

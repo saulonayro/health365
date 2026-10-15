@@ -8,20 +8,43 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Health365 — Seus hábitos, em um só lugar</title>
+  <script>
+    document.documentElement.dataset.sessionBoot = 'checking';
+    // Se um script essencial não carregar, a apresentação pública continua acessível.
+    window.Health365BootFallback = setTimeout(function () {
+      delete document.documentElement.dataset.sessionBoot;
+    }, 20000);
+  </script>
   <link rel="manifest" href="../manifest.json">
   <link rel="icon" href="../assets/icons/pwa-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../assets/icons/pwa-192.png">
   <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
   <link rel="stylesheet" href="../assets/css/landing.css">
-  <script src="../assets/vendor/supabase-js.js"></script>
-  <script src="../assets/js/core/config.js"></script>
-  <script src="../assets/js/core/supabase-client.js"></script>
-  <script src="../assets/js/core/data-utils.js"></script>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script defer src="../assets/vendor/supabase-js.js"></script>
+  <script defer src="../assets/js/core/config.js"></script>
+  <script defer src="../assets/js/core/supabase-client.js"></script>
+  <script defer src="../assets/js/core/data-utils.js"></script>
   <link rel="stylesheet" href="../assets/css/preferences.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
 <body class="landing-page">
+  <section id="session-transition" class="session-transition" aria-labelledby="session-transition-title" aria-busy="true">
+    <div class="session-transition-content">
+      <div class="session-logo" aria-hidden="true">
+        <img class="session-logo-day" src="../assets/images/health365-logo.png" alt="" width="1774" height="887">
+        <img class="session-logo-night" src="../assets/images/health365-logo-night.png" alt="" width="1774" height="887">
+      </div>
+      <h1 id="session-transition-title">Preparando seu Health365…</h1>
+      <p id="session-transition-message" role="status" aria-live="polite" aria-atomic="true">Estamos conferindo seu acesso.</p>
+      <div id="session-transition-actions" class="session-transition-actions" hidden>
+        <button id="session-transition-retry" type="button">Tentar novamente</button>
+        <button id="session-transition-back" type="button">Voltar à apresentação</button>
+      </div>
+    </div>
+  </section>
+  <div id="landing-content">
   <header class="landing-header">
     <a class="landing-brand" href="landing.html" aria-label="Health365, página inicial">
       <img class="landing-logo-day" src="../assets/images/health365-logo.png" alt="Health365" width="1774" height="887">
@@ -136,8 +159,9 @@
       <a href="contato.html">Contato</a>
     </div>
   </footer>
-  <script src="../assets/js/core/app.js"></script>
-  <script src="../assets/js/features/pwa-install.js"></script>
-  <script src="../assets/js/auth/landing.js"></script>
+  </div>
+  <script defer src="../assets/js/core/app.js"></script>
+  <script defer src="../assets/js/features/pwa-install.js"></script>
+  <script defer src="../assets/js/auth/landing.js"></script>
 </body>
 </html>

@@ -16,7 +16,8 @@ try {
   const id=randomUUID(),op=randomUUID();
   await check('zero confirmado distinto de dia sem registro; mesma confirmação não duplica',async()=>{
     assert.equal((await as(A,'select * from public.calorias_diarias')).rowCount,0);
-    const row=await save(A,id,op,null,0);assert.equal(row.revision,1);assert.deepEqual(await save(A,id,op,null,0),row);
+    const concurrent=await Promise.all(Array.from({length:5},()=>save(A,id,op,null,0)));
+    const row=concurrent[0];assert.equal(row.revision,1);concurrent.forEach(value=>assert.deepEqual(value,row));assert.deepEqual(await save(A,id,op,null,0),row);
     const totals=(await as(A,'select * from public.calorias_diarias')).rows;assert.equal(totals.length,1);assert.equal(Number(totals[0].calorias),0);assert.equal(totals[0].refeicoes_confirmadas,1);
     await assert.rejects(()=>save(A,id,op,null,50),e=>e.code==='23514');
   });
@@ -52,6 +53,20 @@ try {
   });
   await check('calorias não criam sono, exercício, estrelas ou streak fictícios',async()=>{
     assert.deepEqual((await as(A,'select * from public.metricas_diarias')).rows[0],old);assert.equal((await as(B,'select * from public.metricas_diarias')).rowCount,0);
+  });
+  await check('unificação preserva dados e elimina alimentação da sequência, inclusive no legado',async()=>{
+    const before=(await as(A,'select * from public.refeicoes_calorias order by id')).rows;
+    await db.admin.query(await readSql('supabase/migrations/20261015213343_unify_nutrition.sql'));
+    assert.deepEqual((await as(A,'select * from public.refeicoes_calorias order by id')).rows,before);
+    await as(A,"update public.metricas_diarias set refeicoes_total=4,refeicoes_saudaveis=4,horas_sono=8 where user_id=$1 and data='2020-01-01'",[A]);
+    const first=(await as(A,"select public.sync_my_streak('2020-01-01') result")).rows[0].result;
+    assert.equal(first.ruleVersion,2);assert.equal(first.goalCount,3);assert.equal(first.goalsMet,1);assert.equal(first.success,false);
+    assert.equal(Object.hasOwn(first.progress,'alimentacao'),false);
+    await save(A,randomUUID(),randomUUID(),null,100000);
+    const again=(await as(A,"select public.sync_my_streak('2020-01-01') result")).rows[0].result;
+    assert.deepEqual(again,first);
+    await assert.rejects(()=>as(null,"select public.sync_my_streak('2020-01-01')",[],'anon'),e=>e.code==='42501');
+    assert.equal((await as(B,'select * from public.refeicoes_calorias')).rowCount,0);
   });
   console.log(`Calorias SQL: ${passed} verificações em banco descartável.`);
 } finally {await db.stop();}

@@ -2,6 +2,8 @@ let userProfile = null;
 let historicoData = [];
 let charts = {};
 let reportRequest = 0;
+let nutritionReportError=false;
+window.addEventListener('health365:calories-saved',event=>{if(userProfile && event.detail?.owner===userProfile.id)void carregarRelatorios();});
 window.addEventListener('health365:exercise-saved', event => {
     if (userProfile && event.detail?.owner === userProfile.id) void carregarRelatorios();
 });
@@ -50,12 +52,14 @@ async function loadUserData(userId, profile) {
 async function carregarRelatorios() {
     if (!userProfile) return;
     const requestId = ++reportRequest;
+    document.getElementById('report-load-status').textContent='Consultando registros…';
 
     const periodo = parseInt(document.getElementById('filtroPeriodo').value);
     
     
     const dataInicio = new Date();
     dataInicio.setDate(dataInicio.getDate() - (periodo - 1));
+    const period=Health365Date.range(periodo,Health365Date.profileDate(userProfile));
 
 
     try {
@@ -63,20 +67,26 @@ async function carregarRelatorios() {
             .from('metricas_diarias')
             .select('*')
             .eq('user_id', userProfile.id)
-            .gte('data', Health365Date.localDate(dataInicio))
-            .lte('data', Health365Date.localDate())
+            .gte('data', period.from)
+            .lte('data', period.to)
             .order('data', { ascending: true });
 
         if (requestId !== reportRequest) return;
         if (error) throw error;
 
-        historicoData = (data || []).map(Health365Data.metrics);
+        let food=[];nutritionReportError=false;
+        try {food=await Health365Data.nutrition(supabaseClient,userProfile.id,period.from,period.to);}
+        catch {if(requestId===reportRequest)nutritionReportError=true;}
+        if(requestId!==reportRequest)return;
+        historicoData = Health365Data.mergeNutrition(data||[],food);
+        document.getElementById('report-load-status').textContent=nutritionReportError?'Alimentação indisponível. Atualize os relatórios; nenhum total calórico foi inferido.':'';
 
 
 
 
         atualizarResumoExecutivo();
         criarGraficos();
+        if(nutritionReportError){document.getElementById('mediaAlimentacao').textContent='Indisponível';document.getElementById('melhorAlimentacao').textContent='Indisponível';}
         atualizarAnalises();
         atualizarRecomendacoes();
 
@@ -86,6 +96,7 @@ async function carregarRelatorios() {
         if (window.notifications) {
             notifications.error(error.message, 'Erro ao carregar relatórios');
         }
+        document.getElementById('report-load-status').textContent='Não foi possível atualizar os relatórios. Tente novamente.';
     }
 }
 
@@ -104,7 +115,7 @@ function atualizarResumoExecutivo() {
     }
 
     
-    const diasComPontuacao = historicoData.map(item => {
+    const diasComPontuacao = historicoData.filter(row=>row.metric_registrada!==false).map(item => {
         const pontuacao = Health365Data.dayScore(item, userProfile);
         return {
             data: Health365Date.parse(item.data).toLocaleDateString('pt-BR'),
@@ -113,15 +124,17 @@ function atualizarResumoExecutivo() {
     });
 
     const melhorDia = diasComPontuacao.reduce((melhor, atual) => 
-        atual.pontuacao > melhor.pontuacao ? atual : melhor
-    );
+        !melhor || atual.pontuacao > melhor.pontuacao ? atual : melhor
+    ,null);
 
-    document.getElementById('melhoresDias').textContent = melhorDia.data;
+    document.getElementById('melhoresDias').textContent = melhorDia?.data || 'Sem metas registradas';
 
    
-    if (historicoData.length >= 3) {
-        const primeiraMetade = historicoData.slice(0, Math.floor(historicoData.length / 2));
-        const segundaMetade = historicoData.slice(Math.floor(historicoData.length / 2));
+    const metricHistory=historicoData.filter(row=>row.metric_registrada!==false);
+    if(!metricHistory.length){document.getElementById('tendenciaGeral').textContent='Sem metas registradas';return;}
+    if (metricHistory.length >= 3) {
+        const primeiraMetade = metricHistory.slice(0, Math.floor(metricHistory.length / 2));
+        const segundaMetade = metricHistory.slice(Math.floor(metricHistory.length / 2));
         
         const mediaPrimeira = calcularPontuacaoMedia(primeiraMetade);
         const mediaSegunda = calcularPontuacaoMedia(segundaMetade);
@@ -136,7 +149,8 @@ function atualizarResumoExecutivo() {
 }
 
 function calcularPontuacaoMedia(dados) {
-    return dados.length ? dados.reduce((sum, row) => sum + Health365Data.dayScore(row, userProfile), 0) / dados.length : 0;
+    const rows=dados.filter(row=>row.metric_registrada!==false);
+    return rows.length ? rows.reduce((sum, row) => sum + Health365Data.dayScore(row, userProfile), 0) / rows.length : 0;
 }
 
 
@@ -222,7 +236,7 @@ function criarGraficoCompleto() {
             datasets: [
                 {
                     label: 'Sono (% da meta)',
-                    data: historicoData.map(item => Math.min(100, (item.horas_sono || 0) /
+                    data: historicoData.map(item => item.metric_registrada===false?null:Math.min(100, (item.horas_sono || 0) /
                         Math.max(1, item.meta_sono_dia || userProfile?.meta_sono || 8) * 100)),
                     borderColor: '#3498db',
                     backgroundColor: 'rgba(52, 152, 219, 0.1)',
@@ -231,21 +245,17 @@ function criarGraficoCompleto() {
                     yAxisID: 'y'
                 },
                 {
-                    label: 'Alimentação (% da meta)',
-                    data: historicoData.map(item => 
-                        item.refeicoes_total > 0 ? 
-                        Math.min(100, (item.refeicoes_saudaveis / item.refeicoes_total) * 100 /
-                            Math.max(1, item.meta_alimentacao_dia || userProfile?.meta_alimentacao || 90) * 100) : 0
-                    ),
+                    label: 'Calorias registradas (kcal, sem meta)',
+                    data: historicoData.map(item => item.calorias ?? null),
                     borderColor: '#2ecc71',
                     backgroundColor: 'rgba(46, 204, 113, 0.1)',
                     borderWidth: 2,
                     fill: true,
-                    yAxisID: 'y'
+                    yAxisID: 'calories'
                 },
                 {
                     label: 'Exercício (% da meta)',
-                    data: historicoData.map(item => Math.min(100, (item.atividade_fisica_minutos || 0) /
+                    data: historicoData.map(item => item.metric_registrada===false?null:Math.min(100, (item.atividade_fisica_minutos || 0) /
                         Math.max(1, item.meta_exercicio_dia || userProfile?.meta_exercicio_minutos || 30) * 100)),
                     borderColor: '#e74c3c',
                     backgroundColor: 'rgba(231, 76, 60, 0.1)',
@@ -253,7 +263,7 @@ function criarGraficoCompleto() {
                     fill: true,
                     yAxisID: 'y'
                 },
-                { label: 'Hidratação (% da meta)', data: historicoData.map(item => Math.min(100, (item.agua_ml || 0) /
+                { label: 'Hidratação (% da meta)', data: historicoData.map(item => item.metric_registrada===false?null:Math.min(100, (item.agua_ml || 0) /
                     Math.max(1, item.meta_agua_ml_dia || userProfile?.meta_agua_ml || Health365Data.waterGoalByWeight(userProfile?.peso)) * 100)),
                   borderColor: '#0ea5e9', backgroundColor: '#0ea5e920', yAxisID: 'y' }
             ]
@@ -261,6 +271,7 @@ function criarGraficoCompleto() {
         options: {
             ...getChartOptions('Evolução de Todas as Métricas'),
             scales: {
+                calories:{type:'linear',position:'right',beginAtZero:true,grid:{drawOnChartArea:false},title:{display:true,text:'Calorias registradas (kcal) · sem meta'}},
                 y: {
                     type: 'linear',
                     display: true,
@@ -277,7 +288,7 @@ function criarGraficoCompleto() {
 
 function criarGraficosIndividuais() {
     criarGraficoIndividual('sono', 'Sono', 'horas', '#3498db');
-    criarGraficoIndividual('alimentacao', 'Alimentação', '%', '#2ecc71');
+    criarGraficoIndividual('alimentacao', 'Calorias registradas', 'kcal', '#2ecc71');
     criarGraficoIndividual('exercicio', 'Exercício', 'minutos', '#e74c3c');
     criarGraficoIndividual('agua', 'Hidratação', 'mL', '#0ea5e9');
 }
@@ -305,14 +316,10 @@ function criarGraficoIndividual(tipo, nome, unidade, cor) {
             media = dados.reduce((a, b) => a + b, 0) / dados.length;
             break;
         case 'alimentacao':
-            dados = historicoData.map(item => {
-                if (item.refeicoes_total > 0) {
-                    return Math.round((item.refeicoes_saudaveis / item.refeicoes_total) * 100);
-                }
-                return 0;
-            });
-            melhor = Math.max(...dados);
-            media = dados.reduce((a, b) => a + b, 0) / dados.length;
+            dados = historicoData.map(item => item.calorias ?? null);
+            { const present=dados.filter(value=>value!==null);
+              melhor=present.length?`${Health365Data.kcalFormat(Math.min(...present))} a ${Health365Data.kcalFormat(Math.max(...present))}`:'Sem registro';
+              media=Health365Data.summary(historicoData).food; }
             break;
         case 'exercicio':
             dados = historicoData.map(item => item.atividade_fisica_minutos || 0);
@@ -327,17 +334,24 @@ function criarGraficoIndividual(tipo, nome, unidade, cor) {
     }
 
 
+    if(tipo!=='alimentacao') {
+        const field={sono:'horas_sono',exercicio:'atividade_fisica_minutos',agua:'agua_ml'}[tipo];
+        dados=historicoData.map(item=>item.metric_registrada===false?null:(item[field]||0));
+        const present=dados.filter(value=>value!==null);
+        melhor=present.length?Math.max(...present):null;media=present.length?present.reduce((n,v)=>n+v,0)/present.length:null;
+    }
     // ATUALIZAR AS ESTATÍSTICAS
     const mediaElement = document.getElementById(`media${suffix}`);
     const melhorElement = document.getElementById(`melhor${suffix}`);
     
     if (mediaElement && melhorElement) {
-        if (tipo === 'sono') {
+        if(media===null && tipo!=='alimentacao'){mediaElement.textContent='Sem registro';melhorElement.textContent='Sem registro';}
+        else if (tipo === 'sono') {
             mediaElement.textContent = media.toFixed(1) + 'h';
             melhorElement.textContent = melhor.toFixed(1) + 'h';
         } else if (tipo === 'alimentacao') {
-            mediaElement.textContent = Math.round(media) + '%';
-            melhorElement.textContent = Math.round(melhor) + '%';
+            mediaElement.textContent = nutritionReportError?'Indisponível':Health365Data.kcalFormat(media);
+            melhorElement.textContent = nutritionReportError?'Indisponível':melhor;
         } else if (tipo === 'exercicio') {
             mediaElement.textContent = Math.round(media) + 'min';
             melhorElement.textContent = Math.round(melhor) + 'min';
@@ -366,7 +380,8 @@ function criarGraficoIndividual(tipo, nome, unidade, cor) {
                 backgroundColor: cor + '20',
                 borderWidth: 2,
                 fill: true,
-                tension: 0.4
+                tension: tipo==='alimentacao'?0:0.4,
+                spanGaps:false
             }]
         },
         options: getChartOptions(`Evolução do ${nome}`, true)
@@ -397,25 +412,22 @@ function criarGraficoComparativo() {
         sono: Array(7).fill(0),
         alimentacao: Array(7).fill(0),
         exercicio: Array(7).fill(0),
-        contagem: Array(7).fill(0)
+        contagem: Array(7).fill(0),foodCount:Array(7).fill(0)
     };
 
     historicoData.forEach(item => {
         const dia = Health365Date.parse(item.data).getDay();
-        dadosPorDia.sono[dia] += item.horas_sono || 0;
-        dadosPorDia.alimentacao[dia] += item.refeicoes_total > 0 ? 
-            (item.refeicoes_saudaveis / item.refeicoes_total) * 100 : 0;
-        dadosPorDia.exercicio[dia] += item.atividade_fisica_minutos || 0;
-        dadosPorDia.contagem[dia]++;
+        if(item.metric_registrada!==false){dadosPorDia.sono[dia] += item.horas_sono || 0;dadosPorDia.exercicio[dia] += item.atividade_fisica_minutos || 0;dadosPorDia.contagem[dia]++;}
+        if(item.calorias!==null && item.calorias!==undefined){dadosPorDia.alimentacao[dia]+=item.calorias;dadosPorDia.foodCount[dia]++;}
     });
 
 
     const medias = {
         sono: dadosPorDia.sono.map((total, i) => 
-            dadosPorDia.contagem[i] > 0 ? total / dadosPorDia.contagem[i] : 0
+            dadosPorDia.contagem[i] > 0 ? total / dadosPorDia.contagem[i] : null
         ),
         alimentacao: dadosPorDia.alimentacao.map((total, i) => 
-            dadosPorDia.contagem[i] > 0 ? total / dadosPorDia.contagem[i] : 0
+            dadosPorDia.foodCount[i] > 0 ? total / dadosPorDia.foodCount[i] : null
         ),
         exercicio: dadosPorDia.exercicio.map((total, i) => 
             dadosPorDia.contagem[i] > 0 ? total / dadosPorDia.contagem[i] : 0
@@ -435,10 +447,10 @@ function criarGraficoComparativo() {
                     borderWidth: 1
                 },
                 {
-                    label: 'Alimentação (%)',
+                    label: 'Calorias (kcal, sem meta)',
                     data: medias.alimentacao,
                     backgroundColor: '#2ecc71',
-                    borderColor: '#27ae60',
+                    borderColor: '#27ae60',yAxisID:'calories',
                     borderWidth: 1
                 },
                 {
@@ -453,6 +465,7 @@ function criarGraficoComparativo() {
         options: {
             ...getChartOptions('Comparativo por Dia da Semana', true),
             scales: {
+                calories:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},title:{display:true,text:'kcal · dias com registro'}},
                 y: {
                     beginAtZero: true,
                     title: {
@@ -562,25 +575,27 @@ function atualizarConsistenciaMetas() {
 
     const diasConsistentes = calcularDiasConsistentes();
 
-    const percentual = (diasConsistentes / historicoData.length) * 100;
+    const metricCount=historicoData.filter(row=>row.metric_registrada!==false).length;
+    const percentual = metricCount?diasConsistentes / metricCount * 100:0;
     
     document.getElementById('consistenciaMetas').textContent = 
-        `${diasConsistentes} de ${historicoData.length} dias com metas de sono, alimentação, exercício e hidratação atingidas`;
+        `${diasConsistentes} de ${historicoData.filter(row=>row.metric_registrada!==false).length} dias com metas de sono, exercício e hidratação atingidas. Alimentação não tem meta.`;
     
     document.getElementById('progressConsistencia').style.width = `${percentual}%`;
     document.getElementById('percentualConsistencia').textContent = `${Math.round(percentual)}%`;
 }
 
 function atualizarProgressoTempo() {
-    if (historicoData.length < 2) {
+    const metricHistory=historicoData.filter(row=>row.metric_registrada!==false);
+    if (metricHistory.length < 2) {
         document.getElementById('progressoTempo').textContent = 'Precisa de mais dados para análise';
         document.getElementById('indicadorProgresso').innerHTML = 
             '<span class="trend-arrow">→</span><span class="trend-text">Neutro</span>';
         return;
     }
 
-    const primeiraMetade = historicoData.slice(0, Math.floor(historicoData.length / 2));
-    const segundaMetade = historicoData.slice(Math.floor(historicoData.length / 2));
+    const primeiraMetade = metricHistory.slice(0, Math.floor(metricHistory.length / 2));
+    const segundaMetade = metricHistory.slice(Math.floor(metricHistory.length / 2));
     
     const pontuacaoInicial = calcularPontuacaoMedia(primeiraMetade);
     const pontuacaoFinal = calcularPontuacaoMedia(segundaMetade);
@@ -609,7 +624,7 @@ function atualizarProgressoTempo() {
     }
 
     document.getElementById('progressoTempo').textContent = 
-        `Seu progresso nas quatro metas diárias indica: ${tendencia.toLowerCase()} (${Math.abs(percentualMudanca).toFixed(1)}% de variação)`;
+        `Seu progresso em sono, exercício e água indica: ${tendencia.toLowerCase()} (${Math.abs(percentualMudanca).toFixed(1)}% de variação). Calorias não entram nesta comparação.`;
 }
 
 function atualizarPadroesIdentificados() {
@@ -649,14 +664,15 @@ function atualizarPadroesIdentificados() {
 
 function identificarPadroes() {
     const padroes = [];
+    const metricHistory=historicoData.filter(row=>row.metric_registrada!==false);
 
     
-    const diasFimSemana = historicoData.filter(item => {
+    const diasFimSemana = metricHistory.filter(item => {
         const dia = Health365Date.parse(item.data).getDay();
         return dia === 0 || dia === 6; 
     });
 
-    const diasSemana = historicoData.filter(item => {
+    const diasSemana = metricHistory.filter(item => {
         const dia = Health365Date.parse(item.data).getDay();
         return dia >= 1 && dia <= 5; 
     });
@@ -671,26 +687,17 @@ function identificarPadroes() {
     }
 
    
-    const diasComExercicio = historicoData.filter(item => (item.atividade_fisica_minutos || 0) > 0).length;
-    const percentualExercicio = (diasComExercicio / historicoData.length) * 100;
+    const diasComExercicio = metricHistory.filter(item => (item.atividade_fisica_minutos || 0) > 0).length;
+    const percentualExercicio = metricHistory.length?diasComExercicio / metricHistory.length * 100:null;
     
     if (percentualExercicio >= 80) {
         padroes.push('Excelente consistência nos exercícios!');
-    } else if (percentualExercicio <= 30) {
+    } else if (percentualExercicio!==null && percentualExercicio <= 30) {
         padroes.push('Oportunidade para aumentar a frequência de exercícios');
     }
 
-    const mediaAlimentacao = historicoData.reduce((acc, item) => {
-        const percentual = item.refeicoes_total > 0 ? 
-            (item.refeicoes_saudaveis / item.refeicoes_total) * 100 : 0;
-        return acc + percentual;
-    }, 0) / historicoData.length;
-
-    if (mediaAlimentacao >= 80) {
-        padroes.push('Alimentação muito saudável! Continue assim');
-    } else if (mediaAlimentacao <= 50) {
-        padroes.push('Oportunidade para melhorar hábitos alimentares');
-    }
+    const food=Health365Data.summary(historicoData);
+    if(food.foodDays)padroes.push(`Dias com calorias registradas: ${food.foodDays}. Origem manual: ${food.manualMeals}; estimativa Prisma: ${food.estimatedMeals}. Isto não mede qualidade alimentar.`);
 
     return padroes;
 }
@@ -698,9 +705,14 @@ function identificarPadroes() {
 function atualizarRecomendacoes() {
     if (historicoData.length === 0) {
         document.getElementById('recomendacaoSono').textContent = 'Registre alguns dados de sono para receber recomendações';
-        document.getElementById('recomendacaoAlimentacao').textContent = 'Registre refeições para receber recomendações';
+        document.getElementById('recomendacaoAlimentacao').textContent = nutritionReportError?'Alimentação indisponível. Atualize os relatórios.':'Sem registro calórico confirmado. Não há meta calórica.';
         document.getElementById('recomendacaoExercicio').textContent = 'Registre exercícios para receber recomendações';
         document.getElementById('recomendacaoAgua').textContent = 'Registre seu consumo de água para acompanhar a meta pessoal';
+        return;
+    }
+    if(!historicoData.some(row=>row.metric_registrada!==false)){
+        atualizarRecomendacaoAlimentacao();
+        for(const id of ['recomendacaoSono','recomendacaoExercicio','recomendacaoAgua'])document.getElementById(id).textContent='Sem registro confirmado desta métrica no período. Calorias não preenchem outras métricas.';
         return;
     }
 
@@ -719,29 +731,16 @@ function atualizarRecomendacaoSono() {
 }
 
 function atualizarRecomendacaoAlimentacao() {
-    const mediaAlimentacao = historicoData.reduce((acc, item) => {
-        const percentual = item.refeicoes_total > 0 ? 
-            (item.refeicoes_saudaveis / item.refeicoes_total) * 100 : 0;
-        return acc + percentual;
-    }, 0) / historicoData.length;
-
-    let recomendacao = '';
-    
-    if (mediaAlimentacao < 50) {
-        recomendacao = 'Oportunidade para incluir mais alimentos integrais, frutas e vegetais.';
-    } else if (mediaAlimentacao < 75) {
-        recomendacao = 'Bom progresso! Tente incluir uma refeição saudável extra por dia.';
-    } else {
-        recomendacao = 'Excelentes hábitos alimentares! Continue com a variedade e balanceamento.';
-    }
-
-    document.getElementById('recomendacaoAlimentacao').textContent = recomendacao;
+    const food=Health365Data.summary(historicoData);
+    document.getElementById('recomendacaoAlimentacao').textContent = nutritionReportError?'Calorias indisponíveis. Atualize os relatórios.':
+      `${food.foodDays?`${Health365Data.kcalFormat(food.foodTotal)} no período; média ${Health365Data.kcalFormat(food.food)}. Dias com registro: ${food.foodDays}. Origem manual: ${food.manualMeals}; estimativa Prisma: ${food.estimatedMeals}.`:'Sem registro calórico confirmado.'} Não há meta calórica, recomendação de restrição ou avaliação da qualidade da dieta. Para necessidades individuais, procure nutricionista ou médico nutrólogo.`;
 }
 
 function atualizarRecomendacaoExercicio() {
-    const mediaExercicio = historicoData.reduce((acc, item) => acc + (item.atividade_fisica_minutos || 0), 0) / historicoData.length;
-    const diasAtivos = historicoData.filter(item => (item.atividade_fisica_minutos || 0) > 0).length;
-    const percentualAtivos = (diasAtivos / historicoData.length) * 100;
+    const metricHistory=historicoData.filter(row=>row.metric_registrada!==false);
+    const mediaExercicio = Health365Data.summary(historicoData).exercise;
+    const diasAtivos = metricHistory.filter(item => (item.atividade_fisica_minutos || 0) > 0).length;
+    const percentualAtivos = metricHistory.length?diasAtivos / metricHistory.length * 100:0;
 
     let recomendacao = '';
     
@@ -801,14 +800,16 @@ function exportarRelatorio() {
     conteudo += `Total de dias analisados: ${historicoData.length}\n\n`;
     
    
-    const mediaSono = historicoData.reduce((acc, item) => acc + (item.horas_sono || 0), 0) / historicoData.length;
-    const mediaExercicio = historicoData.reduce((acc, item) => acc + (item.atividade_fisica_minutos || 0), 0) / historicoData.length;
+    const mediaSono = Health365Data.summary(historicoData).sleep;
+    const mediaExercicio = Health365Data.summary(historicoData).exercise;
     const mediaAgua = Health365Data.summary(historicoData).water;
     
     conteudo += `ESTATÍSTICAS:\n`;
     conteudo += `• Média de sono: ${mediaSono.toFixed(1)} horas\n`;
     conteudo += `• Média de exercício: ${Math.round(mediaExercicio)} minutos\n`;
     conteudo += `• Média de água: ${Math.round(mediaAgua)} mL\n`;
+    const food=Health365Data.summary(historicoData);
+    conteudo += `• Calorias: ${nutritionReportError?'indisponíveis':`${Health365Data.kcalFormat(food.foodTotal)} somadas; média ${Health365Data.kcalFormat(food.food)} em ${food.foodDays} dias com registro; ${food.manualMeals} refeições manuais, ${food.estimatedMeals} estimadas pela Prisma`}. Sem meta calórica.\n`;
     conteudo += `• Dias consistentes: ${calcularDiasConsistentes()} de ${historicoData.length}\n\n`;
     
     conteudo += `RECOMENDAÇÕES:\n`;

@@ -6,7 +6,8 @@ import { localIntent } from '../src/prisma/tools.js';
 import { sourceList } from '../src/prisma/model.js';
 
 test('catálogo amplo tem referências únicas, preparo, origem e valores válidos', () => {
-  assert.ok(NUTRITION_CATALOG.length >= 60);
+  assert.ok(NUTRITION_CATALOG.length >= 110);
+  for(const id of ['171534','173905','170851','169292','173044','170569']) assert.ok(NUTRITION_CATALOG.some(food=>food.id===id));
   assert.equal(new Set(NUTRITION_CATALOG.map(f => f.id)).size, NUTRITION_CATALOG.length);
   assert.ok(new Set(NUTRITION_CATALOG.map(f => f.category)).size >= 9);
   for (const food of NUTRITION_CATALOG) {

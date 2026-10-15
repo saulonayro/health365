@@ -19,7 +19,7 @@ body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #203027; bac
 .activity-controls button { color: #fff; border: 0; font-weight: 700; cursor: pointer; }
 .activity-controls button:disabled { opacity: .5; cursor: not-allowed; }
 .primary { background: #1faa5e; }.danger { background: #d94a4a; }
-.live-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin: 1.25rem 0; }
+.live-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1.25rem 0; }
 .live-stats div { padding: 1rem; border-radius: 12px; background: #f1f7f3; text-align: center; }
 .live-stats span { display: block; color: #647269; font-size: .82rem; }.live-stats strong { font-size: 1.25rem; }
 #routeCanvas { width: 100%; height: 320px; border-radius: 12px; background: linear-gradient(135deg,#f7fbf8,#e9f4ed); }
@@ -27,3 +27,36 @@ body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #203027; bac
 .activity-row { display: grid; grid-template-columns: 1fr repeat(3, auto); gap: 1rem; align-items: center; padding: .9rem 0; border-bottom: 1px solid #edf1ef; }
 .activity-row:last-child { border: 0; }.activity-row small { display: block; color: #738078; }
 @media (max-width: 720px) { .activity-header { align-items: flex-start; flex-direction: column; }.nav-menu { order: 3; }.live-stats { grid-template-columns: repeat(2, 1fr); }.activity-row { grid-template-columns: 1fr 1fr; }.activity-hero { align-items: flex-start; flex-direction: column; } }
+/* Extensão de atividade usa o dono compartilhado dos temas, sem uma nova paleta. */
+.activity-main { color: var(--ui-text); }
+.activity-hero p, .privacy-note, .activity-row small, .live-stats span { color: var(--ui-muted); }
+.tracker-card, .history-card { background: var(--ui-surface); border-color: var(--ui-border); }
+.live-stats div, .gps-status { background: var(--ui-raised); color: var(--ui-text); }
+.live-stats strong { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.activity-controls select { background: var(--ui-surface); color: var(--ui-text); border-color: var(--ui-border); max-width: 100%; }
+.activity-main button { min-height: 44px; padding: .65rem 1rem; border-radius: .5rem; border: 1px solid var(--ui-border); color: var(--ui-text); background: var(--ui-raised); font: inherit; cursor: pointer; }
+.activity-main button.primary { background: var(--ui-accent); color: var(--ui-on-accent); border-color: var(--ui-accent); }
+.activity-main button:hover { filter: brightness(.96); }
+.activity-main button:active { filter: brightness(.9); }
+.activity-main button:disabled { cursor: not-allowed; opacity: .6; }
+.activity-main button:focus-visible, .activity-help summary:focus-visible, .activity-controls select:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+.activity-message { padding: .8rem 1rem; border: 1px solid var(--ui-border); border-radius: .5rem; line-height: 1.6; background: var(--ui-raised); overflow-wrap: anywhere; }
+.activity-recovery-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.activity-recovery-actions button { flex: 1 1 14rem; }
+#activityTimeRecovery h2 { font-size: 1.1rem; margin-top: 0; }
+.activity-help { margin-top: 1rem; line-height: 1.6; }
+.activity-help summary { min-height: 44px; cursor: pointer; padding: .65rem 0; }
+.activity-help summary:hover { color: var(--ui-accent); }
+.activity-help a { color: var(--ui-accent); }
+.activity-main #routeCanvas { background: var(--ui-raised); height: auto; aspect-ratio: 900 / 320; }
+.activity-row { grid-template-columns: minmax(0, 1fr) repeat(3, auto) auto; border-color: var(--ui-border); }
+.activity-row > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .live-stats { grid-template-columns: 1fr; }
+  .activity-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .activity-controls label, .activity-controls select { grid-column: 1 / -1; }
+  .activity-row { grid-template-columns: 1fr 1fr; }
+  .activity-row > div, .activity-row button { grid-column: 1 / -1; }
+}
+html[data-text-scale="2"] .activity-row { grid-template-columns: 1fr; }
+html[data-text-scale="2"] .activity-controls { display: grid; grid-template-columns: 1fr; }

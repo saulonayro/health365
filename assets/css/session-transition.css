@@ -1,0 +1,38 @@
+/* Transição de acesso: somente a marca original, com os tokens compartilhados. */
+.session-transition { display: none; }
+html[data-session-boot] .session-transition:not([hidden]) {
+  position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; overflow-y: auto;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background: var(--ui-bg, #f6f9f8); color: var(--ui-text, #162a24); font-family: "Segoe UI", system-ui, sans-serif;
+}
+html[data-session-boot] #landing-content { display: none; }
+.session-transition-content { width: min(100%, 440px); text-align: center; margin: auto; }
+.session-logo { width: min(100%, 320px); margin: 0 auto 12px; }
+.session-logo img { width: 100%; height: auto; display: block; animation: session-logo-build 3.2s ease-in-out infinite; }
+.session-logo .session-logo-night { display: none; }
+html[data-theme=dark] .session-logo .session-logo-day { display: none; }
+html[data-theme=dark] .session-logo .session-logo-night { display: block; }
+.session-transition h1 { margin: 0; font-size: 1.35rem; line-height: 1.4; color: var(--ui-text); overflow-wrap: anywhere; }
+.session-transition p { margin: 12px 0 0; font-size: 1rem; line-height: 1.6; color: var(--ui-muted); overflow-wrap: anywhere; }
+.session-transition-actions { margin-top: 24px; display: grid; gap: 12px; }
+.session-transition-actions[hidden] { display: none; }
+.session-transition button {
+  min-height: 48px; padding: 12px 20px; border: 1px solid var(--ui-border); border-radius: .5rem;
+  font: inherit; font-weight: 600; color: var(--ui-text); background: var(--ui-surface); cursor: pointer;
+}
+.session-transition button:first-child { color: var(--ui-on-accent); background: var(--ui-accent); border-color: var(--ui-accent); }
+.session-transition button:hover { filter: brightness(.95); }
+.session-transition button:active { filter: brightness(.9); }
+.session-transition button:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 4px; }
+.session-transition button:disabled { cursor: wait; opacity: .65; }
+html[data-session-boot=error] .session-logo img { animation: none; clip-path: none; opacity: 1; }
+@keyframes session-logo-build {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  28% { clip-path: inset(0 70% 0 0); opacity: 1; }
+  65%, 88% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: .2; }
+}
+html[data-reduce-motion=true] .session-logo img { animation: none; clip-path: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .session-logo img { animation: none; clip-path: none; opacity: 1; }
+}

@@ -1,13 +1,20 @@
-const CACHE_NAME = 'health365-v13';
+const CACHE_NAME = 'health365-v23';
 const STATIC_ASSETS = [
+    './pages/treinos-arquivos.html', './assets/css/workout-files.css', './assets/js/pages/workout-files.js', './assets/js/features/workout-file-draft.js',
     './index.html', './pages/landing.html', './pages/entrar.html', './pages/registro.html', './pages/onboarding.html',
     './pages/recuperar-senha.html', './pages/nova-senha.html', './pages/dashboard.html', './pages/perfil.html',
-    './pages/historico.html', './pages/relatorios.html', './pages/atividade.html', './pages/treinos.html', './pages/treino-editar.html', './pages/alimentacao.html', './pages/contato.html',
+    './pages/historico.html', './pages/relatorios.html', './pages/sono.html', './pages/atividade.html', './pages/treinos.html', './pages/treino-editar.html', './pages/alimentacao.html', './pages/contato.html',
     './pages/mobile-diagnostico.html', './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
     './assets/icons/pwa-192.png', './assets/icons/pwa-512.png', './assets/icons/pwa-maskable-512.png',
-    './assets/images/health365-logo.png', './assets/css/paleta-profissional.css', './assets/css/landing.css',
+    './assets/images/health365-logo.png', './assets/images/health365-logo-night.png',
+    './assets/css/paleta-profissional.css', './assets/css/landing.css', './assets/css/session-transition.css',
+    './assets/css/preferences.css', './assets/js/core/preferences.js',
+    './assets/css/metric-page.css', './assets/css/sono.css', './assets/js/pages/sono.js', './assets/js/features/sleep-mode.js',
+    './assets/js/features/sleep-engine.js', './assets/js/features/sleep-sync.js',
     './assets/css/responsive.css', './assets/js/auth/landing.js', './assets/js/features/pwa-install.js',
     './assets/js/core/config.js', './assets/js/core/supabase-client.js', './assets/js/core/data-utils.js',
+    './assets/js/core/auth-fields.js', './assets/css/atividade.css', './assets/js/features/activity-core.js',
+    './assets/js/mobile/geolocation.js', './assets/js/pages/atividade.js', './assets/js/features/exercise-sync.js',
     './assets/js/core/app.js', './assets/js/core/notifications.js', './assets/css/notifications.css',
     './assets/vendor/supabase-js.js', './assets/vendor/chart-js.js', './assets/js/mobile/native-diagnostic.js'
 ];

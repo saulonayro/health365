@@ -44,7 +44,7 @@ test('evento de armazenamento propaga confirmação entre guias sem gravar outra
 });
 
 test('reabrir uma sessão encerrada não anuncia atualização contínua', async () => {
-  const { h, session } = setup('dashboard');
+  const { h, session } = setup('sono');
   const completed = { ...engine.finishSession(session), syncedHours: 8.5 };
   h.context.localStorage.setItem('health365:sleep:user-a', JSON.stringify({ activeSession: null, lastSession: completed, history: [completed] }));
   await h.ready(); await flush();
@@ -54,7 +54,7 @@ test('reabrir uma sessão encerrada não anuncia atualização contínua', async
 });
 
 test('reabrir uma sessão ativa confirmada mantém o aviso de atualização', async () => {
-  const { h, session } = setup('dashboard');
+  const { h, session } = setup('sono');
   h.context.localStorage.setItem('health365:sleep:user-a', JSON.stringify({ activeSession: { ...session, syncedHours: 8.5 }, lastSession: null, history: [] }));
   await h.ready(); await flush();
   assert.equal(h.sleeping, true);

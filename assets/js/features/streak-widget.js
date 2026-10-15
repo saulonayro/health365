@@ -81,6 +81,7 @@
 
     function renderCurrent(data) {
         if (!data || !panel) return;
+        if(data.ruleVersion!==2){document.getElementById('streakCount').textContent='--';document.getElementById('streakEncouragement').textContent=streakMessage(data);document.getElementById('streakProgress').textContent='Calorias não entram na sequência. Atualização do servidor pendente.';return;}
         document.getElementById('streakCount').textContent = data.currentStreak || 0;
         document.getElementById('streakEncouragement').textContent = streakMessage(data);
         const progress = data.progress || {};
@@ -103,7 +104,7 @@
             date.setDate(date.getDate() - offset);
             const key = Health365Date.localDate(date);
             const day = byDate.get(key);
-            items.push(`<div class="streak-day ${day?.success ? 'is-success' : ''}" title="${Math.max(0, Math.min(4, Number(day?.goals_met) || 0))} de 4 metas">
+            items.push(`<div class="streak-day ${day?.success ? 'is-success' : ''}" title="${Math.max(0, Math.min(3, Number(day?.goals_met) || 0))} de 3 metas: sono, exercício e água">
                 <span>${date.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0, 3)}</span>
                 <strong>${date.getDate()}</strong>
             </div>`);
@@ -164,7 +165,7 @@
             const current = await streakSync();
             renderCurrent(current);
             const loaded = await streakLoad();
-            renderDays(loaded?.days);
+            if(current?.ruleVersion===2)renderDays(loaded?.days);
             await updatePushStatus();
         } catch (error) {
             await updatePushStatus();

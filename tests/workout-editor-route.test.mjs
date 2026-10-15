@@ -21,9 +21,9 @@ test('importação da Prisma abre somente rascunho do dia escolhido no editor', 
 });
 
 test('editor invalida a página privada após logout ou troca de conta', () => {
-  for (const event of ['SIGNED_OUT','SIGNED_IN']) {
+  for (const page of ['treino-editar','treinos-arquivos']) for (const event of ['SIGNED_OUT','SIGNED_IN']) {
     const h = harness(); let listener;
-    h.context.location.pathname = '/pages/treino-editar.html';
+    h.context.location.pathname = `/pages/${page}.html`;
     h.client.auth.onAuthStateChange = callback => { listener = callback; return {data:{subscription:{unsubscribe(){}}}}; };
     h.load('assets/js/core/supabase-client.js');
     listener('INITIAL_SESSION',{user:{id:'user-a'}});

@@ -5,6 +5,8 @@ import { WORKOUT_MODEL_QUESTION, validateWorkoutPreferences, validateWorkoutMode
 import { readWorkoutChatPrompt } from '../../assets/js/features/workout-chat.js';
 import { readNutritionChatPrompt } from '../../assets/js/features/nutrition-chat.js';
 import { estimateNutrition } from '../../assets/js/features/nutrition-catalog.js';
+import { foodConversation, foodDirective, nutritionEligible } from './food-conversation.js';
+import { createFoodRecords } from './food-records.js';
 
 export function usePrisma(api, auth, client = window.supabaseClient) {
   const [chats, setChats] = useState(() => [newConversation()]);
@@ -22,6 +24,7 @@ export function usePrisma(api, auth, client = window.supabaseClient) {
   const [connection, setConnection] = useState('Verificando conexão…');
   const [style, setStyle] = useState('simple'), [pending, setPending] = useState(null);
   const waterLock = useRef(false), waterRecovery = useRef(false);
+  const mealLock=useRef(false), foodRecords=useRef(null);
   const entryConsumed = useRef(false);
   const sequence = useRef(0), account = useRef(null), request = useRef(null), verification = useRef(null), busyRef = useRef(false);
   const active = chats.find(chat => chat.id === activeId) || chats[0];
@@ -67,6 +70,7 @@ export function usePrisma(api, auth, client = window.supabaseClient) {
         }
         setChats([fresh]); setActiveId(fresh.id); setPreferences(null); setNotice(entryNotice); setReady(false);
         account.current = identity; setStyle('simple'); waterRecovery.current=false;
+        foodRecords.current=null;
       }
       setSession(next);
       if (!next?.access_token) { setChecking(false); setConnection('Entre na sua conta para conversar.'); return; }
@@ -95,13 +99,14 @@ export function usePrisma(api, auth, client = window.supabaseClient) {
     return () => { alive = false; leave(); subscription?.unsubscribe(); window.removeEventListener('pagehide', leave); };
   }, [api, auth]);
   function edit(text) {
-    if (waterLock.current) return;
+    if (waterLock.current || mealLock.current) return;
     setPending(null);
     setChats(previous => previous.map(chat => chat.id === active.id ? { ...chat, draft: text } : chat));
     setConsent(false); setError('');
   }
-  function select(id) { invalidate(); setActiveId(id); }
+  function select(id) { if(mealLock.current)return; invalidate(); setActiveId(id); }
   function start() {
+    if(mealLock.current)return;
     invalidate(); const chat = newConversation();
     setChats(previous => [chat, ...previous].slice(0, 20)); setActiveId(chat.id); setNotice('Novo chat aberto. A memória do banco não foi apagada.');
   }
@@ -109,12 +114,59 @@ export function usePrisma(api, auth, client = window.supabaseClient) {
   function context(kind, value) {
     setConsent(false); kind === 'memory' ? setUseMemory(value) : setUseProgress(value);
   }
-  const intent=localIntent(active?.draft || '');
+  const directive=foodDirective(active?.draft||'');
+  const conversationResult=foodConversation(active?.draft||'',active.food||null);
+  const intent=directive||conversationResult ? {kind:'nutrition-text'} : localIntent(active?.draft || '');
   const canSend = Boolean(session?.access_token && (intent || (ready && consent)) && active?.draft.trim() && !busy && !pending && !waterLock.current);
-  function append(id,text,reply) {
+  function append(id,text,reply,foodDraft=undefined) {
     setChats(previous => previous.map(chat => chat.id === id ? { ...chat, draft: '', title: chat.messages.length ? chat.title : text.slice(0, 55),
+      ...(foodDraft!==undefined?{food:foodDraft}:{}),
       messages: [...chat.messages, { id: crypto.randomUUID(), role: 'user', text },
-        { id: crypto.randomUUID(), role: 'assistant', text: reply.answer, sources: reply.sources, origin: reply.origin, ...(reply.workout?{workout:reply.workout}:{}), ...(reply.origin==='local' && reply.nutrition ? {nutrition:reply.nutrition} : {}), actions:reply.origin==='local' ? reply.actions || [] : [] }].slice(-20) } : chat));
+        { id: crypto.randomUUID(), role: 'assistant', text: reply.answer, sources: reply.sources, origin: reply.origin, ...(reply.workout?{workout:reply.workout}:{}), ...(reply.origin==='local' && reply.nutrition ? {nutrition:reply.nutrition,foodConversation:reply.foodConversation===true} : {}), actions:reply.origin==='local' ? reply.actions || [] : [] }].slice(-20) } : chat));
+  }
+  async function handleFood(text) {
+    const owner=account.current, id=active.id, draft=active.food;
+    const respond=(answer,next=draft,extras={})=>append(id,text,{origin:'local',sources:[],actions:[],answer,...extras},next);
+    if(directive==='form') {setPending({kind:'nutrition-request',owner,chatId:id,text});return;}
+    if(directive==='cancel'||directive==='new') {
+      if(foodRecords.current?.uncertain) {respond('Há uma gravação sem confirmação. Confira Alimentação antes de começar outra refeição. Não vou abandonar os identificadores nem duplicar o registro.');return;}
+      respond(directive==='new'?'Vamos conferir outra refeição. Conte os alimentos, o preparo e as porções. Os registros anteriores não foram alterados.':'Rascunho da conversa descartado. Nenhum registro salvo foi removido.',null);return;
+    }
+    if(directive==='prepare'||directive==='confirm'||directive==='retry') {
+      if(!draft?.items?.length||draft.items.some(row=>!row.foodId||row.grams===null)) {respond('Primeiro precisamos conferir todos os alimentos, preparos e gramas. Nenhuma refeição foi salva.');return;}
+      const version=++sequence.current, current=()=>version===sequence.current&&owner===account.current;
+      busyRef.current=true;mealLock.current=true;setBusy(true);
+      setNotice(directive==='prepare'||!draft.proposal?'Conferindo conta e data para preparar a confirmação…':'Aguardando confirmação da refeição no banco…');
+      try {
+        if(!client||!window.Health365Auth?.requireProfile||!window.Health365FormFields?.request) throw new Error('Os recursos de registro não carregaram. Recarregue a página; o rascunho foi mantido.');
+        if(!foodRecords.current) foodRecords.current=createFoodRecords({client,owner,context:()=>window.Health365Auth.requireProfile(),request:fn=>window.Health365FormFields.request(fn),store:window.sessionStorage});
+        const records=foodRecords.current;
+        if(directive==='prepare'||!draft.proposal) {
+          const proposal=await records.prepare(draft);
+          if(!current())return;
+          const date=proposal.data.split('-').reverse().join('/');
+          respond(`${draft.saved?'Atualizar a mesma refeição':'Registrar uma refeição'} de **${new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(proposal.calorias)} kcal** em **${date}**, na conta conectada?\n\nConfira os itens da estimativa acima. ${draft.saved?'O valor anterior será substituído, sem somar outra refeição.':'Isso acrescentará uma refeição ao total desse dia.'} Para autorizar, escreva **“${draft.saved?'confirmar alteração':'confirmar registro'}”**. Pode corrigir por mensagem ou escrever “cancelar refeição”. **Ainda não gravei.**`,{...draft,proposal});
+          setNotice('Prévia pronta. A confirmação deve ser enviada aqui no chat; nada foi gravado.');
+          return;
+        }
+        if(records.uncertain&&directive!=='retry') throw new Error('Escreva “repetir confirmação” para reenviar a mesma operação ou confira Alimentação.');
+        if(directive==='retry'&&!records.uncertain) throw new Error('Não há uma confirmação incerta para repetir. Confira a prévia antes de confirmar.');
+        const saved=await records.save(draft.proposal);
+        if(!current())return;
+        const updated={...draft,saved,proposal:null};
+        respond(`**Refeição ${draft.saved?'atualizada':'registrada'}:** ${new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(Number(saved.calorias))} kcal em ${saved.data.split('-').reverse().join('/')}. Confirmação recebida do banco.\n\nVocê pode corrigir esta refeição por mensagem e depois confirmar a alteração. Para começar outra, escreva “nova refeição”.`,updated);
+        window.dispatchEvent(new CustomEvent('health365:calories-saved',{detail:{owner,date:saved.data}}));
+        window.dispatchEvent(new CustomEvent('health365:metric-saved'));
+        setNotice('Registro confirmado. A descrição do prato não foi enviada à Groq nem salva na memória da Prisma.');
+      } catch(failure) {if(current()){setError(messageError(failure));setNotice('');}}
+      finally {mealLock.current=false;if(current()){busyRef.current=false;setBusy(false);}}
+      return;
+    }
+    if(foodRecords.current?.uncertain) {respond('Há uma confirmação pendente. Escreva “repetir confirmação” para reenviar a mesma operação, ou confira o resultado em Alimentação antes de corrigir. O rascunho foi preservado.');return;}
+    if(conversationResult) {
+      respond(conversationResult.answer,{...conversationResult.draft,proposal:null},conversationResult.nutrition?{nutrition:conversationResult.nutrition,foodConversation:true}:{});
+      setNotice('Conferência local do Health365. O prato não foi enviado à Groq nem salvo na memória da Prisma.');
+    }
   }
   function cancelPending() {
     if(waterLock.current) return;
@@ -132,7 +184,7 @@ export function usePrisma(api, auth, client = window.supabaseClient) {
     try {
       let reply;
       if(proposal.kind==='week') {
-        const {rows,range}=await readWeek(client,owner,window.Health365Date,controller.signal);
+        const {rows,range}=await readWeek(client,owner,window.Health365Date,controller.signal,window.Health365Data);
         reply=weeklyReply(rows,range,style,window.Health365Data);
       } else {
         if(waterRecovery.current) throw new Error('Confira o total no Início antes de iniciar outro registro.');
@@ -161,6 +213,10 @@ export function usePrisma(api, auth, client = window.supabaseClient) {
     if (!canSend || busyRef.current) return;
     const text = active.draft.trim();
     if (text.length > MAX_QUESTION) { setError('Escreva uma mensagem de até 800 caracteres.'); return; }
+    if(intent?.kind==='nutrition-text'&&nutritionEligible(text)) {
+      setError('');setNotice('');setConsent(false);setUseMemory(false);setUseProgress(false);
+      await handleFood(text);return;
+    }
     if(intent) {
       setError(''); setNotice(''); setConsent(false); setUseMemory(false); setUseProgress(false);
       if(intent.kind==='workout-request' || intent.kind==='nutrition-request') {setPending({...intent,owner:account.current,chatId:active.id,text});return;}
@@ -221,5 +277,6 @@ export function usePrisma(api, auth, client = window.supabaseClient) {
   return { chats, active, session, preferences, ready, checking, busy, consent, setConsent, useMemory, useProgress, context,
     error, notice, connection, canSend, edit, select, start, rename, send, verify, intent, style, clearError:()=>setError(''),
     chooseStyle:value=>{ if(!busy && ['simple','steps','short'].includes(value)) {setStyle(value);setConsent(false);} },
-    pending, confirmPending, cancelPending, requestWorkout, completeNutrition, cancel: () => {if(!waterLock.current) request.current?.abort();} };
+    pending, confirmPending, cancelPending, requestWorkout, completeNutrition, mealSaving:mealLock.current, mealRecovery:foodRecords.current?.uncertain===true,
+    cancel: () => {if(!waterLock.current&&!mealLock.current) request.current?.abort();} };
 }

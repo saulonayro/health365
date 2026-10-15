@@ -1,9 +1,18 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { build } from 'esbuild';
+import { build as compile } from 'esbuild';
 import postcss from 'postcss';
 import tailwindcss from 'tailwindcss';
 import tailwindConfig from '../tailwind.config.cjs';
+import './build-workout-readers.mjs';
+
+// Windows pode manter bundles carregados mapeados. Não reescrever arquivos idênticos.
+async function build(options){
+  const result=await compile({...options,write:false});
+  for(const output of result.outputFiles){let previous;try{previous=await readFile(output.path);}catch(error){if(error.code!=='ENOENT')throw error;}
+    if(!previous||!previous.equals(Buffer.from(output.contents)))await writeFile(output.path,output.contents);
+  }return result;
+}
 
 const root = resolve(import.meta.dirname, '..');
 const outputDirectory = resolve(root, 'assets', 'vendor');
@@ -25,6 +34,8 @@ const common = {
 await Promise.all([
   build({ ...common, entryPoints: [resolve(root, 'src/prisma/index.jsx')],
     outfile: resolve(root, 'assets/js/features/prisma-ui.js'), jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } }),
+  build({...common,entryPoints:[resolve(root,'src/workouts/page.js')],outfile:resolve(root,'assets/js/pages/workout-files.js'),
+    banner:{js:`/*! fflate — MIT\n${await readFile(resolve(root,'node_modules/fflate/LICENSE'),'utf8')}\n*/`}}),
   build({
     ...common,
     entryPoints: [resolve(root, 'src', 'vendor', 'supabase-entry.js')],
@@ -49,9 +60,16 @@ await Promise.all([
     ...common,
     entryPoints: [resolve(root, 'src', 'mobile', 'google-login-bridge.js')],
     outfile: resolve(mobileOutputDirectory, 'google-login.js')
+  }),
+  build({ ...common, entryPoints:[resolve(root,'src/mobile/geolocation-bridge.js')],
+    outfile:resolve(mobileOutputDirectory,'geolocation.js') }),
+  build({ ...common, entryPoints:[resolve(root,'src/activity/browser-entry.js')],
+    outfile:resolve(root,'assets/js/features/activity-core.js')
   })
 ]);
 
 console.log('Bundles locais do Health365 gerados.');
 const styles = await postcss([tailwindcss(tailwindConfig)]).process(await readFile(resolve(root, 'src/prisma/styles.css'), 'utf8'), { from: resolve(root, 'src/prisma/styles.css') });
-await writeFile(resolve(root, 'assets/css/prisma-react.css'), styles.css);
+const stylesheet=resolve(root,'assets/css/prisma-react.css');
+let previousStyles;try{previousStyles=await readFile(stylesheet,'utf8');}catch(error){if(error.code!=='ENOENT')throw error;}
+if(previousStyles!==styles.css)await writeFile(stylesheet,styles.css);

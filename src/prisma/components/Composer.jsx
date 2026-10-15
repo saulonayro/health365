@@ -33,10 +33,11 @@ export function Composer({ chat }) {
           aria-invalid={Boolean(chat.error)} aria-describedby="prisma-form-error prisma-legal" onChange={event => chat.edit(event.target.value)}
           onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form.requestSubmit(); } }} />
         <div className="flex items-center justify-between gap-3 mt-2"><IconButton label="Sobre anexos" onClick={() => setAttachment(true)}><Paperclip /></IconButton>
-          {chat.busy ? <IconButton className="prisma-send" label="Parar resposta" disabled={chat.pending?.kind==='water'} onClick={chat.cancel}><Square /></IconButton> : <button type="submit" className="prisma-icon-button prisma-send" aria-label="Enviar mensagem" title="Enviar mensagem" disabled={!chat.canSend}><ArrowUp /></button>}
+          {chat.busy ? <IconButton className="prisma-send" label="Parar resposta" disabled={chat.pending?.kind==='water'||chat.mealSaving} onClick={chat.cancel}><Square /></IconButton> : <button type="submit" className="prisma-icon-button prisma-send" aria-label="Enviar mensagem" title="Enviar mensagem" disabled={!chat.canSend}><ArrowUp /></button>}
         </div>
       </div>
       <p id="prisma-form-error" className="prisma-form-error" role="alert">{chat.error}</p>
+      {chat.mealRecovery?<a className="prisma-guide-action" href="alimentacao.html">Conferir a confirmação em Alimentação</a>:null}
       {chat.notice ? <p className="prisma-inline-notice" role="status">{chat.notice}</p> : null}
       {!chat.session?.access_token ? <p className="prisma-inline-notice"><a href="entrar.html">Entre na conta Health365</a> para enviar perguntas.</p> : null}
       <div className="prisma-connection flex items-center justify-center gap-2 flex-wrap"><span>{chat.connection}</span>{!chat.ready ? <button type="button" disabled={chat.checking} onClick={chat.verify}>{chat.checking ? 'Verificando…' : 'Tentar conectar'}</button> : null}</div>

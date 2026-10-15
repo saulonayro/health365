@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import { read } from './harness.mjs';
 import { WORKOUT_DAYS, createWorkoutRepository } from '../assets/js/features/workout-plans.js';
 import { readWorkoutImport, stageWorkoutImport } from '../assets/js/features/workout-models.js';
+import { readFileWorkout, stageFileWorkout } from '../assets/js/features/workout-file-draft.js';
 const flush = async () => { for (let i=0;i<8;i++) await new Promise(resolve=>setImmediate(resolve)); };
 async function setup(scenario = 'empty', options = {}) {
   const page = options.view ? 'treinos' : 'treino-editar';
@@ -13,6 +14,8 @@ async function setup(scenario = 'empty', options = {}) {
   w.eval(read('assets/js/core/auth-fields.js'));
   w.WORKOUT_DAYS=WORKOUT_DAYS; w.createWorkoutRepository=createWorkoutRepository;
   w.readWorkoutImport=readWorkoutImport;
+  w.readFileWorkout=readFileWorkout;
+  if(options.file){stageFileWorkout(w.sessionStorage,'00000000-0000-4000-8000-000000000001',{titulo:'Treino trazido',descanso:false,exercicios:[{nome:'Supino',series:'3',repeticoes:'8–12',carga_kg:'20,5',line:2}]},1,'academia',null);w.history.replaceState(null,'','?dia=1&importar=arquivo&scenario='+scenario);}
   if (options.import) {
     const owner='00000000-0000-4000-8000-000000000001';
     stageWorkoutImport(w.sessionStorage,owner,{titulo:'Modelo revisável',tipo:'academia',exercicios:[{nome:'Agachamento sem carga',series:2,repeticoes:8}]},3);
@@ -34,6 +37,21 @@ function fill(h) {
   h.d.querySelector('[data-workout-field=series]').value='3';
   h.d.querySelector('[data-workout-field=repeticoes]').value='10';
 }
+
+test('arquivo abre rascunho com carga, exige resolver a faixa e só salva após confirmação',async()=>{
+  const h=await setup('empty',{file:true});
+  try{
+    assert.equal(h.d.getElementById('workout-title').value,'Treino trazido');
+    assert.equal(h.d.querySelector('[data-workout-field=carga_kg]').value,'20.5');
+    assert.equal(h.d.querySelector('[data-workout-field=repeticoes]').value,'');
+    assert.match(h.d.getElementById('workout-load-status').textContent,/8–12/);
+    assert.equal((await h.w.supabaseClient.from('treinos_semanais').select()).data.length,0);
+    await h.submit();assert.equal(h.destinations.length,0);
+    h.d.querySelector('[data-workout-field=repeticoes]').value='10';await h.submit();
+    assert.deepEqual(h.destinations,[[1,true]]);
+    assert.equal((await h.w.supabaseClient.from('metricas_diarias').select()).data.length,0);
+  }finally{h.close();}
+});
 test('cards preservam nós/foco, indicam seleção e só mostram treinos confirmados',async()=>{
   const h=await setup('default',{view:true});
   try {
@@ -57,6 +75,8 @@ test('falha de carga não apresenta dias como vazios ou salvos',async()=>{
   try {
     assert.ok([...h.d.querySelectorAll('.workout-day')].every(card=>card.dataset.state==='unavailable'));
     assert.equal(h.d.querySelector('.workout-day-meta').textContent,'Dados indisponíveis');
+    assert.equal(h.d.getElementById('workout-options').open,true);
+    assert.equal(h.d.getElementById('workout-reload').disabled,false);
   } finally {h.close();}
 });
 test('novo cronograma valida inline, foca primeiro erro e confirma criação/edição',async()=>{

@@ -34,7 +34,7 @@ Nenhuma chamada do frontend deve usar service role. A chave pública fica em `HE
 - `data_nascimento`: date civil, não futura. A UI exige preenchimento para concluir o perfil.
 - `genero`: masculino, feminino, outro ou prefiro_nao_dizer.
 - `altura`: inteiro 100–250 cm; `peso`: 30–300 kg, UI em passos de 0,1.
-- `meta_sono`: 4–12 horas, passos de 0,1; `meta_alimentacao`: inteiro 1–100%; `meta_exercicio_minutos`: inteiro 1–600.
+  - `meta_sono`: 4–12 horas, passos de 0,1; `meta_exercicio_minutos`: inteiro 1–600. `meta_alimentacao` permanece somente como campo percentual legado no banco, sem edição ou uso nas métricas atuais a partir da unificação de 15/10/2026; não é meta calórica.
 - `meta_agua_ml`: inteiro 500–15000 mL/dia. A interface sugere `peso × 35 mL`, mas permite ajuste e não apresenta o resultado como prescrição médica.
 - `tipo_sanguineo`: null ou a_plus/a_minus/b_plus/b_minus/ab_plus/ab_minus/o_plus/o_minus.
 - `cidade`: null ou texto até 120; `bio`: null ou texto até 1000; `foto_url`: null ou URL da imagem vinculada.
@@ -113,9 +113,11 @@ A função deve:
 8. Proteger os campos calculados contra UPDATE direto do cliente.
 
 Streak é sincronizado depois, separadamente. Se falhar, a atividade permanece salva e a interface informa atualização pendente.
-O cliente mantém o mesmo p_fim e o lote pendente para tentar novamente. Isso foi testado com mocks, não com transações reais.
+O cliente mantém o mesmo p_fim e o lote pendente para tentar novamente. Em 14/10/2026, a suíte de banco temporário confirmou transações reais, concorrência e deduplicação; isso não equivale a testar o PostgREST/Auth remoto em produção.
 
-Limitações: a fila GPS é em memória; fechar/encerrar à força a página pode perder pontos ainda não enviados. Não há retomada após crash, sincronização offline durável ou GPS em segundo plano. O app nativo exibe uma indicação de indisponibilidade do GPS até a integração de permissões/plugin.
+Limitações: a fila GPS é em memória; fechar/encerrar à força a página pode perder pontos ainda não enviados. Não há retomada após crash, sincronização offline durável ou GPS em segundo plano garantido. Em 14/10/2026, a coleta Android em primeiro plano foi preparada com @capacitor/geolocation 8.2.3 e permissões opt-in de localização precisa; compilação e testes de software passaram, mas a medição física ainda precisa de teste no telefone.
+
+O cliente usa o fuso de profiles para p_data e valida o comprovante de conclusão antes de anunciar o crédito. A notificação compartilhada de exercício atualiza os consumidores já existentes. Perda da resposta de INSERT bloqueia outra criação até consulta explícita por dono/início/tipo; nenhum UUID de atividade é inventado para contornar os grants existentes. Não houve mudança de schema nesta etapa. Calorias gastas e BPM não são adicionados a estas tabelas: o primeiro tem apenas contrato preparatório de prévia de smartwatch, e o segundo permanece etapa posterior.
 
 ## 6. Avatar/Storage
 

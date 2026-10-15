@@ -1,14 +1,30 @@
-.meals-page { display: grid; gap: 1rem; max-width: 58rem; }
+.meals-page { color:var(--ui-text); }
 .meals-page [hidden] { display:none !important; }
-.meals-page .workout-intro { padding-block:0; }
-.meals-page .workout-intro h1 { font-size:clamp(1.5rem,4vw,2rem); }
-.meals-page .workout-card { padding:1.25rem; }
-.meal-day-controls h2 { margin:0; flex:1 1 6rem; }
-.meal-entry-actions { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1rem; }
-.meal-entry-actions > :is(a,button) { flex:1 1 12rem; }
-.meal-prisma-link { display:flex; align-items:center; justify-content:center; gap:.5rem; text-decoration:none; }
-.meal-prisma-link svg { flex-shrink:0; }
-.meal-help summary { cursor:pointer; min-height:44px; padding-block:.5rem; color:var(--ui-accent); }
+.meal-overview { padding:2rem 1.5rem .5rem; text-align:center; border:1px solid var(--ui-border); border-radius:1rem; background:var(--ui-surface); }
+.meal-overview h2 { margin:0; font-size:1rem; font-weight:600; color:var(--ui-muted); }
+.meal-total { margin:.6rem 0 .3rem; min-height:4rem; display:grid; place-items:center; font-variant-numeric:tabular-nums; }
+.meal-total strong { display:block; font-size:clamp(1.8rem,8vw,3rem); font-weight:650; letter-spacing:-.04em; line-height:1.2; color:var(--ui-text); }
+.meal-total strong[data-pending] { font-size:1rem; font-weight:400; letter-spacing:normal; color:var(--ui-muted); }
+.meal-period { margin:.5rem 0 0; color:var(--ui-muted); font-size:.9rem; }
+.meal-overview > .form-hint { margin:.25rem 0 1.25rem; }
+.meal-entry-actions { display:flex; flex-direction:column; align-items:center; gap:.5rem; }
+.meal-entry-actions > :is(a,button) { width:min(100%,320px); }
+.meal-entry-actions > button { min-height:50px; font-weight:400; }
+.meal-prisma-link { display:flex; min-height:44px; align-items:center; justify-content:center; gap:.5rem; text-decoration:none; padding:.5rem; border-radius:.5rem; }
+.meal-prisma-link .ui-icon { width:20px; height:20px; flex-shrink:0; }
+.meal-prisma-link:hover { background:var(--ui-raised); }.meal-prisma-link:active { filter:brightness(.9); }
+.meal-options { text-align:left; margin-top:1rem; border-top:1px solid var(--ui-border); }
+.meal-options summary, .meal-help summary, #meal-removed summary { cursor:pointer; min-height:44px; padding:.85rem 0; color:var(--ui-muted); }
+.meal-day-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.75rem; }
+.meal-signout { margin:.75rem 0; }
+.meal-feedback .form-status:empty { display:none; }
+.meal-feedback .form-status { margin:.8rem 0; }
+.meals-page #meal-editor { margin:1.5rem 0; padding:1.25rem; box-shadow:none; scroll-margin-block:1rem; }
+.meals-page #meal-editor h2 { margin:0 0 1rem; font-size:1rem; }
+.meal-records { margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--ui-border); }
+.meal-records-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1rem; }
+.meal-records-heading h2 { margin:0; font-size:1rem; }.meal-records-heading span { color:var(--ui-muted); font-size:.85rem; }
+.meal-help { margin-top:1rem; }
 .meal-help p { color:var(--ui-muted); }
 .meal-visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 #meal-form fieldset { display:grid; gap:.75rem; }
@@ -18,14 +34,12 @@
 .meals-page p { line-height: 1.6; }
 .meals-page :is(a,button,input,select,summary):focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
 .meals-page a:not(.workout-button) { color: var(--ui-accent); overflow-wrap: anywhere; }
-.meal-day-controls { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; }
-.meal-total { display: flex; gap: .5rem 2rem; justify-content: space-between; flex-wrap: wrap; border-block: 1px solid var(--ui-border); padding-block: 1rem; }
-.meal-total strong { font-size: 1.5rem; color: var(--ui-accent); font-variant-numeric: tabular-nums; }
 .meal-list { list-style: none; padding: 0; margin: 0; }
 .meal-list li { display: flex; align-items: start; gap: 1rem; justify-content: space-between; flex-wrap: wrap; padding-block: 1rem; border-bottom: 1px solid var(--ui-border); }
-.meal-list li > div:first-child { flex: 1 1 15rem; min-width: 0; overflow-wrap: anywhere; }
+.meal-list li > div:first-child { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
 .meal-list small { display: block; color: var(--ui-muted); line-height: 1.5; }
 .meal-list .meal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .meal-confirm { padding: 1rem; margin-top: 1rem; border: 1px solid var(--ui-focus); border-radius: .5rem; }
 .meal-confirm button { margin:.5rem .5rem 0 0; }
-@media (max-width:720px) { .meals-page .workout-fields-grid { grid-template-columns:minmax(0,1fr); } .meals-page .workout-card { padding:1rem; } }
+@media (max-width:720px) { .meals-page .workout-fields-grid, .meal-day-controls { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:480px) { .meal-overview { padding:1.6rem 1rem .5rem; }.meals-page #meal-editor { padding:1rem; } }

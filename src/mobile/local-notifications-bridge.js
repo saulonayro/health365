@@ -6,6 +6,6 @@ window.Health365LocalNotifications = LocalNotifications;
 if (Capacitor.isNativePlatform()) {
   LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
     if (![36501,36502,36503,36504].includes(notification.id)) return;
-    window.location.href = new URL(notification.id === 36503 ? 'dashboard.html#sleep-panel' : 'dashboard.html', window.location.href).href;
+    window.location.href = new URL(notification.id === 36503 ? 'sono.html' : 'dashboard.html', window.location.href).href;
   });
 }

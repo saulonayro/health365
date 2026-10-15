@@ -9,12 +9,49 @@ const flush=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmedia
 async function setup(scenario='empty',stored=null,query='') {
   const dom=new JSDOM(read('pages/alimentacao.html'),{url:`http://127.0.0.1:4173/pages/alimentacao.html?scenario=${scenario}${query}`,runScripts:'outside-only'}),w=dom.window,d=w.document;
   if(stored)for(const [k,v] of stored)w.sessionStorage.setItem(k,v);
-  for(const path of ['tests/ui-fixture.js','assets/js/core/config.js','assets/js/core/supabase-client.js','assets/js/core/auth-fields.js'])w.eval(read(path));
+  for(const path of ['tests/ui-fixture.js','assets/js/core/config.js','assets/js/core/supabase-client.js','assets/js/core/data-utils.js','assets/js/core/auth-fields.js'])w.eval(read(path));
   Object.assign(w,{createMealRepository,mealTotal,readNutritionDraft});
   w.eval(read('assets/js/pages/alimentacao.js').replace(/^import[^\n]+\n/gm,''));await flush();
   return {w,d,close:()=>w.close(),submit:async()=>{d.getElementById('meal-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));await flush();},click:async id=>{d.getElementById(id).click();await flush();},state:()=>new Map(Array.from({length:w.sessionStorage.length},(_,i)=>{const k=w.sessionStorage.key(i);return [k,w.sessionStorage.getItem(k)];}))};
 }
 function fill(h,kcal='225.5'){if(h.d.getElementById('meal-editor').hidden)h.d.getElementById('meal-open').click();h.d.getElementById('meal-name').value='Almoço';h.d.getElementById('meal-kcal').value=kcal;}
+
+test('Alimentação segue Sono: resumo focal, opções recolhidas e formulário antes da lista',async()=>{
+  const h=await setup();try {
+    assert.ok(h.d.querySelector('.metric-page-header a[href="dashboard.html"]'));
+    assert.equal(h.d.querySelector('.metric-page-header .nav-menu'),null);
+    assert.ok(h.d.querySelector('.meal-overview #meal-total'));
+    assert.equal(h.d.getElementById('meal-selected-date').closest('details').open,false);
+    assert.equal(h.d.getElementById('meal-options').open,false);
+    assert.equal(h.d.getElementById('meal-editor').hidden,true);
+    assert.ok(h.d.getElementById('meal-editor').compareDocumentPosition(h.d.getElementById('meal-list')) & h.w.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.equal(h.d.getElementById('meal-period').textContent.startsWith('Hoje'),true);
+    assert.equal(h.d.getElementById('meal-count').textContent,'');
+    fill(h,'120');await h.submit();
+    assert.equal(h.d.getElementById('meal-count').textContent,'1 refeição');
+    assert.equal(h.d.getElementById('meal-editor').hidden,true);
+  }finally{h.close();}
+});
+
+test('opções mantêm a consulta por dia e exibem atualização quando há falha',async()=>{
+  const h=await setup();try {
+    const date=h.d.getElementById('meal-selected-date');
+    const previous=new Date(`${date.value}T12:00:00Z`);previous.setUTCDate(previous.getUTCDate()-1);
+    const selected=previous.toISOString().slice(0,10);date.value=selected;
+    date.dispatchEvent(new h.w.Event('change',{bubbles:true}));await flush();
+    assert.equal(h.d.getElementById('meal-date').value,selected);
+    assert.equal(h.d.getElementById('meal-period').textContent.startsWith('Hoje'),false);
+    fill(h,'70');await h.submit();
+    const rows=(await h.w.supabaseClient.from('refeicoes_calorias').select()).data;
+    assert.equal(rows.length,1);assert.equal(rows[0].data,selected);
+    assert.equal(h.d.getElementById('meal-total').textContent,'70 kcal');
+  }finally{h.close();}
+  const failed=await setup('meal-load-failure');try {
+    assert.equal(failed.d.getElementById('meal-options').open,true);
+    assert.equal(failed.d.getElementById('meal-reload').disabled,false);
+    assert.equal(failed.d.getElementById('meal-total').textContent,'Aguardando consulta');
+  }finally{failed.close();}
+});
 test('formulário valida inline, zero explicitamente salvo e soma só confirmação',async()=>{
   const h=await setup();try {
     assert.equal(h.d.getElementById('meal-total').textContent,'Sem registro');await h.click('meal-open');await h.submit();assert.equal(h.d.activeElement.id,'meal-kcal');
@@ -94,5 +131,35 @@ test('falha ao remover mantém total e recuperação visível mesmo com editor r
     assert.equal(h.d.getElementById('meal-retry').closest('#meal-editor'),null);assert.match(h.d.getElementById('meal-load-status').textContent,/Não foi possível confirmar/);
     assert.equal(h.d.getElementById('meal-total').textContent,'225,5 kcal');
     h.w.supabaseClient.rpc=original;await h.click('meal-retry');assert.equal(h.d.getElementById('meal-total').textContent,'Sem registro');
+  }finally{h.close();}
+});
+
+test('origem fica explícita; editar kcal de estimativa troca para manual sem inserir nova refeição',async()=>{
+  const h=await setup();try{
+    fill(h,'100');await h.submit();assert.match(h.d.querySelector('#meal-list small').textContent,/Manual/);
+    const row=(await h.w.supabaseClient.from('refeicoes_calorias').select()).data[0];row.origem='catalogo_usda_v1';
+    h.d.querySelector('[data-meal-action=edit]').click();
+    assert.match(h.d.getElementById('meal-origin').textContent,/Prisma.*estimativa/);
+    h.d.getElementById('meal-kcal').value='120';h.d.getElementById('meal-kcal').dispatchEvent(new h.w.Event('input',{bubbles:true}));await h.submit();
+    const rows=(await h.w.supabaseClient.from('refeicoes_calorias').select()).data;
+    assert.equal(rows.length,1);assert.equal(rows[0].calorias,120);assert.equal(rows[0].origem,'manual');assert.match(h.d.querySelector('#meal-list small').textContent,/Manual/);
+  }finally{h.close();}
+});
+
+test('armazenamento bloqueado impede envio manual; não perde proteção de recuperação',async()=>{
+  const h=await setup();try{
+    let writes=0;h.w.supabaseClient.rpc=()=>{writes++;throw new Error('Não deveria enviar');};
+    h.w.Storage.prototype.setItem=function(){throw new Error('Storage bloqueado');};
+    fill(h,'100');await h.submit();assert.equal(writes,0);assert.match(h.d.getElementById('meal-load-status').textContent,/Nenhum pedido foi enviado/);
+  }finally{h.close();}
+});
+
+test('duplo envio manual durante confirmação faz uma única chamada e cria uma refeição',async()=>{
+  const h=await setup();try{
+    const original=h.w.supabaseClient.rpc;let calls=0,release;
+    h.w.supabaseClient.rpc=(...args)=>{calls++;const promise=new Promise(resolve=>{release=()=>Promise.resolve(original(...args)).then(resolve);});promise.abortSignal=()=>promise;return promise;};
+    fill(h,'100');await h.submit();await h.submit();assert.equal(calls,1);
+    release();await flush();assert.equal(h.d.getElementById('meal-total').textContent,'100 kcal');
+    assert.equal((await h.w.supabaseClient.from('refeicoes_calorias').select()).data.length,1);
   }finally{h.close();}
 });

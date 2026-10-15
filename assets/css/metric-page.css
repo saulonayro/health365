@@ -1,0 +1,16 @@
+/* Estrutura compartilhada das páginas de métrica, aprovada primeiro em Sono. */
+body[data-metric-page] { margin:0; background:var(--ui-bg); color:var(--ui-text); font-family:"Segoe UI",system-ui,sans-serif; }
+.metric-page *, .metric-page-header * { box-sizing:border-box; }
+.metric-page-header { max-width:960px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.5rem; border-bottom:1px solid var(--ui-border); background:var(--ui-surface) !important; color:var(--ui-text) !important; box-shadow:none !important; /* Cabeçalho secundário: exceção ao gradiente global para preservar contraste. */ }
+.metric-page-header a { min-height:44px; display:inline-flex; align-items:center; color:var(--ui-accent); text-decoration:none; }
+.metric-page-header a:hover { filter:brightness(.94); }.metric-page-header a:active { filter:brightness(.87); }
+.metric-page-brand { font-weight:800; }.metric-page-settings { justify-content:center; width:44px; flex:0 0 44px; }
+.metric-page { width:min(680px,calc(100% - 2rem)); margin:2rem auto 3rem; }
+.metric-page h1 { margin:0; font-size:1.8rem; letter-spacing:-.03em; }.metric-page-intro { margin:.35rem 0 1.5rem; color:var(--ui-muted); }
+.metric-page-symbol { width:80px; height:80px; margin:0 auto 1.25rem; border-radius:50%; background:var(--ui-raised); color:var(--ui-accent); display:grid; place-items:center; }
+.metric-page-symbol .ui-icon { width:44px; height:44px; stroke-width:1.5; }
+@media(max-width:480px) { .metric-page { margin-top:1.25rem; }.metric-page-header { padding:.65rem 1rem; gap:.5rem; }.metric-page-brand { font-size:.9rem; } }
+html[data-text-scale="2"] .metric-page-header { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:.25rem .5rem; }
+html[data-text-scale="2"] .metric-page-brand { grid-column:1/-1; grid-row:2; }
+html[data-text-scale="2"] .metric-page-settings { grid-column:2; grid-row:1; }
+html[data-text-scale="2"] .metric-page-back { grid-column:1; grid-row:1; }

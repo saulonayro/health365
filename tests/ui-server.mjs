@@ -19,11 +19,14 @@ const server = createServer(async (request, response) => {
     let content = await readFile(path);
     if (name.endsWith('.html')) {
       content = content.toString().replace('src="../assets/vendor/supabase-js.js"', 'src="../tests/ui-fixture.js"')
-        .replace(/<script src="\.\.\/assets\/js\/core\/app.js"><\/script>/g, '')
+        .replace(/<script(?: defer)? src="\.\.\/assets\/js\/core\/app.js"><\/script>/g, '')
         .replace(/<body([^>]*)>/, '<body$1><p style="position:fixed;bottom:0;left:0;z-index:1000;pointer-events:none;padding:4px;background:#fff0bd;color:#362b00;margin:0;font-size:10px" role="status">TESTE LOCAL · dados fictícios · sem conexão ao banco</p>');
     }
+    const readers=name==='pages/treinos-arquivos.html'||name.startsWith('assets/vendor/workout-readers/');
+    // Apenas a ferramenta de leitura usa workers/WASM e busca modelos locais; continua sem conexão a APIs reais.
+    const policy=readers?"default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src http://127.0.0.1:4173/assets/vendor/workout-readers/; worker-src http://127.0.0.1:4173/assets/vendor/workout-readers/":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; worker-src 'none'";
     response.writeHead(200, { 'Content-Type': (mime[extname(name)] || 'application/octet-stream') + '; charset=utf-8',
-      'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; worker-src 'none'" });
+      'Cache-Control': 'no-store', 'Content-Security-Policy': policy });
     response.end(content);
   } catch { response.writeHead(404); response.end(); }
 });

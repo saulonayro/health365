@@ -7,6 +7,8 @@ let profileGuard = null;
 let profileRead = 0;
 let profileSleepRevision = 0;
 let confirmedProfileSleep = null;
+let nutritionProfile=null;
+window.addEventListener('health365:calories-saved',event=>{if(profileAtual && event.detail?.owner===profileAtual.id)void carregarPerfil();});
 window.addEventListener('health365:exercise-saved', event => {
     if (profileAtual && event.detail?.owner === profileAtual.id) void carregarPerfil();
 });
@@ -25,6 +27,11 @@ async function carregarPerfil() {
             .eq('user_id', context.user.id).eq('data', date).maybeSingle();
         if (request !== profileRead || profileAtual?.id !== context.user.id || date !== Health365Date.localDate()) return;
         if (error) throw error;
+        let food;
+        try {const foodDate=Health365Date.profileDate(context.profile);food=await Health365Data.nutrition(supabaseClient,context.user.id,foodDate,foodDate);}
+        catch {food=null;}
+        if(request!==profileRead || profileAtual?.id!==context.user.id || date!==Health365Date.localDate())return;
+        nutritionProfile=food===null?undefined:food[0]||null;
         const latest = revision !== profileSleepRevision && confirmedProfileSleep?.data === date ? confirmedProfileSleep : null;
         processarDadosPerfil(profileAtual, profileEmail, latest ? { ...metric, horas_sono: latest.horas_sono } : metric);
     } catch (error) {
@@ -65,7 +72,7 @@ function processarDadosPerfil(perfil, email, metricaHoje) {
 const camposEdicao = {
     nome: 'editNome', data_nascimento: 'editDataNascimento', genero: 'editGenero', cidade: 'editCidade',
     tipo_sanguineo: 'editTipoSanguineo', altura: 'editAltura', peso: 'editPeso', meta_sono: 'editMetaSono',
-    meta_alimentacao: 'editMetaAlimentacao', meta_exercicio_minutos: 'editMetaExercicio',
+    meta_exercicio_minutos: 'editMetaExercicio',
     meta_agua_ml: 'editMetaAgua', bio: 'editBio'
 };
 
@@ -147,12 +154,11 @@ function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHo
     document.getElementById('pesoStat').textContent = perfil.peso ? perfil.peso + ' kg' : '--';
 
     const horasSono = metricaHoje?.horas_sono ?? 0;
-    const refeicoesSaudaveis = metricaHoje?.refeicoes_saudaveis ?? 0;
     const atividadeFisica = metricaHoje?.atividade_fisica_minutos ?? 0;
     const waterMl = metricaHoje?.agua_ml ?? 0;
 
     document.getElementById('metaSono').textContent = perfil.meta_sono ? perfil.meta_sono + 'h / noite' : '8h / noite';
-    document.getElementById('metaAlimentacao').textContent = perfil.meta_alimentacao ? perfil.meta_alimentacao + '% saudável' : '90% saudável';
+    document.getElementById('metaAlimentacao').textContent = nutritionProfile===undefined?'Indisponível':Health365Data.kcalFormat(nutritionProfile?.calorias);
     document.getElementById('imcValor').textContent = imc ? imc : '--';
     document.getElementById('tipoSanguineo').textContent = perfil.tipo_sanguineo ? formatarTipoSanguineo(perfil.tipo_sanguineo) : '--';
 
@@ -161,14 +167,16 @@ function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHo
     document.getElementById('infoGenero').textContent = formatarGenero(perfil.genero);
     document.getElementById('infoCidade').textContent = perfil.cidade || 'Não informada';
     document.getElementById('infoSono').textContent = perfil.meta_sono ? perfil.meta_sono + 'h / noite' : '8h / noite';
-    document.getElementById('infoAlimentacao').textContent = perfil.meta_alimentacao ? perfil.meta_alimentacao + '%' : '90%';
+    document.getElementById('infoAlimentacao').textContent = 'Registro de calorias, sem meta alimentar';
     document.getElementById('infoWater').textContent = (perfil.meta_agua_ml || Health365Data.waterGoalByWeight(perfil.peso)) + ' mL/dia';
     document.getElementById('infoCompleto').textContent = perfil.perfil_completo ? 'Sim' : 'Não';
 
     document.getElementById('sonoHoje').textContent = horasSono + 'h';
-    document.getElementById('alimentacaoHoje').textContent = refeicoesSaudaveis + '/' + (metricaHoje?.refeicoes_total ?? 0) + ' refeições';
+    document.getElementById('alimentacaoHoje').textContent = nutritionProfile===undefined?'Indisponível':Health365Data.kcalFormat(nutritionProfile?.calorias);
+    document.getElementById('alimentacaoHoje').title=Health365Data.nutritionCaption(nutritionProfile);
     document.getElementById('exercicioHoje').textContent = atividadeFisica + 'min';
     document.getElementById('waterHoje').textContent = waterMl + ' mL';
+    if(!metricaHoje)for(const id of ['sonoHoje','exercicioHoje','waterHoje'])document.getElementById(id).textContent='Sem registro';
 }
 
 function formatarGenero(genero) {

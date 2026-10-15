@@ -29,14 +29,55 @@ function setup(overrides = {}) {
 }
 async function ready(h) { await waitFor(()=>assert.equal(h.result.current.ready,true)); await waitFor(()=>assert.ok(h.result.current.preferences)); }
 
+test('refeição casual e correções ficam na conversa, sem formulário ou envio à Groq',async()=>{
+  const h=setup();await ready(h);
+  act(()=>h.result.current.edit('Prisma, almocei 100g de arroz branco cozido e 50g de ovo cozido, quantas calorias?'));
+  assert.equal(h.result.current.canSend,true);await act(()=>h.result.current.send());
+  assert.equal(h.result.current.pending,null);assert.match(h.result.current.active.messages.at(-1).text,/207,5 kcal/);
+  act(()=>h.result.current.edit('Na verdade foram dois ovos cozidos de 50g cada'));
+  await act(()=>h.result.current.send());
+  assert.match(h.result.current.active.messages.at(-1).text,/285 kcal/);
+  assert.equal(h.result.current.active.food.items.length,2);
+  assert.equal(h.result.current.active.messages.at(-1).foodConversation,true);
+  assert.equal(h.calls.some(c=>c.action==='chat'),false);
+  const first=h.result.current.active.id;act(()=>h.result.current.start());
+  assert.equal(h.result.current.active.food,undefined);
+  act(()=>h.result.current.select(first));assert.equal(h.result.current.active.food.items.length,2);
+  h.account(user('b'));await ready(h);assert.equal(h.result.current.active.food,undefined);
+});
+
+test('registro por texto exige prévia e confirmação; correção atualiza uma única refeição',async()=>{
+  window.sessionStorage.clear();
+  window.Health365FormFields={request:fn=>fn(new AbortController().signal)};
+  window.Health365Auth={requireProfile:async()=>({user:{id:'a'},profile:{timezone:'America/Sao_Paulo'}})};
+  const writes=[],rows=new Map();
+  const client={rpc(name,value){assert.equal(name,'save_meal');writes.push(value);return {abortSignal:async()=>{
+    const old=rows.get(value.p_id),row={id:value.p_id,user_id:'a',revision:(old?.revision||0)+1,removida:false,data:value.p_data,calorias:value.p_calorias,descricao:value.p_descricao,origem:value.p_origem};
+    rows.set(row.id,row);return{data:row,error:null};
+  }};}};
+  const h=setup({client});await ready(h);
+  async function say(text){act(()=>h.result.current.edit(text));await act(()=>h.result.current.send());}
+  await say('Comi 100g de arroz branco cozido');assert.equal(writes.length,0);
+  await say('registrar refeição');assert.equal(writes.length,0);assert.match(h.result.current.active.messages.at(-1).text,/Ainda não gravei/);
+  await say('confirmar registro');assert.equal(writes.length,1);assert.equal(rows.size,1);
+  assert.match(h.result.current.active.messages.at(-1).text,/Confirmação recebida do banco/);
+  await say('Na verdade foram 150g de arroz branco cozido');assert.equal(writes.length,1);
+  await say('salvar alteração');assert.equal(writes.length,1);
+  await say('confirmar alteração');assert.equal(writes.length,2);assert.equal(rows.size,1);
+  assert.equal(writes[1].p_id,writes[0].p_id);assert.equal(writes[1].p_revision,1);assert.equal(writes[1].p_calorias,195);
+  assert.equal(h.calls.some(c=>c.action==='chat'),false);
+  await say('nova refeição');assert.equal(h.result.current.active.food,null);
+  delete window.Health365Auth;delete window.Health365FormFields;
+});
+
 test('frase do print abre estimativa sem chamada ao chat, autorização à Groq ou gravação',async()=>{
   const h=setup();await ready(h);
   act(()=>h.result.current.edit('estima as calorias do meu almoço aí'));
   assert.equal(h.result.current.canSend,true);
   await act(()=>h.result.current.send());
-  assert.equal(h.result.current.pending.kind,'nutrition-request');assert.equal(h.result.current.consent,false);
-  assert.equal(h.calls.some(c=>c.action==='chat'),false);assert.equal(h.result.current.active.messages.length,0);
-  act(()=>h.result.current.cancelPending());assert.equal(h.result.current.active.draft,'estima as calorias do meu almoço aí');
+  assert.equal(h.result.current.pending,null);assert.equal(h.result.current.consent,false);
+  assert.equal(h.calls.some(c=>c.action==='chat'),false);assert.equal(h.result.current.active.messages.length,2);
+  assert.match(h.result.current.active.messages[1].text,/Conte o que você comeu/);
 });
 
 test('falha de validação mantém pergunta e revoga opt-ins, sem resposta rejeitada ou retry automático',async()=>{
@@ -76,6 +117,7 @@ test('alimentação abre pedido editável e cálculo local gera card sem chat AP
   window.history.replaceState(null,'','/pages/prisma.html?pedido=alimentacao');
   const h=setup();await ready(h);
   assert.match(h.result.current.active.draft,/estimar as calorias/);assert.equal(window.location.search,'');
+  act(()=>h.result.current.edit('abrir formulário de alimentação'));
   await act(()=>h.result.current.send());assert.equal(h.result.current.pending.kind,'nutrition-request');
   assert.throws(()=>h.result.current.completeNutrition([{foodId:'168878',grams:'duas colheres'}]));
   act(()=>h.result.current.completeNutrition([{foodId:'168878',grams:100}]));
@@ -85,8 +127,8 @@ test('alimentação abre pedido editável e cálculo local gera card sem chat AP
   assert.equal(h.result.current.useMemory,false);assert.equal(h.result.current.useProgress,false);
 });
 test('cancelar estimativa ou trocar conta não registra nem transfere o prato',async()=>{
-  const h=setup();await ready(h);act(()=>h.result.current.edit('Estimar meu prato'));await act(()=>h.result.current.send());
-  act(()=>h.result.current.cancelPending());assert.equal(h.result.current.active.draft,'Estimar meu prato');assert.equal(h.result.current.active.messages.length,0);
+  const h=setup();await ready(h);act(()=>h.result.current.edit('abrir formulário de alimentação'));await act(()=>h.result.current.send());
+  act(()=>h.result.current.cancelPending());assert.equal(h.result.current.active.draft,'abrir formulário de alimentação');assert.equal(h.result.current.active.messages.length,0);
   await act(()=>h.result.current.send());h.account(user('b'));await ready(h);
   act(()=>h.result.current.completeNutrition([{foodId:'168878',grams:100}]));assert.equal(h.result.current.active.messages.length,0);
   assert.equal(h.calls.some(c=>c.action==='chat'),false);
@@ -155,7 +197,7 @@ test('snapshot inicial tardio não sobrescreve login de uma conta mais recente',
 });
 
 function localTools() {
-  const h=harness('dashboard',q=>({data:[{user_id:'a',data:new Date().toLocaleDateString('en-CA'),horas_sono:8,agua_ml:1000}],error:null}));
+  const h=harness('dashboard',q=>({data:q.table==='profiles'?{timezone:'America/Sao_Paulo'}:q.table==='metricas_diarias'?[{user_id:'a',data:new Date().toLocaleDateString('en-CA'),horas_sono:8,agua_ml:1000}]:[],error:null}));
   h.client.auth.getUser=async()=>({data:{user:{id:'a'}},error:null});
   window.Health365Date=h.context.Health365Date;window.Health365Data=h.context.Health365Data;
   return h;

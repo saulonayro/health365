@@ -55,9 +55,9 @@ export function App({ api = window.Health365Prisma, auth = window.supabaseClient
       <Composer chat={chat} />
       <ActionPreview chat={chat}/>
       <Modal open={Boolean(backTarget)} title="Voltar à página anterior?" onClose={() => setBackTarget(null)}>
-        <p>{chat.busy ? 'Aguarde a resposta ou cancele a geração antes de sair.' : 'O texto ainda não enviado será descartado se você sair desta página.'}</p>
+        <p>{chat.mealSaving ? 'Aguarde a confirmação da refeição antes de sair. Não interromperei uma gravação que pode ter chegado ao banco.' : chat.busy ? 'Aguarde a resposta ou cancele a geração antes de sair.' : 'O texto ainda não enviado será descartado se você sair desta página.'}</p>
         <button type="button" className="prisma-tool-option" onClick={() => setBackTarget(null)}>Continuar aqui</button>
-        {chat.busy ? <button type="button" className="prisma-tool-option" onClick={chat.cancel}>Cancelar geração</button> : <button type="button" className="prisma-primary" onClick={() => { const go = backTarget; setBackTarget(null); go?.(); }}>Sair desta página</button>}
+        {chat.busy ? !chat.mealSaving?<button type="button" className="prisma-tool-option" onClick={chat.cancel}>Cancelar geração</button>:null : <button type="button" className="prisma-primary" onClick={() => { const go = backTarget; setBackTarget(null); go?.(); }}>Sair desta página</button>}
       </Modal>
     </main>
     <dialog ref={drawer} className="prisma-mobile-drawer" aria-label="Conversas e navegação" onCancel={event => { event.preventDefault(); setDrawerOpen(false); }} onClick={event => { if (event.target === drawer.current) setDrawerOpen(false); }}>

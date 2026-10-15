@@ -39,8 +39,11 @@
 
     <main class="relatorios-main">
         <section class="relatorios-header-section">
-            <h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#trend"></use></svg>Relatórios Detalhados</h1>
-            <p>Análises profundas do seu progresso e tendências</p>
+            <h1><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#trend"></use></svg>Relatórios</h1>
+            <p>Compare a evolução dos seus registros no período escolhido.</p>
+            <p>Calorias são apenas registros: não há meta, nota ou classificação nutricional. Sono, exercício e água continuam separados. Registros percentuais antigos não foram convertidos.</p>
+            <p id="report-load-status" role="status"></p>
+            <button type="button" class="metric-schedule-link" onclick="carregarRelatorios()">Atualizar relatórios</button>
             
             <div class="filtros-relatorios">
                 <div class="filtro-group">
@@ -111,13 +114,13 @@
         <section class="graficos-section">
             <div class="grafico-full">
                 <h3><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#chart"></use></svg>Evolução de Todas as Métricas</h3>
-                <div class="chart-frame"><canvas id="graficoCompleto"></canvas></div>
+                <div class="chart-frame"><canvas id="graficoCompleto" role="img" aria-label="Evolução das métricas registradas no período">Consulte os valores nos resumos abaixo ou em Histórico.</canvas></div>
             </div>
             
             <div class="graficos-grid">
                 <div class="grafico-container">
                     <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg>Evolução do Sono</h4>
-                    <div class="chart-frame"><canvas id="graficoSono"></canvas></div>
+                    <div class="chart-frame"><canvas id="graficoSono" role="img" aria-label="Evolução das horas de sono">Consulte média e melhor registro abaixo.</canvas></div>
                     <div class="grafico-stats">
                         <span>Média: <strong id="mediaSono">--</strong></span>
                         <span>Melhor: <strong id="melhorSono">--</strong></span>
@@ -126,16 +129,16 @@
                 
                 <div class="grafico-container">
                     <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg>Evolução da Alimentação</h4>
-                    <div class="chart-frame"><canvas id="graficoAlimentacao"></canvas></div>
+                    <div class="chart-frame"><canvas id="graficoAlimentacao" role="img" aria-label="Calorias registradas, em kcal, sem meta alimentar">Consulte a média e a faixa de valores abaixo. Nenhum deles representa melhor alimentação.</canvas></div>
                     <div class="grafico-stats">
                         <span>Média: <strong id="mediaAlimentacao">--</strong></span>
-                        <span>Melhor: <strong id="melhorAlimentacao">--</strong></span>
+                        <span>Faixa registrada: <strong id="melhorAlimentacao">--</strong></span>
                     </div>
                 </div>
                 
                 <div class="grafico-container">
                     <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg>Evolução do Exercício</h4>
-                    <div class="chart-frame"><canvas id="graficoExercicio"></canvas></div>
+                    <div class="chart-frame"><canvas id="graficoExercicio" role="img" aria-label="Evolução dos minutos de exercício">Consulte média e melhor registro abaixo.</canvas></div>
                     <div class="grafico-stats">
                         <span>Média: <strong id="mediaExercicio">--</strong></span>
                         <span>Melhor: <strong id="melhorExercicio">--</strong></span>
@@ -144,7 +147,7 @@
                 
                 <div class="grafico-container">
                     <h4><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#drop"></use></svg>Evolução da Hidratação</h4>
-                    <div class="chart-frame"><canvas id="graficoAgua"></canvas></div>
+                    <div class="chart-frame"><canvas id="graficoAgua" role="img" aria-label="Evolução da hidratação em mililitros">Consulte média e melhor registro abaixo.</canvas></div>
                     <div class="grafico-stats">
                         <span>Média: <strong id="mediaAgua">--</strong></span>
                         <span>Melhor: <strong id="melhorAgua">--</strong></span>
@@ -246,7 +249,7 @@
         <section class="comparativo-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#calendar"></use></svg>Comparativo Semanal</h2>
             <div class="comparativo-container">
-                <div class="chart-frame"><canvas id="graficoComparativo"></canvas></div>
+                <div class="chart-frame"><canvas id="graficoComparativo" role="img" aria-label="Comparação das métricas por semana">Os registros por data estão disponíveis em Histórico.</canvas></div>
             </div>
         </section>
     </main>

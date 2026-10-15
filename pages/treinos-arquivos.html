@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Importar e exportar treinos — Health365</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css"><link rel="stylesheet" href="../assets/css/preferences.css"><link rel="stylesheet" href="../assets/css/forms.css"><link rel="stylesheet" href="../assets/css/auth-fields.css"><link rel="stylesheet" href="../assets/css/treinos.css"><link rel="stylesheet" href="../assets/css/metric-page.css"><link rel="stylesheet" href="../assets/css/workout-files.css"><link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/vendor/supabase-js.js"></script><script src="../assets/js/core/config.js"></script><script src="../assets/js/core/supabase-client.js"></script><script src="../assets/js/core/preferences.js"></script>
+</head><body data-metric-page>
+  <header class="metric-page-header"><a class="metric-page-back" href="treinos.html">← Treinos</a><span class="metric-page-brand">Health365</span><a class="metric-page-settings" href="preferencias.html" aria-label="Configurações"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#settings"></use></svg></a></header>
+  <main class="metric-page workout-files"><h1>Traga seu treino</h1><p class="metric-page-intro">Do arquivo para o seu cronograma, com revisão antes de salvar.</p>
+    <p id="file-status" class="form-status" role="status">Consultando sua conta…</p>
+    <form id="file-form" data-form-fields novalidate>
+      <label for="file-source">Escolher arquivo ou foto do treino</label><input id="file-source" type="file" accept=".xlsx,.csv,.tsv,.txt,.docx,.pdf,.jpg,.jpeg,.png" aria-describedby="file-help">
+      <p id="file-help" class="form-hint">Excel ou texto: até 1 MB. DOCX, PDF ou fotos JPG/PNG: até 5 MB. A leitura acontece neste dispositivo, sem enviar o arquivo à Groq.</p>
+      <details><summary>Formatos, limites e privacidade</summary><p class="form-hint">PDF: até cinco páginas. Fotos: até 20 MP e 10 mil pixels por lado. Use uma ficha nítida, com texto impresso; o reconhecimento pode errar nomes e números. Arquivos protegidos e HEIC não são aceitos. Confira a extração antes de importar; nenhum arquivo é enviado à Groq ou ao armazenamento do Supabase.</p></details>
+      <details><summary>Ou colar uma tabela</summary><label for="file-text">Tabela com cabeçalho</label><textarea id="file-text" maxlength="100000" placeholder="Dia;Treino;Exercício;Séries;Repetições;Carga (kg)"></textarea></details>
+      <button id="file-read" type="submit" class="workout-button workout-button--primary" disabled>Ler e revisar</button>
+      <button id="file-clear" type="button" class="workout-button">Limpar seleção e texto</button>
+      <button id="file-cancel-read" type="button" class="workout-button" hidden>Cancelar leitura</button>
+      <section id="file-extraction" hidden aria-labelledby="file-extraction-title">
+        <h2 id="file-extraction-title">Confira o que foi lido</h2><p class="form-hint">O reconhecimento pode trocar letras, números e colunas. Compare com o original. Nada será salvo nesta etapa.</p>
+        <img id="file-photo-preview" alt="Foto da ficha de treino escolhida para conferência" hidden>
+        <ul id="file-extraction-notices"></ul>
+        <details><summary>Ver todo o texto extraído</summary><pre id="file-original"></pre></details>
+        <div id="file-document-choice-row" hidden><label for="file-document-choice">Tabela encontrada no documento</label><select id="file-document-choice"></select></div>
+        <label for="file-document-table">Tabela para importar — você pode corrigir</label><textarea id="file-document-table" maxlength="100000" spellcheck="false" aria-describedby="file-document-help"></textarea>
+        <p id="file-document-help" class="form-hint">Use ponto e vírgula entre as colunas: Dia;Treino;Exercício;Séries;Repetições;Carga (kg). Se a tabela não foi reconhecida, organize o texto aqui. Valores como 8–12 serão pedidos novamente no editor, sem escolher um número por você.</p>
+        <label class="file-check"><input id="file-document-reviewed" type="checkbox">Comparei com o original e corrigi nomes e números. Entendo que texto fora da tabela escolhida não será importado.</label>
+        <button id="file-document-use" type="button" class="workout-button workout-button--primary">Preparar prévia da tabela conferida</button>
+      </section>
+      <div id="file-sheet-row" hidden><label for="file-sheet">Aba do Excel</label><select id="file-sheet"></select></div>
+      <section id="file-review" hidden aria-labelledby="file-review-title"><h2 id="file-review-title">Revise um grupo por vez</h2>
+        <label for="file-group">Grupo encontrado</label><select id="file-group"></select><ul id="file-preview"></ul>
+        <details id="file-extra" hidden><summary>Campos que não cabem no formulário</summary><ul id="file-extra-list"></ul><label class="file-check"><input id="file-ignore" type="checkbox">Conferi esses valores e aceito continuar sem importá-los.</label></details>
+        <div id="file-review-form"><label for="file-title">Nome do treino</label><input id="file-title" type="text" minlength="2" maxlength="80" required>
+          <label for="file-day">Dia de destino</label><select id="file-day" required><option value="">Escolha o dia</option></select>
+          <p id="file-type-note" class="form-hint"></p><label for="file-kind">Tipo escolhido por você</label><select id="file-kind" required><option value="">Escolha o tipo</option><option value="academia">Academia / musculação</option><option value="outro">Outra atividade</option></select>
+        </div>
+        <label id="file-kg-row" class="file-check" hidden><input id="file-kg" type="checkbox">As cargas deste grupo estão em kg. Nenhuma carga será recomendada pela Prisma.</label>
+        <p id="file-replace-note" class="form-hint"></p><label id="file-replace-row" class="file-check" hidden><input id="file-replace" type="checkbox">Quero revisar uma alteração para o treino já existente nesse dia.</label>
+        <p class="form-hint">Abrir o editor prepara só esse dia. Um rascunho local, vinculado à sua conta, fica nesta aba por até 15 minutos. Somente Salvar treino grava no cronograma; não soma minutos de exercício.</p>
+        <button id="file-prepare" type="button" class="workout-button workout-button--primary" disabled>Revisar no formulário do dia</button>
+      </section>
+    </form>
+    <section class="file-downloads"><h2>Leve seu cronograma</h2><button id="file-export" type="button" class="workout-button" disabled>Baixar meu treino em Excel</button><button id="file-template" type="button" class="workout-button">Baixar modelo vazio</button><p class="form-hint">O Excel contém somente os dias confirmados. Nome, e-mail e métricas não são incluídos.</p></section>
+  </main><script src="../assets/js/core/icons.js"></script><script src="../assets/js/core/auth-fields.js"></script><script src="../assets/js/pages/workout-files.js"></script><script src="../assets/js/core/app.js"></script>
+</body></html>

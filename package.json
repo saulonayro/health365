@@ -23,16 +23,21 @@
     "@capacitor/android": "8.5.0",
     "@capacitor/core": "8.5.0",
     "@capacitor/device": "8.0.3",
+    "@capacitor/geolocation": "8.2.3",
     "@capacitor/local-notifications": "8.3.1",
     "@capgo/capacitor-social-login": "8.5.11",
     "@supabase/supabase-js": "2.112.4",
+    "@tesseract.js-data/por": "1.0.0",
     "chart.js": "4.5.1",
+    "fflate": "0.8.3",
     "lucide-react": "1.52.0",
+    "pdfjs-dist": "6.4.299",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-markdown": "10.1.0",
     "rehype-highlight": "7.0.2",
-    "remark-gfm": "4.0.1"
+    "remark-gfm": "4.0.1",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.0",

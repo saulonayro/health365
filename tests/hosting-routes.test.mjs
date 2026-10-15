@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 import { harness, read } from './harness.mjs';
 
 test('Pages sem .html preserva logout e troca de conta em páginas privadas', () => {
-  for (const page of ['dashboard', 'perfil', 'historico', 'relatorios', 'atividade', 'treinos', 'treino-editar', 'alimentacao', 'onboarding', 'prisma']) {
+  for (const page of ['dashboard', 'sono', 'perfil', 'historico', 'relatorios', 'atividade', 'treinos', 'treino-editar', 'alimentacao', 'onboarding', 'prisma']) {
     for (const suffix of ['', '.html']) {
       const h = harness(page);
       h.context.location.pathname = `/pages/${page}${suffix}`;
@@ -33,7 +33,7 @@ test('recuperação em rota sem extensão não redireciona para ela mesma', () =
 });
 
 test('navegação mobile mantém destinos e seleção com endereços sem extensão', () => {
-  for (const page of ['dashboard', 'perfil', 'historico', 'relatorios', 'atividade', 'treinos', 'treino-editar', 'prisma', 'preferencias', 'configuracoes-prisma', 'alimentacao']) {
+  for (const page of ['dashboard', 'sono', 'perfil', 'historico', 'relatorios', 'atividade', 'treinos', 'treino-editar', 'prisma', 'preferencias', 'configuracoes-prisma', 'alimentacao']) {
     const dom = new JSDOM('<body><header><nav class="nav-menu"></nav></header></body>', { url: `https://health365-homologacao.pages.dev/pages/${page}`, runScripts: 'outside-only' });
     try {
       dom.window.eval(read('assets/js/core/mobile-navigation.js'));

@@ -1,7 +1,6 @@
 (function () {
     const labels = {
         sono: 'Sono',
-        alimentacao: 'Alimentação',
         exercicio: 'Exercício',
         agua: 'Hidratação'
     };
@@ -35,6 +34,7 @@
     };
 
     window.streakMessage = function streakMessage(data) {
+        if(data && data.ruleVersion!==2)return 'A sequência precisa da atualização do servidor. Calorias não são uma meta.';
         if (!data) return 'Registre suas métricas para cuidar de você hoje.';
         if (data.success) return `Você cuidou de ${data.goalsMet} áreas hoje. Sequência de ${data.currentStreak} dia(s)!`;
         const remaining = Math.max(0, (HEALTH365_CONFIG.streakMinimumGoals ?? 2) - (data.goalsMet || 0));

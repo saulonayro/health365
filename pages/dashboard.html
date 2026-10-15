@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Health365</title>
+    <title>Início — Health365</title>
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <link rel="stylesheet" href="../assets/css/notifications.css">
     <link rel="stylesheet" href="../assets/css/streak-widget.css">
@@ -58,19 +58,17 @@
      
         <section class="daily-focus" aria-labelledby="dailyFocusTitle">
             <div><h2 id="dailyFocusTitle">Seu dia em foco</h2><p id="dailyFocusText">Consultando os registros de hoje…</p></div>
-            <nav class="daily-shortcuts" aria-label="Atalhos do dia">
-                <a href="#waterCard">Registrar água</a><a href="#sleep-panel">Modo sono</a><a href="atividade.html">Caminhada ou corrida</a>
-            </nav>
-            <p id="dashboardStatus" class="daily-status" role="status">Carregando dados…</p>
             <button type="button" id="dashboardRefresh">Atualizar dados</button>
+            <p id="dashboardStatus" class="daily-status" role="status">Carregando dados…</p>
+            <details class="daily-help"><summary>Sobre os registros</summary><p id="dailyFocusHelp">Um campo zerado também pode ser uma informação não preenchida, não ausência do hábito. Os totais só mudam após confirmação do banco. Sono e atividade podem ser registrados pelas ferramentas do Health365; água também tem atalhos nos cartões abaixo.</p></details>
         </section>
         <section class="metrics-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas de Hoje</h2>
             <div class="metrics-grid">
               
-                <div class="metric-card">
+                <a class="metric-card sleep-metric-card" href="sono.html">
                     <div class="metric-header">
-                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg></span>
+                        <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#moon"></use></svg></span>
                         <h3>Tempo de sono</h3>
                     </div>
                     <div class="metric-value" id="sleepMetric">--</div>
@@ -80,24 +78,20 @@
                         </div>
                         <span class="progress-text" id="sleepText">--</span>
                     </div>
-                    <button class="update-btn" data-metric="sono">Corrigir horas de sono</button>
-                </div>
+                    <span class="sleep-metric-open" id="sleep-card-status">Ver meu sono <span aria-hidden="true">→</span></span>
+                </a>
 
               
                 <div class="metric-card">
                     <div class="metric-header">
                         <span class="metric-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg></span>
-                        <h3>Alimentação Saudável</h3>
+                        <h3>Calorias registradas</h3>
                     </div>
                     <div class="metric-value" id="foodMetric">--</div>
                     <div class="metric-progress">
-                        <div class="progress-bar">
-                            <div class="progress-fill" id="foodProgress" style="width: 0%"></div>
-                        </div>
                         <span class="progress-text" id="foodText">--</span>
                     </div>
-                    <button class="update-btn" data-metric="alimentacao">Registrar refeições</button>
-                    <a class="exercise-plan-link" href="alimentacao.html">Calorias e estimativa do prato — nova etapa</a>
+                    <a class="metric-schedule-link" href="alimentacao.html"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg><span>Ver e registrar refeições</span></a>
                 </div>
 
                 
@@ -143,37 +137,6 @@
         </section>
 
        
-        <section id="sleep-panel" class="sleep-panel sleep-panel--daily" aria-labelledby="sleep-title">
-            <div class="sleep-overview">
-                <div>
-                    <h2 id="sleep-title"><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg>Modo sono</h2>
-                    <p>Ative ao descansar. O tempo vai automaticamente para suas métricas, sem preencher um formulário.</p>
-                </div>
-                <div class="sleep-readout">
-                    <p id="sleep-clock" class="sleep-clock" aria-live="off">Modo sono desligado</p>
-                    <p id="sleep-detail">Ative quando for descansar e encerre ao acordar.</p>
-                </div>
-            </div>
-            <div class="sleep-actions">
-                <button type="button" id="sleep-start">Ativar modo sono</button>
-                <button type="button" id="sleep-stop" disabled>Encerrar modo sono</button>
-                <button type="button" id="sleep-sync" hidden>Sincronizar sono</button>
-            </div>
-            <p id="sleep-status" class="settings-status" role="status"></p>
-            <p id="sleep-sync-status" class="settings-status" role="status"></p>
-            <details class="sleep-options">
-                <summary>Meta, aviso e como funciona</summary>
-                <div class="sleep-controls">
-                    <label for="sleep-hours">Meta em horas<input id="sleep-hours" type="number" min="0.1" max="24" step="0.1" value="8"></label>
-                    <label><input id="sleep-test" type="checkbox"> Teste de 10 segundos (não registra metas)</label>
-                </div>
-                <button type="button" id="sleep-notify" disabled>Ativar aviso da meta</button>
-                <p>O tema fica noturno e a contagem continua após a meta. Isso mede o tempo do modo ligado, não detecta sono nem sua qualidade.</p>
-                <p>O registro substitui apenas as horas de sono no dia da ativação. Com o app fechado, o tempo é recuperado e sincronizado ao reabrir.</p>
-            </details>
-            <div id="sleep-poll" hidden><h3>Como se sentiu ao acordar? (opcional)</h3>
-                <button type="button" data-feeling="Disposto">Disposto</button><button type="button" data-feeling="Mais ou menos">Mais ou menos</button><button type="button" data-feeling="Cansado">Cansado</button><button type="button" data-feeling="">Pular</button></div>
-        </section>
         <section class="actions-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#target"></use></svg>Ações Rápidas</h2>
             <div class="actions-grid">
@@ -203,9 +166,9 @@
                     <div class="weekly-trend">Dados registrados</div>
                 </div>
                 <div class="weekly-card">
-                    <h4>Alimentação</h4>
+                    <h4>Calorias · média diária</h4>
                     <div class="weekly-value" id="weeklyFood">--</div>
-                    <div class="weekly-trend">Dados registrados</div>
+                    <div class="weekly-trend">Dias com registro calórico · sem meta</div>
                 </div>
                 <div class="weekly-card">
                     <h4>Atividade</h4>
@@ -231,10 +194,6 @@
                     <label id="metricLabel" for="metricValue">Valor:</label>
                     <input type="number" id="metricValue" step="0.1" min="0" required aria-describedby="metricFormStatus">
                     <span id="metricUnit">horas</span>
-                </div>
-                <div class="form-group" id="mealsGroup" hidden>
-                    <label for="metricTotalMeals">Total de refeições do dia:</label>
-                    <input type="number" id="metricTotalMeals" min="0" max="20" step="1" value="0">
                 </div>
                 <div class="form-group water-quick-group" id="waterQuickGroup" hidden>
                     <span class="water-quick-label">Adicionar ao total de hoje:</span>

@@ -1,8 +1,20 @@
 // Dublê de UI. Não distribuir no build: está fora de assets/ e da raiz HTML.
 (function () {
     const scenario = new URLSearchParams(location.search).get('scenario');
+    let activityClockOffset = 0;
+    if (scenario === 'activity-expired') {
+        const realNow = Date.now.bind(Date);
+        Date.now = () => realNow() + activityClockOffset;
+    }
+    if (scenario?.startsWith('session-')) {
+        // Apenas no servidor isolado: permite inspecionar carregamento, tema e texto ampliado.
+        window.Health365Preferences?.set({ theme: scenario.includes('dark') ? 'dark' : 'light',
+            textScale: scenario.includes('large') ? 2 : 1, reduceMotion: scenario.includes('reduced') });
+    }
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
     const user = { id: '00000000-0000-4000-8000-000000000001', email: 'teste@example.invalid' };
+    // Cenário isolado para avaliar a nova página sem sessões fictícias anteriores.
+    if (scenario === 'sleep-fresh') localStorage.removeItem(`health365:sleep:${user.id}`);
     if (scenario === 'sleep-active' && JSON.parse(localStorage.getItem(`health365:sleep:${user.id}`) || '{}').activeSession?.id !== 'fixture-sleep-active') {
         const now = Date.now(), start = new Date(now - 8.5 * 3600000);
         const date = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-${String(start.getDate()).padStart(2,'0')}`;
@@ -14,12 +26,37 @@
         altura: 175, peso: 70, genero: 'prefiro_nao_dizer', meta_sono: 8, meta_alimentacao: 90, meta_exercicio_minutos: 30,
         meta_agua_ml: 2450, tipo_sanguineo: null, foto_url: '../assets/icons/avatar.svg',
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+    const activityKey = `health365:fixture:activities:${scenario || 'default'}`;
+    let activityState;
+    try { activityState = JSON.parse(sessionStorage.getItem(activityKey) || '{"sessions":[],"points":[]}'); }
+    catch { activityState = {sessions:[],points:[]}; }
+    const activities = activityState.sessions, activityPoints = activityState.points;
+    const persistActivities = () => sessionStorage.setItem(activityKey, JSON.stringify(activityState));
+    let activityPointAttempts = 0, activityFinishAttempts = 0;
+    function simulatedGPS() {
+        const watches = new Map(); let watch = 0;
+        return {
+            async checkPermissions() { return {location:scenario === 'activity-denied' ? 'denied' : 'granted'}; },
+            async requestPermissions() { return {location:'denied',coarseLocation:'granted'}; },
+            async watchPosition(_, callback) {
+                let step = 0; const id = String(++watch);
+                const send = () => { callback({timestamp:Date.now(),coords:{latitude:0,longitude:step++ * .00004,accuracy:4,altitude:null,speed:null}}); };
+                watches.set(id,setInterval(send,1000));setTimeout(send,100);return id;
+            },
+            async clearWatch({id}) { clearInterval(watches.get(id));watches.delete(id); }
+        };
+    }
     const rows = scenario === 'empty' ? [] : Array.from({ length: 7 }, (_, i) => {
         const date = new Date(); date.setDate(date.getDate() - i);
         return { user_id: user.id, data: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`,
             horas_sono: i ? 7.5 : 0, qualidade_sono: i ? 4 : 0, refeicoes_saudaveis: i ? 3 : 0, refeicoes_total: i ? 4 : 0,
             atividade_fisica_minutos: i ? 30 : 0, agua_ml: i ? 2200 : 0 };
     });
+    for(const item of activities.filter(row=>row.status==='concluida')) {
+        let row=rows.find(r=>r.data===item.credito_data);
+        if(!row){row={user_id:user.id,data:item.credito_data,atividade_fisica_minutos:0};rows.push(row);}
+        row.atividade_fisica_minutos=(row.atividade_fisica_minutos||0)+item.credito_minutos;
+    }
     // Banco fictício por aba: reabrir uma página não deve apagar créditos já confirmados.
     const creditKey = `health365:fixture:workout-credits:${scenario || 'default'}`;
     let savedCredits;
@@ -52,12 +89,18 @@
     const meals=mealState.rows,mealOperations=new Map(mealState.operations);
     const mealTotals=()=>{
         const byDate=new Map();meals.filter(r=>!r.removida).forEach(row=>{
-            const summary=byDate.get(row.data)||{user_id:user.id,data:row.data,calorias:0,refeicoes_confirmadas:0};summary.calorias+=Number(row.calorias);summary.refeicoes_confirmadas++;byDate.set(row.data,summary);
-        });return [...byDate.values()];
+            const summary=byDate.get(row.data)||{user_id:user.id,data:row.data,calorias:0,refeicoes_confirmadas:0};summary.calorias+=Math.round(Number(row.calorias)*10);summary.refeicoes_confirmadas++;byDate.set(row.data,summary);
+        });return [...byDate.values()].map(row=>({...row,calorias:row.calorias/10}));
     };
     const api = {
         auth: {
-            getUser: async () => ({ data: { user: scenario === 'guest' || location.pathname.endsWith('/entrar.html') ? null : user }, error: scenario === 'offline' ? new Error('Falha de rede simulada') : null }),
+            getUser: async () => {
+                if (scenario?.startsWith('session-') && location.pathname.endsWith('/landing.html')) {
+                    if (scenario.includes('stalled')) await new Promise(() => {});
+                    else await new Promise(resolve => setTimeout(resolve, 8000));
+                }
+                return { data: { user: scenario === 'guest' || location.pathname.endsWith('/entrar.html') ? null : user }, error: scenario === 'offline' ? new Error('Falha de rede simulada') : null };
+            },
             getSession: async () => ({ data: { session: scenario === 'guest' || location.pathname.endsWith('/entrar.html') ? null : { user, access_token: 'fixture-not-a-real-token' } }, error: null }),
             onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
             signInWithPassword: async () => ({ data: { user }, error: null }), signUp: async () => ({ data: { session: null }, error: null }),
@@ -78,9 +121,19 @@
                     if (scenario === 'workout-load-failure' && table === 'treinos_semanais') return Promise.resolve({ data: null, error: new Error('Falha de leitura simulada') }).then(resolve);
                     if (scenario === 'workout-failure' && table === 'treinos_semanais' && payload) return Promise.resolve({ data: null, error: new Error('Falha de gravação simulada') }).then(resolve);
                     if (scenario === 'meal-load-failure' && ['refeicoes_calorias','calorias_diarias'].includes(table)) return Promise.resolve({data:null,error:new Error('Leitura simulada indisponível')}).then(resolve);
-                    let data = table === 'profiles' ? [profile] : table === 'metricas_diarias' ? rows : table === 'treinos_semanais' ? workouts : table === 'refeicoes_calorias' ? meals : table === 'calorias_diarias' ? mealTotals() : [];
+                    let data = table === 'profiles' ? [profile] : table === 'metricas_diarias' ? rows : table === 'treinos_semanais' ? workouts : table === 'refeicoes_calorias' ? meals : table === 'calorias_diarias' ? mealTotals() : table === 'atividades' ? activities : table === 'atividade_pontos' ? activityPoints : [];
                     if (payload && table === 'profiles') Object.assign(profile, payload);
                     data = data.filter(row => filters.every(filter => filter(row)));
+                    if (payload && table === 'atividades' && operation === 'insert') {
+                        const row={...payload,id:crypto.randomUUID(),status:'em_andamento',duracao_segundos:0,distancia_metros:0,ritmo_medio_seg_km:null};
+                        activities.push(row);data=[row];persistActivities();
+                        if(scenario==='activity-start-lost') return Promise.resolve({data:null,error:new Error('Resposta de início perdida após gravar')}).then(resolve);
+                    }
+                    if (payload && table === 'atividade_pontos') {
+                        if(scenario==='activity-points-failure' && ++activityPointAttempts===1)return Promise.resolve({data:null,error:new Error('Falha de lote simulada')}).then(resolve);
+                        for(const point of payload)if(!activityPoints.some(p=>p.atividade_id===point.atividade_id&&p.registrado_em===point.registrado_em))activityPoints.push({...point});
+                        data=[];persistActivities();
+                    }
                     if (payload && table === 'treinos_semanais') {
                         if (operation === 'update') {
                             if (scenario === 'workout-conflict') data = [];
@@ -92,6 +145,7 @@
                         sessionStorage.setItem(planKey, JSON.stringify(workouts));
                     }
                     if (payload && table === 'metricas_diarias') {
+                        if (scenario === 'sleep-failure' && Object.hasOwn(payload, 'horas_sono')) return Promise.resolve({data:null,error:new Error('Falha de sono simulada')}).then(resolve);
                         if (scenario === 'water-failure' && Object.hasOwn(payload, 'agua_ml')) return Promise.resolve({ data: null, error: new Error('Falha de escrita simulada') }).then(resolve);
                         if (operation === 'update') {
                             // O filtro CAS precisa ser aplicado ANTES da alteração, como no banco.
@@ -110,6 +164,8 @@
                     }
                     if (sorting) data.sort((a, b) => String(a[sorting[0]]).localeCompare(String(b[sorting[0]])) * (sorting[1] ? 1 : -1));
                     if (sliceRange) data=data.slice(sliceRange[0],sliceRange[1]+1);
+                    // Como o PostgREST: o mesmo instante pode voltar com offset, não com "Z".
+                    if (table === 'atividades') data=data.map(row=>({...row,inicio:new Date(row.inicio).toISOString().replace('Z','+00:00')}));
                     return Promise.resolve({ data: single ? data[0] || null : data, error: null }).then(resolve);
                 }
             };
@@ -117,6 +173,22 @@
         },
         rpc: (name, payload) => {
             const result = async () => {
+                if (name === 'finish_activity') {
+                    const item=activities.find(row=>row.id===payload.p_atividade_id&&row.user_id===user.id);
+                    if(!item)return {data:null,error:new Error('Atividade fictícia não encontrada')};
+                    const completed=item.status==='concluida';
+                    if(!completed) {
+                        const seconds=Math.floor((Date.parse(payload.p_fim)-Date.parse(item.inicio))/1000),distance=payload.p_distancia_metros;
+                        const parts=new Intl.DateTimeFormat('en-CA',{timeZone:profile.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(item.inicio));
+                        const part=type=>parts.find(p=>p.type===type).value,date=`${part('year')}-${part('month')}-${part('day')}`;
+                        if(seconds<0||seconds>86400||payload.p_data!==date)return {data:null,error:new Error('Duração ou data inválida')};
+                        Object.assign(item,{status:'concluida',fim:payload.p_fim,duracao_segundos:seconds,distancia_metros:distance,ritmo_medio_seg_km:distance>0?seconds*1000/distance:null,credito_data:date,credito_minutos:Math.floor(seconds/60)});
+                        let row=rows.find(r=>r.data===date);if(!row){row={user_id:user.id,data:date,atividade_fisica_minutos:0};rows.push(row);}
+                        row.atividade_fisica_minutos=(row.atividade_fisica_minutos||0)+item.credito_minutos;persistActivities();
+                    }
+                    if(scenario==='activity-finish-lost' && ++activityFinishAttempts===1)return {data:null,error:new Error('Resposta perdida depois de concluir')};
+                    return {data:{activityId:item.id,alreadyCompleted:completed,exerciseMinutesAdded:item.credito_minutos,creditedDate:item.credito_data},error:null};
+                }
                 if (name === 'save_meal') {
                     if (scenario === 'meal-failure') return {data:null,error:new Error('Gravação simulada indisponível')};
                     const previous=mealOperations.get(payload.p_operacao);
@@ -146,7 +218,7 @@
                     sessionStorage.setItem(creditKey, JSON.stringify({ credits: [...workoutCredits], totals: [...workoutTotals] }));
                     return {data:{...credit,alreadyCompleted,exerciseMinutesTotal:row.atividade_fisica_minutos},error:null};
                 }
-                return scenario === 'streak-failure' ? { data: null, error: new Error('RPC simulada indisponível') } : { data: { success: false, goalsMet: 0, currentStreak: 0, longestStreak: 0, progress: {} }, error: null };
+                return scenario === 'streak-failure' ? { data: null, error: new Error('RPC simulada indisponível') } : { data: { success: false, goalsMet: 0, currentStreak: 0, longestStreak: 0, progress: {},ruleVersion:2,goalCount:3 }, error: null };
             };
             const promise=result(); promise.abortSignal=()=>promise; return promise;
         },
@@ -154,6 +226,17 @@
     };
     window.supabase = { createClient: () => api };
     window.addEventListener('DOMContentLoaded', () => {
+        if (scenario?.startsWith('activity-')) {
+            // Nunca pede GPS real: este cenário fica fora do pacote e sem rede no servidor de UI.
+            window.Capacitor = {isNativePlatform:()=>true};
+            window.Health365NativeGPS = simulatedGPS();
+            if (scenario === 'activity-expired') {
+                const clock = document.createElement('button');
+                clock.type = 'button'; clock.textContent = 'TESTE: avançar relógio fictício 25 horas';
+                clock.addEventListener('click', () => { activityClockOffset += 25 * 3600000; clock.disabled = true; });
+                document.querySelector('.activity-controls')?.append(clock);
+            }
+        }
         if (window.Health365Prisma) window.Health365Prisma.request = async (action, payload = {}, signal) => {
             if (scenario === 'offline') throw new Error('Falha de rede simulada');
             if (action === 'status') return { ready: true };

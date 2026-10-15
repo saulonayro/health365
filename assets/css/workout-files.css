@@ -1,0 +1,17 @@
+.workout-files { font-family:"Segoe UI",system-ui,sans-serif; overflow-wrap:anywhere; }
+.workout-files [hidden] { display:none !important; }
+.workout-files label { display:block; font-weight:600; margin:.9rem 0 .4rem; }
+.workout-files :is(input,select,textarea) { display:block; width:100%; min-height:44px; padding:.7rem; border:1px solid var(--ui-border); border-radius:.5rem; background:var(--ui-surface); color:var(--ui-text); font:inherit; min-width:0; }
+.workout-files input[type=file] { overflow-wrap:anywhere; }.workout-files input::file-selector-button { min-height:44px; font:inherit; cursor:pointer; }
+.workout-files textarea { resize:none; min-height:10rem; }
+.workout-files #file-document-table { min-height:15rem; font-family:ui-monospace,monospace; }
+.workout-files #file-original { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.6; }
+.workout-files #file-photo-preview { display:block; max-width:100%; max-height:24rem; object-fit:contain; margin:1rem auto; }
+.workout-files #file-extraction { margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--ui-border); }
+.workout-files summary { cursor:pointer; min-height:44px; padding:.7rem 0; color:var(--ui-accent); }
+.workout-files .file-check { display:flex; align-items:flex-start; gap:.65rem; font-weight:400; line-height:1.6; }
+.workout-files input[type=checkbox] { flex:0 0 24px; width:24px; height:24px; min-height:0; margin-top:.25rem; }
+.workout-files :is(#file-review,.file-downloads) { margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--ui-border); }
+.workout-files h2 { font-size:1.1rem; }.workout-files li { margin-bottom:.6rem; line-height:1.6; }
+.workout-files .workout-button { margin:.5rem .5rem .5rem 0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:600px){.workout-files .workout-button{width:100%;}}

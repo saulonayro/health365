@@ -11,7 +11,7 @@
         if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
         return 'overlay';
       }
-      const more = document.querySelector('.mobile-navigation-more[open]');
+      const more = document.querySelector('.mobile-navigation-more[open],.app-nav-more[open]');
       if (more) { more.open = false; more.querySelector('summary')?.focus(); return 'overlay'; }
       const page = location.pathname.split('/').pop();
       const route = page ? page.replace(/\.html$/, '') + '.html' : '';
@@ -19,7 +19,7 @@
       const editorDay = new URLSearchParams(location.search).get('dia');
       const destination = route === 'treino-editar.html'
         ? `treinos.html${/^[0-6]$/.test(editorDay || '') ? `?dia=${editorDay}` : ''}`
-        : publicPages.includes(route) ? 'landing.html' : 'dashboard.html';
+        : route === 'treinos-arquivos.html' ? 'treinos.html' : publicPages.includes(route) ? 'landing.html' : 'dashboard.html';
       if (canGoBack !== true && (route === 'dashboard.html' || route === 'landing.html' || route === 'index.html' || !route)) return 'root';
       const proceed = () => { if (canGoBack === true) history.back(); else location.assign(destination); };
       const event = new CustomEvent('health365:before-back', { cancelable: true, detail: { proceed } });

@@ -3,25 +3,28 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0f766e">
   <title>Alimentação — Health365</title>
-  <link rel="stylesheet" href="../assets/css/atividade.css"><link rel="stylesheet" href="../assets/css/paleta-profissional.css"><link rel="stylesheet" href="../assets/css/preferences.css"><link rel="stylesheet" href="../assets/css/forms.css"><link rel="stylesheet" href="../assets/css/treinos.css"><link rel="stylesheet" href="../assets/css/alimentacao.css"><link rel="stylesheet" href="../assets/css/responsive.css">
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css"><link rel="stylesheet" href="../assets/css/preferences.css"><link rel="stylesheet" href="../assets/css/forms.css"><link rel="stylesheet" href="../assets/css/auth-fields.css"><link rel="stylesheet" href="../assets/css/treinos.css"><link rel="stylesheet" href="../assets/css/metric-page.css"><link rel="stylesheet" href="../assets/css/alimentacao.css"><link rel="stylesheet" href="../assets/css/responsive.css">
   <link rel="manifest" href="../manifest.json">
   <script src="../assets/vendor/supabase-js.js"></script><script src="../assets/js/core/config.js"></script><script src="../assets/js/core/supabase-client.js"></script><script src="../assets/js/core/data-utils.js"></script><script src="../assets/js/core/preferences.js"></script>
 </head>
-<body>
-  <header class="activity-header"><a class="logo" href="dashboard.html">Health365</a><nav class="nav-menu" aria-label="Páginas do Health365"><a href="dashboard.html">Início</a><a class="active" href="alimentacao.html" aria-current="page">Alimentação</a><a href="historico.html">Histórico</a><a href="prisma.html">Prisma</a><a href="preferencias.html">Configurações</a></nav><div class="user-section"><button class="logout-btn" id="meal-logout" type="button" disabled>Sair</button></div></header>
-  <main class="activity-main workouts-page meals-page">
-    <section class="workout-intro"><div><h1>Alimentação</h1><p>Suas refeições, sem complicar.</p></div></section>
-    <section class="workout-card" aria-labelledby="meal-day-title">
-      <div class="meal-day-controls"><h2 id="meal-day-title">Seu dia</h2><div><label for="meal-selected-date">Dia dos registros</label><input id="meal-selected-date" type="date" min="1900-01-01" disabled></div><button id="meal-reload" type="button" class="workout-button" disabled>Atualizar</button></div>
-      <p class="meal-total"><span>Calorias registradas</span><strong id="meal-total">Aguardando consulta</strong></p>
-      <p class="form-hint">Somente refeições confirmadas. Não é uma meta ou avaliação de saúde.</p>
-      <div class="meal-entry-actions"><button id="meal-open" type="button" class="workout-button workout-button--primary" disabled>Registrar calorias</button><a class="workout-button meal-prisma-link" href="prisma.html?pedido=alimentacao"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg>Estimar com a Prisma</a></div>
-      <p id="meal-load-status" class="form-status" role="status">Carregando sua conta…</p>
-      <button type="button" id="meal-retry" class="workout-button" hidden>Repetir a mesma confirmação</button>
-      <ul id="meal-list" class="meal-list" aria-label="Refeições registradas"></ul>
-      <details id="meal-removed"><summary>Refeições removidas</summary><ul id="meal-removed-list" class="meal-list"></ul><p class="form-hint">Remover retira do total. Você pode restaurar; os registros continuam privados até excluir a conta.</p></details>
-      <div id="meal-remove-confirm" class="meal-confirm" hidden><p id="meal-remove-text"></p><button id="meal-remove-cancel" type="button" class="workout-button">Cancelar</button><button id="meal-remove-yes" type="button" class="workout-button">Confirmar remoção</button></div>
+<body data-metric-page>
+  <header class="metric-page-header">
+    <a class="metric-page-back" href="dashboard.html">← Início</a>
+    <span class="metric-page-brand">Health365</span>
+    <a class="metric-page-settings" href="preferencias.html" aria-label="Configurações"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#settings"></use></svg></a>
+  </header>
+  <main class="metric-page workouts-page meals-page">
+    <h1>Alimentação</h1><p class="metric-page-intro">Suas refeições, sem complicar.</p>
+    <section class="meal-overview" aria-labelledby="meal-day-title">
+      <div class="metric-page-symbol" aria-hidden="true"><svg class="ui-icon"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg></div>
+      <h2 id="meal-day-title">Calorias registradas</h2>
+      <p class="meal-total"><strong id="meal-total" data-pending>Aguardando consulta</strong></p>
+      <p id="meal-period" class="meal-period">Consultando o dia…</p>
+      <p class="form-hint">Total registrado, não uma meta.</p>
+      <div class="meal-entry-actions"><button id="meal-open" type="button" class="workout-button workout-button--primary" disabled>Registrar calorias</button><a class="meal-prisma-link" href="prisma.html?pedido=alimentacao"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg>Estimar com a Prisma</a></div>
+      <details id="meal-options" class="meal-options"><summary>Data e opções</summary><div class="meal-day-controls"><div><label for="meal-selected-date">Dia dos registros</label><input id="meal-selected-date" type="date" min="1900-01-01" disabled></div><button id="meal-reload" type="button" class="workout-button" disabled>Atualizar registros</button></div><button class="workout-button meal-signout" id="meal-logout" type="button" disabled>Sair da conta</button></details>
     </section>
+    <div class="meal-feedback"><p id="meal-load-status" class="form-status" role="status">Carregando sua conta…</p><button type="button" id="meal-retry" class="workout-button" hidden>Repetir a mesma confirmação</button></div>
     <section class="workout-card" aria-labelledby="meal-editor-title" id="meal-editor" hidden>
       <h2 id="meal-editor-title">Registrar refeição</h2>
       <form id="meal-form" data-form-fields novalidate>
@@ -33,7 +36,13 @@
         </fieldset><p data-form-status class="form-status" role="status"></p>
       </form>
     </section>
-    <details class="meal-help"><summary>Como funciona o registro?</summary><p>Registre manualmente ou estime com a Prisma. Na conversa, confira alimentos, preparo e gramas. O catálogo inicial tem quatro preparações USDA; fotos ainda não são aceitas. O resultado fica em uma prévia, não no seu total, até você confirmar.</p><p>Calorias não definem sozinhas a qualidade da alimentação. A estimativa não substitui nutricionista ou médico. Zero informado é diferente de não haver registro. Os registros antigos de refeições saudáveis continuam preservados.</p><p>Se uma confirmação falhar, seu rascunho será mantido. Repetir a mesma confirmação não duplica a refeição; Atualizar consulta o resultado salvo.</p></details>
+    <section class="meal-records" aria-labelledby="meal-records-title">
+      <div class="meal-records-heading"><h2 id="meal-records-title">Refeições do dia</h2><span id="meal-count"></span></div>
+      <ul id="meal-list" class="meal-list" aria-label="Refeições registradas"></ul>
+      <details id="meal-removed" hidden><summary>Refeições removidas</summary><ul id="meal-removed-list" class="meal-list"></ul><p class="form-hint">Remover retira do total. Você pode restaurar; os registros continuam privados até excluir a conta.</p></details>
+      <div id="meal-remove-confirm" class="meal-confirm" hidden><p id="meal-remove-text"></p><button id="meal-remove-cancel" type="button" class="workout-button">Cancelar</button><button id="meal-remove-yes" type="button" class="workout-button">Confirmar remoção</button></div>
+    </section>
+    <details class="meal-help"><summary>Como funciona o registro?</summary><p>Registre manualmente ou estime com a Prisma. Na conversa, confira alimentos, preparo, gramas e fontes do catálogo. Fotos ainda não são aceitas. O resultado fica em uma prévia, não no seu total, até você confirmar.</p><p>Calorias não definem sozinhas a qualidade da alimentação. A estimativa não substitui nutricionista ou médico. Zero informado é diferente de não haver registro. Os registros antigos de refeições saudáveis continuam preservados.</p><p>Se uma confirmação falhar, seu rascunho será mantido. Repetir a mesma confirmação não duplica a refeição; Atualizar registros consulta o resultado salvo.</p></details>
   </main>
   <script src="../assets/js/core/icons.js"></script><script src="../assets/js/core/auth-fields.js"></script><script type="module" src="../assets/js/pages/alimentacao.js"></script><script src="../assets/js/features/engagement.js"></script><script src="../assets/js/core/horizontal-nav-scroll.js"></script><script src="../assets/js/core/app.js"></script>
 </body></html>

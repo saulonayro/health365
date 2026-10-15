@@ -1,0 +1,30 @@
+/* Reusa os tokens de preferências e a meia-lua SVG da identidade do Health. */
+.sleep-page .sleep-focus { max-width:none; margin:0; padding:2rem 1.5rem 1rem; text-align:center; border-radius:1rem; box-shadow:none; }
+.sleep-focus h2 { font-size:1rem; font-weight:600; color:var(--ui-muted); margin:0; }
+.sleep-focus .sleep-clock { margin:.65rem 0 .5rem; font-size:clamp(2.25rem,9vw,3.5rem); line-height:1.2; letter-spacing:-.04em; font-weight:650; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.sleep-focus #sleep-detail { color:var(--ui-muted); font-size:.9rem; line-height:1.6; margin:.5rem auto 1.2rem; max-width:32rem; }
+.sleep-primary-actions button { width:min(100%,320px); margin:0 !important; min-height:50px; }
+.sleep-focus button.sleep-secondary, .sleep-poll button { background:var(--ui-surface); color:var(--ui-accent); }
+.sleep-focus .settings-status { font-size:.85rem; line-height:1.6; margin:.6rem 0; }
+/* Os avisos ficam depois da ação: crescer não desloca o botão do temporizador. */
+.sleep-focus .settings-status:empty { display:none; }
+.sleep-options { text-align:left; margin-top:1.3rem; border-top:1px solid var(--ui-border); }
+.sleep-options summary, .sleep-about summary, #sleep-manual-form summary { cursor:pointer; min-height:44px; padding:.85rem 0; color:var(--ui-muted); }
+.sleep-options p, .sleep-about p, .sleep-poll p { color:var(--ui-muted); font-size:.9rem; line-height:1.65; }
+.sleep-options .sleep-controls { display:grid; grid-template-columns:1fr; gap:.8rem; }.sleep-test-label { font-size:.85rem; }
+.sleep-poll { margin-top:1.2rem; border-top:1px solid var(--ui-border); padding-top:1rem; }.sleep-poll h3 { font-size:1rem; margin:0; }
+.sleep-record { margin:1.5rem 0; padding:1.25rem 0; border-block:1px solid var(--ui-border); }
+.sleep-record-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.9rem; }
+.sleep-record h2 { margin:0; font-size:1rem; }.sleep-record-heading p { margin:.3rem 0 0; font-size:.85rem; color:var(--ui-muted); }.sleep-record-heading strong { font-size:1.6rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sleep-page button { font:inherit; cursor:pointer; min-height:44px; border-radius:.5rem; border:1px solid var(--ui-border); padding:.65rem 1rem; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.sleep-record button { background:var(--ui-surface); color:var(--ui-text); }
+.sleep-record #sleep-manual-open { width:100%; color:var(--ui-accent); }
+.sleep-page button:hover, .sleep-page-header a:hover { filter:brightness(.94); }.sleep-page button:active { filter:brightness(.87); }.sleep-page button:disabled { opacity:.6; cursor:not-allowed; }
+.sleep-page-status { font-size:.85rem; line-height:1.6; color:var(--ui-muted); }.sleep-page-status:empty { display:none; }
+.sleep-page [hidden] { display:none !important; /* O atributo hidden é o dono dos estados recolhidos. */ }
+#sleep-manual-form fieldset { border:0; padding:1.2rem 0 0; margin:0; min-width:0; }#sleep-manual-form legend { font-weight:650; padding:0; }
+#sleep-manual-form label { display:block; margin:.8rem 0; }#sleep-manual-form input { display:block; box-sizing:border-box; width:100%; min-height:44px; border:1px solid var(--ui-border); border-radius:.5rem; padding:.7rem; color:var(--ui-text); background:var(--ui-surface); font:inherit; margin-top:.4rem; }
+.sleep-field-hint { color:var(--ui-muted); font-size:.85rem; }.sleep-manual-actions { display:flex; flex-wrap:wrap; gap:.7rem; }.sleep-manual-actions button { flex:1 1 10rem; }.sleep-manual-actions button[type=submit] { background:var(--ui-accent); color:var(--ui-on-accent); }
+.sleep-about { margin-top:1rem; }.sleep-history-link { display:inline-flex; align-items:center; min-height:44px; color:var(--ui-accent); text-decoration:none; margin-top:.5rem; }
+@media(max-width:480px) { .sleep-page .sleep-focus { padding:1.6rem 1rem .6rem; } }
+html[data-text-scale="2"] .sleep-record-heading { align-items:flex-start; flex-direction:column; }

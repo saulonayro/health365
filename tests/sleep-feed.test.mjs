@@ -99,7 +99,7 @@ test('Perfil atualiza sono de hoje automaticamente, sem retroceder água nem ace
 
 test('consulta inicial atrasada do Perfil não substitui sono recém-confirmado', async () => {
   let release;
-  const h = harness('perfil', () => new Promise(resolve => { release = resolve; }));
+  const h = harness('perfil', q => q.table==='metricas_diarias'?new Promise(resolve => { release = resolve; }):{data:[],error:null});
   h.load('assets/js/pages/perfil.js');
   h.context.Health365Auth.requireProfile = async () => ({ user: { id: 'user-a', email: 'test@example.invalid' }, profile: { id: 'user-a', nome: 'Teste' } });
   const pending = h.context.carregarPerfil(); await flush();
@@ -131,16 +131,16 @@ test('resumo semanal descarta consulta anterior à atualização automática', a
   assert.equal(h.elements.get('weeklySleep').textContent, '8.5h');
 });
 
-test('controles de sono pertencem somente ao Início junto às métricas; Sobre foi removida', () => {
+test('controles de sono ficam na página dedicada, acessível pelo Início; Sobre segue removida', () => {
   const pages = readdirSync(new URL('../pages/', import.meta.url)).filter(file => file.endsWith('.html'));
   for (const page of pages) {
     const html = read(`pages/${page}`);
     assert.doesNotMatch(html, /href=["'][^"']*sobre\.html/);
-    assert.equal(html.includes('id="sleep-panel"'), page === 'dashboard.html', page);
+    assert.equal(html.includes('id="sleep-panel"'), page === 'sono.html', page);
   }
   const html = read('pages/dashboard.html');
-  assert.ok(html.indexOf('id="sleep-panel"') < html.indexOf('class="actions-section"'));
-  assert.ok(html.indexOf('id="sleep-panel"') > html.indexOf('class="metrics-section"'));
+  assert.match(html,/class="metric-card sleep-metric-card" href="sono.html"/);
+  assert.doesNotMatch(html,/id="sleep-panel"/);
   assert.equal(existsSync(new URL('../pages/sobre.html', import.meta.url)), false);
   assert.doesNotMatch(read('sw.js'), /pages\/sobre\.html/);
   assert.match(read('assets/js/core/preferences.js'), /import\('\.\.\/features\/sleep-mode\.js'\)/);

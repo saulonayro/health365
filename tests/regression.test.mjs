@@ -72,7 +72,7 @@ test('médias numéricas não concatenam strings e preservam zero', () => {
     assert.equal(d.dayScore({horas_sono:8,refeicoes_saudaveis:4,refeicoes_total:4,atividade_fisica_minutos:30,agua_ml:2450}, {}), 100);
     assert.equal(d.dayScore({}, {}), 0);
 });
-for (const [type, value, quality, total] of [['sono', 0, 0, 0], ['sono', 7.5, 5, 0], ['alimentacao', 0, 0, 0], ['alimentacao', 6, 0, 8], ['exercicio', 0, 0, 0], ['agua', 0, 0, 0]]) {
+for (const [type, value, quality, total] of [['sono', 0, 0, 0], ['sono', 7.5, 5, 0], ['exercicio', 0, 0, 0], ['agua', 0, 0, 0]]) {
     test(`métrica válida ${type}=${value}`, () => assert.doesNotThrow(() => harness().context.Health365Data.metricPayload(type, value, quality, total)));
 }
 for (const args of [['sono', 25, 3, 0], ['sono', 8, 6, 0], ['sono', 7.55, 3, 0], ['alimentacao', 5, 0, 4], ['alimentacao', 1.5, 0, 4], ['exercicio', -1], ['agua', 15001], ['outra', 5], ['exercicio', '']]) {
@@ -332,15 +332,16 @@ test('troca de avatar sem linha atualizada não exibe sucesso', async () => {
 test('atividade preserva pontos e finalização para retry, usando só RPC atômica para crédito', async () => {
     let gps, pointWrites = 0, finishes = 0;
     const h = harness('atividade', q => {
-        if (q.table === 'profiles') return { data: { perfil_completo: true }, error: null };
-        if (q.table === 'atividades') return { data: q.steps.some(s => s[0] === 'insert') ? { id: 'activity-1' } : [], error: null };
+        if (q.table === 'profiles') return { data: { perfil_completo: true, timezone: 'UTC' }, error: null };
+        if (q.table === 'atividades') return { data: q.steps.some(s => s[0] === 'insert') ? { id: 'activity-1', user_id:'user-a' } : [], error: null };
         if (q.table === 'atividade_pontos') return { data: null, error: ++pointWrites === 1 ? new Error('offline') : null };
-        if (q.rpc === 'finish_activity') return ++finishes === 1 ? { data: null, error: new Error('timeout') } : { data: { activityId: 'activity-1', alreadyCompleted: true }, error: null };
+        if (q.rpc === 'finish_activity') return ++finishes === 1 ? { data: null, error: new Error('timeout') } : { data: { activityId: 'activity-1', alreadyCompleted: true,exerciseMinutesAdded:0,creditedDate:q.payload.p_data }, error: null };
         return { data: null, error: null };
     });
     h.context.navigator.geolocation = { watchPosition: fn => { gps = fn; return 1; }, clearWatch() {} };
     h.context.streakSync = async () => ({});
-    h.load('assets/js/pages/atividade.js'); await h.ready();
+    h.elements.get('activityType').value = 'caminhada';
+    h.load('assets/js/features/activity-core.js'); h.load('assets/js/pages/atividade.js'); await h.ready();
     await h.elements.get('startActivity').events.get('click')();
     gps({ timestamp: Date.now(), coords: { latitude: -23, longitude: -46, accuracy: 10, altitude: null, speed: null } });
     const stop = h.elements.get('stopActivity').events.get('click');
@@ -351,7 +352,7 @@ test('atividade preserva pontos e finalização para retry, usando só RPC atôm
     assert.equal(h.calls.some(q => q.table === 'metricas_diarias'), false);
     const requests = h.calls.filter(q => q.rpc === 'finish_activity');
     assert.equal(requests[0].payload.p_fim, requests[1].payload.p_fim);
-    assert.equal(h.notices.filter(n => n[0] === 'success').length, 1);
+    assert.match(h.elements.get('activityMessage').textContent, /Atividade confirmada/);
 });
 
 function browserPushHarness(resolver) {

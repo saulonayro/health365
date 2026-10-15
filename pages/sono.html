@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sono — Health365</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/auth-fields.css">
+  <link rel="stylesheet" href="../assets/css/metric-page.css">
+  <link rel="stylesheet" href="../assets/css/sono.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/vendor/supabase-js.js"></script>
+  <script src="../assets/js/core/config.js"></script>
+  <script src="../assets/js/core/supabase-client.js"></script>
+  <script src="../assets/js/core/data-utils.js"></script>
+  <script src="../assets/js/core/preferences.js"></script>
+</head>
+<body data-sleep-page data-metric-page>
+  <header class="sleep-page-header metric-page-header">
+    <a class="metric-page-back" href="dashboard.html">← Início</a>
+    <span class="metric-page-brand">Health365</span>
+    <a class="metric-page-settings" href="preferencias.html" aria-label="Configurações"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#settings"></use></svg></a>
+  </header>
+  <main class="sleep-page metric-page">
+    <h1>Sono</h1>
+    <p class="sleep-page-intro metric-page-intro">Um espaço para o seu descanso.</p>
+    <section id="sleep-panel" class="sleep-panel sleep-focus" aria-labelledby="sleep-phase">
+      <div class="sleep-moon metric-page-symbol" aria-hidden="true"><svg class="ui-icon"><use href="../assets/icons/ui-icons.svg#moon"></use></svg></div>
+      <h2 id="sleep-phase">Pronto para descansar?</h2>
+      <p id="sleep-clock" class="sleep-clock" data-clock="digital" aria-live="off">00:00:00</p>
+      <p id="sleep-detail">Ative ao deitar. Encerre quando acordar.</p>
+      <div class="sleep-primary-actions">
+        <button type="button" id="sleep-start" disabled>Começar descanso</button>
+        <button type="button" id="sleep-stop" disabled hidden>Encerrar descanso</button>
+      </div>
+      <p id="sleep-status" class="settings-status" role="status"></p>
+      <p id="sleep-sync-status" class="settings-status" role="status"></p>
+      <button type="button" id="sleep-sync" class="sleep-secondary" hidden>Sincronizar sono</button>
+      <details class="sleep-options">
+        <summary>Meta e opções do descanso</summary>
+        <div class="sleep-controls">
+          <label for="sleep-hours">Meta em horas<input id="sleep-hours" type="number" min="0.1" max="24" step="0.1" value="8"></label>
+          <label class="sleep-test-label"><input id="sleep-test" type="checkbox"> Teste de 10 segundos, sem registrar horas</label>
+        </div>
+        <button type="button" id="sleep-notify" class="sleep-secondary" disabled>Ativar aviso da meta</button>
+        <p>O tema fica noturno durante o descanso. A meta não interrompe o contador; o aviso no aparelho depende da permissão de notificações.</p>
+      </details>
+      <div id="sleep-poll" class="sleep-poll" hidden>
+        <h3>Como acordou?</h3><p>Opcional. Esta resposta não calcula a qualidade do seu sono.</p>
+        <div><button type="button" data-feeling="Disposto">Disposto</button><button type="button" data-feeling="Mais ou menos">Mais ou menos</button><button type="button" data-feeling="Cansado">Cansado</button><button type="button" data-feeling="">Pular</button></div>
+      </div>
+    </section>
+    <section class="sleep-record" aria-labelledby="sleep-record-title">
+      <div class="sleep-record-heading"><div><h2 id="sleep-record-title">Seu registro de hoje</h2><p id="sleep-record-date">Consultando…</p></div><strong id="sleep-record-hours">--</strong></div>
+      <button type="button" id="sleep-manual-open" disabled>Registrar horas manualmente</button>
+      <p id="sleep-page-status" class="sleep-page-status" role="status">Consultando seu registro…</p>
+      <button type="button" id="sleep-record-refresh" hidden>Atualizar registro</button>
+      <div id="sleep-manual-editor" hidden>
+        <form id="sleep-manual-form" data-form-fields novalidate>
+          <fieldset><legend>Registro manual de hoje</legend>
+            <label for="sleep-manual-hours">Horas de sono<input id="sleep-manual-hours" type="number" min="0" max="24" step="0.1" inputmode="decimal" value="0" required></label>
+            <p class="sleep-field-hint">Corrige o total do dia, sem somar ao temporizador.</p>
+            <details><summary>Qualidade percebida (opcional)</summary><label for="sleep-manual-quality">De 1 a 5; use 0 para não informar<input id="sleep-manual-quality" type="number" min="0" max="5" step="1" value="0"></label></details>
+          </fieldset>
+          <div class="sleep-manual-actions"><button type="submit">Salvar horas</button><button type="button" id="sleep-manual-cancel">Cancelar</button></div>
+          <p data-form-status role="status"></p>
+        </form>
+      </div>
+    </section>
+    <details class="sleep-about"><summary>Como o tempo é registrado?</summary><p>O contador mede o tempo em que você deixa o modo ligado — não detecta sono. O registro automático atualiza apenas as horas, no dia da ativação, e pode substituir o total anterior desse dia.</p><p>Você pode navegar pelo Health. Com o aplicativo fechado, o tempo é recuperado e sincronizado ao reabrir; não há garantia de envio ao banco enquanto o app está fechado. Uma sessão de teste não grava horas.</p></details>
+    <a class="sleep-history-link" href="historico.html">Consultar meu histórico →</a>
+  </main>
+  <script src="../assets/js/core/icons.js"></script>
+  <script src="../assets/js/core/auth-fields.js"></script>
+  <script src="../assets/js/mobile/local-notifications.js"></script>
+  <script src="../assets/js/features/streak.js"></script>
+  <script type="module" src="../assets/js/pages/sono.js"></script>
+  <script src="../assets/js/core/app.js"></script>
+</body>
+</html>

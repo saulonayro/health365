@@ -21,7 +21,7 @@
     );
 
     window.Health365Recovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
-    const privatePages = ['dashboard.html', 'perfil.html', 'historico.html', 'relatorios.html', 'atividade.html', 'treinos.html', 'treino-editar.html', 'alimentacao.html', 'onboarding.html', 'prisma.html'];
+    const privatePages = ['dashboard.html', 'sono.html', 'perfil.html', 'historico.html', 'relatorios.html', 'atividade.html', 'treinos.html', 'treino-editar.html', 'treinos-arquivos.html', 'alimentacao.html', 'onboarding.html', 'prisma.html'];
     // Cloudflare Pages redireciona .html para a mesma rota sem extensão.
     const route = window.location.pathname.split('/').pop().replace(/\.html$/, '') + '.html';
     const privatePage = privatePages.includes(route);

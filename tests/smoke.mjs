@@ -81,7 +81,7 @@ for (const folder of ['core', 'auth', 'features', 'pages']) {
   for (const file of readdirSync(resolve(root, 'assets/js', folder)).filter(file => file.endsWith('.js'))) {
     const source = readFileSync(resolve(root, 'assets/js', folder, file), 'utf8');
     // As camadas de sono, treinos e alimentação usam módulos ES reais.
-    if (['sleep-mode.js', 'sleep-engine.js', 'sleep-sync.js', 'exercise-sync.js', 'workout-plans.js', 'workout-models.js', 'workout-chat.js', 'workout-routes.js', 'workout-session.js', 'workout-session-ui.js', 'treinos.js', 'treino-editar.js', 'nutrition-catalog.js', 'nutrition-data.js', 'nutrition-knowledge.js', 'nutrition-chat.js', 'calorie-meals.js', 'alimentacao.js'].includes(file)) {
+    if (['workout-file-draft.js', 'sono.js', 'sleep-mode.js', 'sleep-engine.js', 'sleep-sync.js', 'exercise-sync.js', 'workout-plans.js', 'workout-models.js', 'workout-chat.js', 'workout-routes.js', 'workout-session.js', 'workout-session-ui.js', 'treinos.js', 'treino-editar.js', 'nutrition-catalog.js', 'nutrition-data.js', 'nutrition-knowledge.js', 'nutrition-chat.js', 'calorie-meals.js', 'alimentacao.js'].includes(file)) {
       const { transformSync } = await import('esbuild');
       transformSync(source, { loader: 'js', format: 'esm', sourcefile: file });
     } else new Script(source, { filename: file });

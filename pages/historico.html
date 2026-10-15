@@ -42,6 +42,7 @@
             <p>Analise seu progresso ao longo do tempo</p>
             
             <div class="filtros">
+                <label for="filtroPeriodo">Período do histórico</label>
                 <select id="filtroPeriodo" onchange="carregarHistorico()">
                     <option value="7">Últimos 7 dias</option>
                     <option value="14">Últimas 2 semanas</option>
@@ -66,9 +67,9 @@
                 <div class="estatistica-card">
                     <div class="estatistica-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg></div>
                     <div class="estatistica-info">
-                        <h3>Alimentação</h3>
+                        <h3>Calorias · média diária</h3>
                         <p class="estatistica-valor" id="mediaAlimentacao">--</p>
-                        <p class="estatistica-desc">% saudável</p>
+                        <p class="estatistica-desc">dias com registro calórico · sem meta</p>
                     </div>
                 </div>
                 
@@ -95,16 +96,20 @@
      
         <section class="tabela-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#clipboard"></use></svg>Registros Diários</h2>
-            <div class="tabela-container">
+            <p id="history-load-status" role="status"></p>
+            <button type="button" class="metric-schedule-link" onclick="carregarHistorico()">Atualizar registros</button>
+            <p>Calorias não entram nas estrelas ou na sequência. O progresso considera apenas sono, exercício e água; não é uma avaliação de saúde. Os registros percentuais antigos foram preservados, sem conversão em calorias.</p>
+            <p id="history-table-help" class="history-table-help">Deslize a tabela para ver todas as colunas. Pelo teclado, foque a tabela e use as setas.</p>
+            <div class="tabela-container" tabindex="0" role="region" aria-label="Tabela de registros diários" aria-describedby="history-table-help">
                 <table id="tabelaHistorico">
                     <thead>
                         <tr>
                             <th>Data</th>
                             <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg> Sono</th>
-                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg> Alimentação</th>
+                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg> Calorias registradas</th>
                             <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg> Exercício</th>
                             <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#drop"></use></svg> Água</th>
-                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#star"></use></svg> Qualidade</th>
+                            <th><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#star"></use></svg> Progresso das metas</th>
                         </tr>
                     </thead>
                     <tbody id="tabelaCorpo">

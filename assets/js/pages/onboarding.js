@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 const profileFields = {
     nome: 'nomeCompleto', data_nascimento: 'dataNascimento', genero: 'genero', altura: 'altura', peso: 'peso',
-    meta_sono: 'metaSono', meta_alimentacao: 'metaAlimentacao', meta_exercicio_minutos: 'metaExercicio',
+    meta_sono: 'metaSono', meta_exercicio_minutos: 'metaExercicio',
     meta_agua_ml: 'metaAgua', tipo_sanguineo: 'tipoSanguineo', cidade: 'cidade', bio: 'bio'
 };
 

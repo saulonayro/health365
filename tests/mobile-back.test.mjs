@@ -22,6 +22,12 @@ test('Voltar fecha Mais e retorna foco sem sair da página', () => {
   const {dom,w,backs}=setup(); w.document.body.innerHTML='<details class="mobile-navigation-more" open><summary>Mais</summary></details>';
   assert.equal(w.Health365Navigation.back(true),'overlay'); assert.equal(w.document.querySelector('details').open,false); assert.equal(w.document.activeElement.tagName,'SUMMARY'); assert.equal(backs(),0); dom.window.close();
 });
+
+test('Voltar também fecha o menu do cabeçalho em tablets, sem navegar',()=>{
+  const {dom,w,backs}=setup();w.document.body.innerHTML='<details class="app-nav-more" open><summary>Mais</summary></details>';
+  assert.equal(w.Health365Navigation.back(true),'overlay');assert.equal(w.document.querySelector('details').open,false);
+  assert.equal(w.document.activeElement.tagName,'SUMMARY');assert.equal(backs(),0);dom.window.close();
+});
 test('formulário protegido pode adiar Voltar e continuar sem perder os valores', () => {
   const {dom,w,backs}=setup(); let resume;
   w.addEventListener('health365:before-back',event=>{event.preventDefault();resume=event.detail.proceed;});

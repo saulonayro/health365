@@ -31,7 +31,7 @@ export function NutritionRequest({ chat }) {
         {items.length > 1 ? <IconButton label={`Remover alimento ${index + 1}`} onClick={() => { setItems(current => current.filter(row => row.id !== item.id)); setChecked(false); setError(''); addButton.current?.focus(); }}><Trash2 size={18}/></IconButton> : null}
       </fieldset>)}
       <button ref={addButton} type="button" className="prisma-tool-option" disabled={items.length >= 30} onClick={() => { setItems(current => [...current, { id: Math.max(...current.map(item => item.id)) + 1, foodId: '', grams: '' }]); setChecked(false); }}><Plus size={18} aria-hidden="true"/>Adicionar alimento</button>
-      <details><summary>O que consigo calcular e quais são os limites?</summary><p>{NUTRITION_CATALOG.length} alimentos e preparações em {NUTRITION_GROUPS.length} grupos, do snapshot USDA SR Legacy publicado em 2018 e conferido em 11/10/2026. Combine ingredientes para café da manhã, almoço, lanche ou jantar. Para receitas, informe os ingredientes da porção consumida — não os de toda a panela.</p><p>Confira molhos, óleo, açúcar e acompanhamentos. Se algum ingrediente, marca ou preparo não corresponder, o total ficará incompleto: use o registro manual com fonte apropriada. Não uso um valor genérico como se fosse sua pizza, feijoada ou lasanha. Fotos ainda não são aceitas.</p><p>Valores por 100 g × porção ÷ 100. Cálculo local, sem envio à Groq. Não é análise exata, dieta ou garantia sobre alergênicos. Procure nutricionista ou médico para necessidades individuais.</p></details>
+      <details><summary>O que consigo calcular e quais são os limites?</summary><p>{NUTRITION_CATALOG.length} alimentos e preparações em {NUTRITION_GROUPS.length} grupos, do snapshot USDA SR Legacy publicado em 2018 e conferido em 15/10/2026. Combine ingredientes para café da manhã, almoço, lanche ou jantar. Para receitas, informe os ingredientes da porção consumida — não os de toda a panela.</p><p>Confira molhos, óleo, açúcar e acompanhamentos. Se algum ingrediente, marca ou preparo não corresponder, o total ficará incompleto: use o registro manual com fonte apropriada. Não uso um valor genérico como se fosse sua pizza, feijoada ou lasanha. Fotos ainda não são aceitas.</p><p>Valores por 100 g × porção ÷ 100. Cálculo local, sem envio à Groq. Não é análise exata, dieta ou garantia sobre alergênicos. Procure nutricionista ou médico para necessidades individuais.</p></details>
       <label className="prisma-workout-consent" htmlFor="nutrition-checked"><input id="nutrition-checked" type="checkbox" required checked={checked} onChange={e => { setChecked(e.target.checked); window.Health365FormFields?.fieldError(e.target, ''); }}/><span>Conferi os preparos e ingredientes; entendo que o resultado é uma estimativa.</span></label>
       <p className="prisma-form-error" role="alert">{error}</p>
       <button type="submit" className="prisma-primary">Calcular estimativa</button><p className="text-muted">Calcular não salva uma refeição.</p>
@@ -39,7 +39,7 @@ export function NutritionRequest({ chat }) {
   </Modal>;
 }
 
-export function NutritionEstimate({ items, owner }) {
+export function NutritionEstimate({ items, owner, conversational=false }) {
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const estimate = estimateNutrition(items);
   async function review() {
@@ -54,8 +54,8 @@ export function NutritionEstimate({ items, owner }) {
     <h3><Utensils size={20} aria-hidden="true"/>Seu prato · estimativa</h3>
     <ul className="prisma-nutrition-results">{estimate.rows.map((row, i) => <li key={i}><strong>{row.entry.nome}</strong><span>{fmt(row.grams)} g · {fmt(row.kcal)} kcal</span><a href={row.entry.sourceUrl} target="_blank" rel="noopener noreferrer">Fonte USDA · {row.entry.id}</a></li>)}</ul>
     <details><summary>Outras informações estimadas</summary><p>Proteínas: {fmt(estimate.totals.protein)} g · carboidratos: {fmt(estimate.totals.carbs)} g · gorduras: {fmt(estimate.totals.fat)} g. Educativas; não são metas.</p></details>
-    <p>Nada foi salvo. Só calorias entram no registro, depois que você revisar e confirmar.</p>
-    <button type="button" className="prisma-primary" disabled={busy} onClick={review}>{busy ? 'Abrindo rascunho…' : 'Revisar e registrar calorias'}</button>
+    <p>{conversational?'Prévia desta etapa da conversa. Alterações ainda precisam de confirmação.':'Nada foi salvo. Só calorias entram no registro, depois que você revisar e confirmar.'}</p>
+    {!conversational?<button type="button" className="prisma-primary" disabled={busy} onClick={review}>{busy ? 'Abrindo rascunho…' : 'Revisar e registrar calorias'}</button>:null}
     <p role="alert" className="prisma-form-error">{error}</p>
   </section>;
 }

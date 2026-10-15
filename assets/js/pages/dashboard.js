@@ -11,6 +11,29 @@ let sleepIsActive = null;
 let sleepRevision = 0;
 let confirmedSleepRow = null;
 let weeklyRequest = 0;
+let nutritionToday = null;
+let nutritionUnavailable = false;
+let nutritionLoading = true;
+let nutritionRequest = 0;
+async function refreshNutrition() {
+    if (!userProfile) return;
+    const owner=userProfile.id,date=Health365Date.profileDate(userProfile),request=++nutritionRequest;
+    nutritionLoading=true;updateDashboard();
+    try {
+        const rows=await Health365Data.nutrition(supabaseClient,owner,date,date);
+        if(request!==nutritionRequest || userProfile?.id!==owner || date!==Health365Date.profileDate(userProfile))return;
+        nutritionToday=rows[0]||null;nutritionUnavailable=false;
+    } catch {
+        if(request!==nutritionRequest || userProfile?.id!==owner)return;
+        nutritionToday=null;nutritionUnavailable=true;
+    }
+    nutritionLoading=false;updateDashboard();
+}
+window.addEventListener('health365:calories-saved',event=>{
+    if(event.detail?.owner===userProfile?.id){void refreshNutrition();void updateWeeklySummary();}
+});
+// Links antigos e avisos de versões anteriores continuam levando ao sono.
+if (window.location.hash === '#sleep-panel') window.location.replace('sono.html');
 
 document.addEventListener('DOMContentLoaded', function() {
     updateDate();
@@ -24,6 +47,7 @@ document.addEventListener('DOMContentLoaded', function() {
         confirmedSleepRow = null;
         weeklyRequest++;
         metricasHoje = null;
+        nutritionToday=null;nutritionRequest++;nutritionUnavailable=true;nutritionLoading=false;
         waterUndo = null;
         loadingData = true;
         updateWaterControls();
@@ -85,10 +109,10 @@ function handleQuickAction(action) {
             window.location.href = 'atividade.html';
             break;
         case 'sono':
-            openMetricModal('sono');
+            window.location.href = 'sono.html';
             break;
         case 'alimentacao':
-            openMetricModal('alimentacao');
+            window.location.href = 'alimentacao.html';
             break;
         case 'exercicio':
             openMetricModal('exercicio');
@@ -160,7 +184,8 @@ async function loadMetricasHoje(userId) {
     waterNeedsRefresh = false;
     waterUndo = null;
     updateDashboard();
-    setDashboardStatus('Dados de hoje consultados. Novos registros só aparecem como salvos após a confirmação do banco.');
+    await refreshNutrition();
+    setDashboardStatus('Dados de hoje atualizados.');
     setWaterStatus('Use os atalhos para adicionar ao total. Para corrigir um valor, escolha Corrigir total de água.');
     await updateWeeklySummary();
     window.dispatchEvent(new CustomEvent('health365:metric-saved'));
@@ -185,13 +210,8 @@ function updateDashboard() {
     document.getElementById('sleepText').textContent = `${Math.round(sleepPercent)}% da meta`;
 
   
-    const healthyMeals = metricasHoje.refeicoes_saudaveis || 0;
-    const totalMeals = metricasHoje.refeicoes_total ?? 0;
-    const foodPercent = totalMeals > 0 ? (healthyMeals / totalMeals) * 100 : 0;
-    
-    document.getElementById('foodMetric').textContent = `${Math.round(foodPercent)}%`;
-    document.getElementById('foodProgress').style.width = `${foodPercent}%`;
-    document.getElementById('foodText').textContent = `${healthyMeals}/${totalMeals} refeições`;
+    document.getElementById('foodMetric').textContent = nutritionLoading?'Consultando…':nutritionUnavailable?'Indisponível':Health365Data.kcalFormat(nutritionToday?.calorias);
+    document.getElementById('foodText').textContent = nutritionLoading?'Aguardando confirmação dos registros.':nutritionUnavailable?'Não foi possível confirmar as calorias. Use Atualizar dados.':Health365Data.nutritionCaption(nutritionToday);
 
  
     const exerciseMinutes = metricasHoje.atividade_fisica_minutos || 0;
@@ -211,7 +231,7 @@ function updateDashboard() {
     document.getElementById('waterText').textContent = `${Math.round(waterPercent)}% da meta de ${waterGoal} mL`;
 
     if (!hasTodayRecord) {
-        ['sleep', 'food', 'exercise', 'water'].forEach(metric => {
+        ['sleep', 'exercise', 'water'].forEach(metric => {
             document.getElementById(`${metric}Metric`).textContent = 'Sem registro';
             document.getElementById(`${metric}Text`).textContent = 'Nenhum registro diário encontrado para hoje.';
         });
@@ -224,13 +244,13 @@ function updateDashboard() {
 function updateDailyFocus() {
     const text = document.getElementById('dailyFocusText');
     if (!text || !metricasHoje || !userProfile) return;
-    const sleeping = sleepIsActive ?? document.getElementById('sleep-stop')?.disabled === false;
+    const sleeping = sleepIsActive === true;
     if (sleeping) {
-        text.textContent = 'Modo sono em andamento. Nas sessões normais, o tempo é registrado automaticamente no dia da ativação; o teste de 10 segundos não grava métricas. Confira a confirmação no painel de sono.';
-    } else if (!hasTodayRecord) {
-        text.textContent = 'Ainda não há um registro diário para hoje. Comece por um atalho de água ou ative o modo sono quando for descansar.';
+        text.textContent = 'Descanso em andamento. Acompanhe pelo cartão de Sono; o registro é automático.';
+    } else if (!hasTodayRecord && !nutritionToday) {
+        text.textContent = 'Ainda não há registros hoje. Comece pelos cartões abaixo.';
     } else {
-        text.textContent = 'Um campo zerado não prova ausência do hábito: também pode ser uma informação não preenchida. Use os atalhos ou revise seus totais abaixo.';
+        text.textContent = 'Confira seus totais e registre sua rotina pelos cartões abaixo.';
     }
 }
 
@@ -327,10 +347,15 @@ async function updateWeeklySummary() {
             calcularResumoSemanal(metricasSemana);
         } else {
             document.getElementById('weeklySleep').textContent = '--';
-            document.getElementById('weeklyFood').textContent = '--';
             document.getElementById('weeklyExercise').textContent = '--';
             document.getElementById('weeklyWater').textContent = '--';
         }
+        try {
+            const period=Health365Date.range(7,Health365Date.profileDate(userProfile));
+            const food=await Health365Data.nutrition(supabaseClient,owner,period.from,period.to);
+            if(userProfile?.id!==owner || request!==weeklyRequest)return;
+            document.getElementById('weeklyFood').textContent=Health365Data.kcalFormat(Health365Data.summary(food).food);
+        } catch {if(userProfile?.id===owner && request===weeklyRequest)document.getElementById('weeklyFood').textContent='Indisponível';}
     } catch (error) {
         if (userProfile?.id !== owner || request !== weeklyRequest) return;
         notifications.warning('Não foi possível atualizar o resumo dos últimos 7 dias.');
@@ -340,10 +365,9 @@ async function updateWeeklySummary() {
 
 function calcularResumoSemanal(metricas) {
     const summary = Health365Data.summary(metricas);
-    const media = { sono: summary.sleep.toFixed(1), alimentacao: summary.food.toFixed(0),
+    const media = { sono: summary.sleep.toFixed(1),
         exercicio: Math.round(summary.exercise), agua: Math.round(summary.water) };
     document.getElementById('weeklySleep').textContent = `${media.sono}h`;
-    document.getElementById('weeklyFood').textContent = `${media.alimentacao}%`;
     document.getElementById('weeklyExercise').textContent = `${media.exercicio}min`;
     document.getElementById('weeklyWater').textContent = `${media.agua} mL`;
 }
@@ -370,10 +394,11 @@ function updateDate() {
 
 
 function openMetricModal(metric) {
+    if(metric==='alimentacao'){window.location.href='alimentacao.html';return;}
     if (savingMetric) return;
     if (loadingData || waterNeedsRefresh || !userProfile || !metricasHoje) return notifications.warning('Aguarde o carregamento ou use Atualizar dados.');
-    if (!['sono', 'alimentacao', 'exercicio', 'agua'].includes(metric)) return;
-    if (metric === 'sono' && document.getElementById('sleep-stop')?.disabled === false) return notifications.info('O modo sono está atualizando esta métrica automaticamente. Encerre o modo antes de corrigir manualmente.');
+    if (!['sono', 'exercicio', 'agua'].includes(metric)) return;
+    if (metric === 'sono' && sleepIsActive === true) return notifications.info('O modo sono está atualizando esta métrica automaticamente. Encerre o modo antes de corrigir manualmente.');
 
     currentMetric = metric;
     const modal = document.getElementById('metricModal');
@@ -396,14 +421,6 @@ function openMetricModal(metric) {
             mostrarQualidade = true;
             max = 24;
             step = 0.1;
-            break;
-        case 'alimentacao':
-            valorPadrao = metricasHoje?.refeicoes_saudaveis ?? 0;
-            titulo = 'Registrar Alimentação';
-            label = 'Refeições saudáveis:';
-            unidade = 'refeições';
-            mostrarQualidade = false;
-            max = 20;
             break;
         case 'exercicio':
             valorPadrao = metricasHoje?.atividade_fisica_minutos ?? 0;
@@ -437,9 +454,7 @@ function openMetricModal(metric) {
         document.getElementById('metricQuality').value = metricasHoje?.qualidade_sono ?? 0;
     }
     
-    document.getElementById('mealsGroup').hidden = metric !== 'alimentacao';
     document.getElementById('waterQuickGroup').hidden = metric !== 'agua';
-    document.getElementById('metricTotalMeals').value = metricasHoje?.refeicoes_total ?? 0;
     document.getElementById('metricFormStatus').textContent = '';
     metricInput.removeAttribute?.('aria-invalid');
     modal.style.display = 'block';
@@ -463,7 +478,7 @@ document.getElementById('metricForm').addEventListener('submit', async function(
     try {
         payload = { user_id: userProfile.id, data: Health365Date.localDate(),
             ...Health365Data.metricPayload(currentMetric, document.getElementById('metricValue').value,
-                document.getElementById('metricQuality').value, document.getElementById('metricTotalMeals').value) };
+                document.getElementById('metricQuality').value) };
     } catch (error) {
         document.getElementById('metricFormStatus').textContent = error.message;
         document.getElementById('metricValue').setAttribute('aria-invalid', 'true');

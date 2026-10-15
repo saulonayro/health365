@@ -9,7 +9,20 @@ async function boot() {
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:profile?.timezone || 'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const say=text=>{$('meal-load-status').textContent=text;};
   let draftId=crypto.randomUUID(),operationId=crypto.randomUUID();
-  function remember(value) {try {value ? sessionStorage.setItem(storageKey,JSON.stringify({owner,id:value.id,operationId:value.operationId,date:value.data})) : sessionStorage.removeItem(storageKey);}catch{}}
+  function renderPeriod() {
+    const date=$('meal-selected-date').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    const label=new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${date}T12:00:00Z`));
+    $('meal-period').textContent=`${date===today()?'Hoje, ':''}${label}`;
+  }
+  function remember(value) {
+    try {
+      if(!value){sessionStorage.removeItem(storageKey);return;}
+      const marker=JSON.stringify({owner,id:value.id,operationId:value.operationId,date:value.data});
+      sessionStorage.setItem(storageKey,marker);
+      if(sessionStorage.getItem(storageKey)!==marker)throw new Error('Armazenamento indisponível');
+    } catch {if(value)throw Object.assign(new Error('Não foi possível guardar os identificadores de recuperação. Nenhum pedido foi enviado. Habilite o armazenamento antes de confirmar.'),{code:'STORAGE'});}
+  }
   function controls() {
     $('meal-fields').disabled=!ready || busy || Boolean(pending);
     $('meal-open').disabled=!ready || busy || Boolean(pending);
@@ -27,19 +40,23 @@ async function boot() {
   function openEditor() { $('meal-editor').hidden=false; $('meal-name').focus(); }
   function render() {
     const total=mealTotal(rows); $('meal-total').textContent=total===null?'Sem registro':`${fmt(total)} kcal`;
+    $('meal-total').removeAttribute('data-pending');
+    const count=rows.filter(row=>!row.removida).length;
+    $('meal-count').textContent=count===0?'':`${count} ${count===1?'refeição':'refeições'}`;
+    renderPeriod();
     $('meal-list').replaceChildren();$('meal-removed-list').replaceChildren();
     if(!rows.some(row=>!row.removida)) {const li=document.createElement('li');li.textContent='Nenhuma refeição confirmada neste dia.';$('meal-list').append(li);}
     for(const row of rows) {
       const li=document.createElement('li'), info=document.createElement('div'),title=document.createElement('strong'),caption=document.createElement('small'),actions=document.createElement('div');
       title.textContent=`${row.descricao || 'Refeição sem nome'} · ${fmt(Number(row.calorias))} kcal`;
-      caption.textContent=row.origem==='manual'?'Informado por você':'Estimativa USDA revisada e confirmada por você';info.append(title,caption);actions.className='meal-actions';
+      caption.textContent=Health365Data.mealOrigin(row.origem);info.append(title,caption);actions.className='meal-actions';
       for(const [action,label] of row.removida?[['restore','Restaurar']]:[['edit','Editar'],['remove','Remover']]) {
         const button=document.createElement('button');button.type='button';button.className='workout-button';button.textContent=label;button.dataset.mealAction=action;button.setAttribute('aria-label',`${label}: ${row.descricao || 'refeição sem nome'}`);
         button.addEventListener('click',()=>guard.request(()=>{
           if(action==='edit') {
             editing=row;origin=row.origem;draftId=row.id;operationId=crypto.randomUUID();
             $('meal-name').value=row.descricao;$('meal-kcal').value=row.calorias;$('meal-date').value=row.data;
-            $('meal-editor-title').textContent='Editar refeição';$('meal-origin').textContent='Revise e confirme para alterar o registro salvo.';guard.clean();openEditor();
+            $('meal-editor-title').textContent='Editar refeição';$('meal-origin').textContent=`${Health365Data.mealOrigin(row.origem)}. Alterar o valor em kcal torna o registro manual. Revise antes de confirmar.`;guard.clean();openEditor();
           } else if(action==='remove') {
             $('meal-remove-confirm').hidden=false;$('meal-remove-text').textContent=`Remover ${row.descricao || 'esta refeição'} (${fmt(Number(row.calorias))} kcal) do total? Você poderá restaurar.`;
             $('meal-remove-yes').onclick=()=>void mutate({id:row.id,operationId:crypto.randomUUID(),revision:row.revision,action:'remover',...pick(row)});$('meal-remove-cancel').focus();
@@ -52,31 +69,32 @@ async function boot() {
   }
   const pick=row=>({data:row.data,descricao:row.descricao,calorias:row.calorias,origem:row.origem});
   async function load() {
-    if(busy)return;busy=true;controls();say('Consultando registros…');
+    if(busy)return;busy=true;controls();renderPeriod();say('Consultando registros…');
     try {
       rows=await repo.list($('meal-selected-date').value);ready=true;render();
       let stored;try{stored=JSON.parse(sessionStorage.getItem(storageKey));}catch{}
-      if(stored?.owner===owner && rows.some(row=>row.id===stored.id)) {
+      if(pending) {say('Confira os registros e repita a mesma confirmação para verificar a operação pendente. Uma consulta da lista não confirma sozinha uma edição ou remoção.');}
+      else if(stored?.owner===owner && rows.some(row=>row.id===stored.id)) {
         reset();say('Registro encontrado no banco após a confirmação anterior. Revise a lista; nenhuma refeição foi duplicada.');
-      } else if(pending) {say('Não há confirmação visível desta operação. Repita a mesma confirmação; não enviaremos uma nova refeição.');}
-      else if(stored?.owner===owner && stored.date===$('meal-selected-date').value) {
+      } else if(stored?.owner===owner && stored.date===$('meal-selected-date').value) {
         draftId=stored.id;operationId=stored.operationId;say('Rascunho anterior sem confirmação encontrada. Reutilizaremos seus identificadores para não duplicar uma operação; preencha os valores novamente.');
-      } else say('Registros consultados. As calorias só entram no total após confirmação.');
-    } catch(error) {ready=false;say(error.code==='SESSION'?error.message:'Não foi possível consultar os registros. Confira a conexão e Atualizar registros; seu rascunho foi mantido.');}
+      } else say('');
+    } catch(error) {ready=false;$('meal-options').open=true;say(error.code==='SESSION'?error.message:'Não foi possível consultar os registros. Confira a conexão e use Atualizar registros; seu rascunho foi mantido.');}
     finally {busy=false;controls();$('meal-reload').disabled=!repo;}
   }
   async function mutate(value) {
-    if(busy)return;busy=true;pending=value;remember(value);controls();h.busy(form,true);h.status(form,'Confirmando registro no banco…');
+    if(busy)return;busy=true;pending=value;controls();h.busy(form,true);h.status(form,'Confirmando registro no banco…');
     let confirmed=false;
     try {
+      remember(value);
       const saved=await repo.save(value);confirmed=true;pending=null;remember(null);
       $('meal-selected-date').value=saved.data;loadedDate=saved.data;
       h.status(form,'Registro confirmado. Atualizando o total…');guard.clean();
       window.dispatchEvent(new CustomEvent('health365:calories-saved',{detail:{owner,date:saved.data}}));
       window.dispatchEvent(new CustomEvent('health365:metric-saved'));
     } catch(error) {
-      if(['40001','SESSION','23514','42501'].includes(error.code)) {pending=null;remember(null);ready=false;}
-      const feedback=error.code==='40001'?'O registro mudou em outra tela. Seu texto foi preservado; atualize a versão salva antes de editar.':error.code==='SESSION'?error.message:'Não foi possível confirmar. Seus dados foram mantidos; repetir a mesma confirmação não cria outra refeição.';
+      if(['40001','SESSION','23514','42501','STORAGE'].includes(error.code)) {pending=null;remember(null);ready=false;$('meal-options').open=true;}
+      const feedback=error.code==='40001'?'O registro mudou em outra tela. Seu texto foi preservado; atualize a versão salva antes de editar.':['SESSION','STORAGE'].includes(error.code)?error.message:'Não foi possível confirmar. Seus dados foram mantidos; repetir a mesma confirmação não cria outra refeição.';
       h.status(form,feedback);say(feedback);
     } finally {busy=false;h.busy(form,false);controls();$('meal-reload').disabled=!repo;}
     if(confirmed) {reset();$('meal-editor').hidden=true;await load();say(ready?'Registro confirmado e total atualizado.':'Registro confirmado, mas a consulta do total falhou. Use Atualizar.');$('meal-open').focus();}
