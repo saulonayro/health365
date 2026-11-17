@@ -23,17 +23,14 @@ test('DESIGN espelha exatamente os tokens canônicos noturnos',()=>{
   const mapping={darkBackground:'ui-bg',darkSurface:'ui-surface',darkRaised:'ui-raised',darkText:'ui-text',darkMuted:'ui-muted',darkBorder:'ui-border',darkFocus:'ui-focus',darkAccent:'ui-accent'};
   for(const [name,variable] of Object.entries(mapping)) assert.match(design,new RegExp(`${name}: "${token(variable)}"`));
 });
-test('logo original e versão noturna são assets independentes e alternados por tema',()=>{
+test('logo aprovado é único e dispensa faixa nas superfícies internas neutras',()=>{
   const landing=readFileSync(new URL('../pages/landing.html',import.meta.url),'utf8');
-  const styles=readFileSync(new URL('../assets/css/landing.css',import.meta.url),'utf8');
-  assert.match(landing,/class="landing-logo-day" src="\.\.\/assets\/images\/health365-logo.png"/);
-  assert.match(landing,/class="landing-logo-night" src="\.\.\/assets\/images\/health365-logo-night.png"/);
-  assert.match(styles,/html\[data-theme=dark\] \.landing-brand \.landing-logo-day \{ display: none; \}/);
-  assert.match(styles,/html\[data-theme=dark\] \.landing-brand \.landing-logo-night \{ display: block; \}/);
-  for(const name of ['health365-logo.png','health365-logo-night.png']) {
-    const image=readFileSync(new URL(`../assets/images/${name}`,import.meta.url));
-    assert.equal(image.toString('hex',0,8),'89504e470d0a1a0a');
-  }
+  const styles=readFileSync(new URL('../assets/css/brand.css',import.meta.url),'utf8');
+  assert.match(landing,/health-brand-image[^>]*health365-brand\.svg/);
+  assert.doesNotMatch(landing,/landing-logo-(?:day|night)/);
+  assert.match(styles,/health365-brand-ink\.svg/);assert.match(styles,/background:transparent/);
+  const brand=readFileSync(new URL('../assets/icons/health365-brand.svg',import.meta.url),'utf8');
+  assert.match(brand,/<title>Health365<\/title>/);assert.match(brand,/<path fill="#fff"/);assert.match(brand,/<path fill="#c9f2e5"/);
 });
 test('gráficos não mantêm uma paleta noturna literal independente',()=>{
   const source=readFileSync(new URL('../assets/js/core/preferences.js',import.meta.url),'utf8');

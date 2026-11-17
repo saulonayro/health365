@@ -1,0 +1,33 @@
+<resources>
+    <string name="watch_brand">Health365</string>
+    <string name="watch_simulation">Simulação · sem metas reais</string>
+    <string name="watch_real_source">Neste relógio</string>
+    <string name="watch_connect_title">Conecte seu celular</string>
+    <string name="watch_connect_hint">No Health do celular, abra Configurações → Relógio.</string>
+    <string name="watch_authorize_title">Autorizar conexão</string>
+    <string name="watch_ready_title">Vamos nos mover?</string>
+    <string name="watch_ready_hint">Escolha a atividade que vai começar.</string>
+    <string name="watch_active_title">Sessão em andamento</string>
+    <string name="watch_active_hint">Encerre quando terminar sua atividade.</string>
+    <string name="watch_heart_waiting">— bpm</string>
+    <string name="watch_heart_latest">Última leitura do sensor. Não é avaliação clínica.</string>
+    <string name="watch_heart_simulated">BPM simulado · não é leitura do seu corpo.</string>
+    <string name="watch_consent">Autorize apenas seu telefone. Ele receberá tempo, distância estimada, passos, gasto estimado e BPM disponíveis.</string>
+    <string name="watch_accept">Autorizar telefone</string>
+    <string name="watch_walk">Iniciar caminhada</string>
+    <string name="watch_run">Iniciar corrida</string>
+    <string name="watch_finish">Encerrar sessão</string>
+    <string name="watch_retry">Reenviar pendentes</string>
+    <string name="watch_help_open">Como funciona</string>
+    <string name="watch_help_close">Fechar ajuda</string>
+    <string name="watch_help">As leituras disponíveis vêm do Health Services. Distância e gasto são estimativas. Não lê históricos de outros apps nem detecta sono. Entrega ao celular não confirma gravação na conta: confira o Health após o envio.</string>
+    <string name="watch_pending_unbound">Reconecte seu telefone para reenviar. Os registros continuam preservados.</string>
+    <string name="watch_accept_error">Encerre a sessão e solicite a conexão no Health do telefone.</string>
+    <string name="watch_retry_error">Não foi possível reenviar. Confira a conexão com o telefone.</string>
+    <string name="watch_permissions_error">Permissões não concedidas. A coleta não foi iniciada.</string>
+    <string name="watch_state_error">Estado local indisponível. Nenhum dado foi apagado.</string>
+    <plurals name="watch_pending">
+        <item quantity="one">%d sessão aguardando entrega ao celular</item>
+        <item quantity="other">%d sessões aguardando entrega ao celular</item>
+    </plurals>
+</resources>

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createContext,runInContext} from 'node:vm';
-import {createAssistant, screenQuestion} from '../server/assistant.mjs';
+import {createAssistant, screenQuestion} from './assistant-fixture.mjs';
 function setup(stored=null) {
   const dataset={}, values=new Map(stored?[['health365:display:v1',stored]]:[]), events=new Map();
   const document={documentElement:{dataset,style:{setProperty(){}}},addEventListener(){}};

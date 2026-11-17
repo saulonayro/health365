@@ -1,0 +1,13 @@
+<resources>
+    <!-- Native adapter of the existing Health365 tokens; checked by wear-layout.test.mjs. -->
+    <color name="health_background">#0b0914</color>
+    <color name="health_surface">#161225</color>
+    <color name="health_raised">#241e36</color>
+    <color name="health_text">#f2f0fa</color>
+    <color name="health_muted">#c2bcd4</color>
+    <color name="health_border">#4a425f</color>
+    <color name="health_focus">#b6a7ff</color>
+    <color name="health_accent">#85ddd1</color>
+    <color name="health_primary">#0f766e</color>
+    <color name="health_on_primary">#ffffff</color>
+</resources>

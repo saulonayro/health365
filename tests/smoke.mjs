@@ -58,13 +58,13 @@ const required = [
   'assets/vendor/supabase-js.js', 'assets/vendor/chart-js.js',
   'assets/js/mobile/native-diagnostic.js', 'pages/mobile-diagnostico.html',
   'assets/js/mobile/local-notifications.js',
-  'pages/atividade.html', 'capacitor.config.json', 'supabase/migrations/001_health365_complete.sql',
-  'supabase/functions/send-streak-reminders/index.ts', 'supabase/verify_health365.sql',
+  'pages/atividade.html', 'capacitor.config.json', 'supabase/legacy/001_health365_complete.sql',
+  'supabase/functions/send-streak-reminders/index.ts', 'supabase/legacy/verify_health365.sql',
   'android/app/src/main/assets/public/index.html',
   'android/app/src/main/assets/public/pages/dashboard.html',
   'android/app/src/main/assets/public/assets/js/mobile/native-diagnostic.js',
   'android/app/src/main/assets/public/assets/js/mobile/local-notifications.js',
-  'docs/CONFIGURAR-SUPABASE.md', 'docs/FASE-0-MOBILE-VIABILIDADE.md'
+  'docs/CONFIGURAR-SUPABASE.md', 'docs/SEGURANCA-E-PRIVACIDADE.md'
 ];
 for (const file of required) if (!existsSync(resolve(root, file))) missing.push(`ausente: ${file}`);
 
@@ -80,10 +80,12 @@ for (const icon of manifest.icons) if (!existsSync(resolve(root, icon.src))) thr
 for (const folder of ['core', 'auth', 'features', 'pages']) {
   for (const file of readdirSync(resolve(root, 'assets/js', folder)).filter(file => file.endsWith('.js'))) {
     const source = readFileSync(resolve(root, 'assets/js', folder, file), 'utf8');
-    // As camadas de sono, treinos e alimentação usam módulos ES reais.
-    if (['workout-file-draft.js', 'sono.js', 'sleep-mode.js', 'sleep-engine.js', 'sleep-sync.js', 'exercise-sync.js', 'workout-plans.js', 'workout-models.js', 'workout-chat.js', 'workout-routes.js', 'workout-session.js', 'workout-session-ui.js', 'treinos.js', 'treino-editar.js', 'nutrition-catalog.js', 'nutrition-data.js', 'nutrition-knowledge.js', 'nutrition-chat.js', 'calorie-meals.js', 'alimentacao.js'].includes(file)) {
+    // Rodapé e camadas de sono, treinos e alimentação usam módulos ES reais.
+    if (['site-footer.js', 'workout-file-draft.js', 'sono.js', 'sleep-mode.js', 'sleep-engine.js', 'sleep-sync.js', 'exercise-sync.js', 'workout-plans.js', 'workout-models.js', 'workout-chat.js', 'workout-routes.js', 'workout-session.js', 'workout-session-ui.js', 'treinos.js', 'treino-editar.js', 'nutrition-catalog.js', 'nutrition-data.js', 'nutrition-knowledge.js', 'nutrition-chat.js', 'calorie-meals.js', 'alimentacao.js'].includes(file)) {
       const { transformSync } = await import('esbuild');
       transformSync(source, { loader: 'js', format: 'esm', sourcefile: file });
+    } else if (['conta.js','account-services.js','account-sessions.js','weekly-comparison.js','community.js','achievement-story.js','friends.js','friends-ui.js'].includes(file)) {
+      const { transformSync } = await import('esbuild');transformSync(source,{loader:'js',format:'esm',sourcefile:file});
     } else new Script(source, { filename: file });
     if (/^(<<<<<<<|=======|>>>>>>>)/m.test(source)) throw new Error(`Conflito não resolvido: ${file}`);
     if (/supabaseAnonKey|SUPABASE_ANON_KEY/.test(source)) throw new Error(`Nome antigo de chave: ${file}`);

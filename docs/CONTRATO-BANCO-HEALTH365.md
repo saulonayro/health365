@@ -1,12 +1,12 @@
 # Contrato de integração — Health365
 
+Extensão local de 16/11/2026: [sequência e mascote](SEQUENCIA-E-MASCOTE.md). O SQL 18 acrescenta restaurações privadas e trata `last_success_date` como âncora de continuidade; somente `streak_days.success` comprova metas cumpridas. Não publicado no banco online.
+
 Revisão de 15/09/2026. Este documento descreve requisitos; **não cria tabelas nem executa SQL**.
 Destino autorizado: projeto `qvlrehdgsdlpgjyhllbc`. A migration antiga é referência, não uma versão aprovada para instalação.
 
 **Atualização da etapa SQL:** o candidato revisado está em `supabase/sql/01-instalar-health365.sql`.
-Leia [SQL-HEALTH365-ETAPA-1.md](SQL-HEALTH365-ETAPA-1.md) para as regras propostas que fecham
-as ambiguidades abaixo e as evidências dos testes. O documento abaixo é a base de requisitos;
-menções a "ainda implementar na etapa SQL" devem ser lidas junto com esse relatório atualizado.
+Leia [o roteiro atual](../supabase/sql/README.md), [segurança e privacidade](SEGURANCA-E-PRIVACIDADE.md) e `UX-CONTRACT.md` para as regras atuais. As seções históricas abaixo preservam requisitos e limitações; publicação, sequência e alimentação foram atualizadas nos guias mantidos. Não reativar alimentação percentual nem escrita pública de contato.
 
 ## 1. Chamadas efetivamente usadas pelo código
 

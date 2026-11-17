@@ -70,7 +70,7 @@
 @media (max-width:480px) {.prisma-tools-trigger {padding:.5rem;}.prisma-toolbar-actions {flex-wrap:wrap;justify-content:flex-end;}.prisma-return span {display:none;}.prisma-return {min-width:44px;justify-content:center;}.prisma-preview-actions>* {width:100%;justify-content:center;}}
 
 /* Canonical theme: preferences.css. Preflight is off for legacy pages. */
-body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-text); font-family:'Segoe UI',system-ui,sans-serif; }
+body.prisma-page { --prisma-rail-width:0px; margin:0; padding:0; background:var(--ui-bg); color:var(--ui-text); font-family:'Segoe UI',system-ui,sans-serif; }
 .prisma-page > .skip-link { position:fixed; top:.5rem; left:.5rem; transform:translateY(-150%); padding:.75rem; background:var(--ui-surface); color:var(--ui-text); z-index:800; }
 .prisma-page > .skip-link:focus { transform:none; }
 #prisma-root { --prisma-input:var(--ui-raised); --prisma-action:var(--ui-accent); --prisma-on-action:var(--ui-on-accent); }
@@ -83,12 +83,22 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
 #prisma-root p { line-height:1.6; margin-block:.6rem; }
 #prisma-root h1, #prisma-root h2, #prisma-root h3 { margin:0; color:var(--ui-text); }
 #prisma-root svg { flex-shrink:0; width:1.25rem; height:1.25rem; max-width:none; }
-#prisma-root .prisma-shell { height:auto; min-height:var(--prisma-viewport,100dvh); overflow:visible; align-items:flex-start; }
+#prisma-root .prisma-shell { height:auto; min-height:var(--prisma-viewport,100dvh); overflow:visible; align-items:flex-start; padding-inline-start:var(--prisma-rail-width); }
 #prisma-root .prisma-main { min-height:var(--prisma-viewport,100dvh); }
-#prisma-root .prisma-desktop-sidebar { position:sticky; top:0; height:var(--prisma-viewport,100dvh); width:256px; border-right:1px solid var(--ui-border); background:var(--ui-surface); }
+#prisma-root .prisma-desktop-sidebar { position:fixed; inset:0 auto auto 0; z-index:20; height:var(--prisma-viewport,100dvh); width:var(--prisma-rail-width); overflow-y:auto; overscroll-behavior-y:contain; border-right:1px solid var(--ui-border); background:var(--ui-surface); }
 #prisma-root [data-collapsed=true] .prisma-desktop-sidebar { width:0; border:0; }
+/* A lateral pertence à viewport, não termina antes do rodapé. O conteúdo
+   e o rodapé reservam a mesma coluna; a conversa segue rolando no documento. */
+@media (min-width:768px) {
+  body.prisma-page:has(.prisma-shell[data-collapsed=false]) { --prisma-rail-width:256px; }
+  html:not([data-text-scale="1"]) body.prisma-page:has(.prisma-shell[data-collapsed=false]) { --prisma-rail-width:min(20rem,40vw); }
+  body.prisma-page > footer.site-footer { width:calc(100% - var(--prisma-rail-width)); margin-inline-start:var(--prisma-rail-width); padding-inline:1.5rem; }
+}
 #prisma-root .prisma-sidebar { padding:max(1rem,env(safe-area-inset-top)) 1rem max(1rem,env(safe-area-inset-bottom)); }
-#prisma-root .prisma-brand { font-size:1.5rem; font-weight:800; color:var(--ui-text); white-space:nowrap; }
+#prisma-root .prisma-sidebar-heading { flex-wrap:nowrap; min-width:0; }
+#prisma-root .prisma-sidebar-heading .prisma-brand { min-width:0; flex:1; }
+#prisma-root .prisma-sidebar-heading .health-brand-image { width:156px; max-width:100%; }
+#prisma-root .prisma-brand { font-size:min(1.5rem,32px); font-weight:800; color:var(--ui-text); white-space:nowrap; }
 #prisma-root .prisma-brand span { color:var(--prisma-action); }
 #prisma-root .prisma-icon-button { display:inline-flex; align-items:center; justify-content:center; padding:.5rem; width:44px; height:44px; border:0; border-radius:.65rem; flex-shrink:0; background:transparent; color:var(--ui-muted); }
 #prisma-root .prisma-icon-button:not(:disabled):hover, #prisma-root .prisma-icon-button[aria-pressed=true] { background:var(--prisma-input); color:var(--prisma-action); }
@@ -100,6 +110,8 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
 #prisma-root .prisma-history-row:hover, #prisma-root .prisma-history-row[data-active=true] { background:var(--prisma-input); }
 #prisma-root .prisma-history-title { background:transparent; color:var(--ui-text); border:0; padding:.7rem .4rem; text-align:left; min-height:44px; }
 #prisma-root .prisma-history-title span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#prisma-root .prisma-history-title { overflow:hidden; }
+#prisma-root .prisma-history-title span { min-width:0; }
 #prisma-root .prisma-history-options { flex-shrink:0; }
 #prisma-root .prisma-history-options summary { list-style:none; display:flex; align-items:center; justify-content:center; width:32px; height:44px; opacity:0; }
 #prisma-root .prisma-history-options summary::-webkit-details-marker { display:none; }
@@ -107,13 +119,19 @@ body.prisma-page { margin:0; padding:0; background:var(--ui-bg); color:var(--ui-
 #prisma-root .prisma-history-menu { padding:.5rem; border:1px solid var(--ui-border); border-radius:.5rem; background:var(--ui-surface); }
 #prisma-root .prisma-history-menu button { padding:.5rem; background:transparent; border:0; color:var(--ui-text); min-height:44px; }
 #prisma-root .prisma-history-note { font-size:.75rem; color:var(--ui-muted); margin-top:1.5rem; }
-#prisma-root .prisma-sidebar-footer a { display:flex; min-height:44px; padding:.5rem; border-radius:.5rem; color:var(--ui-text); }
+#prisma-root .prisma-sidebar-footer a { display:flex; min-height:44px; padding:.5rem; border-radius:.5rem; color:var(--ui-text); overflow-wrap:anywhere; }
+#prisma-root .prisma-sidebar-footer a span { min-width:0; }
 #prisma-root .prisma-sidebar-footer a:hover { background:var(--prisma-input); text-decoration:none; }
-#prisma-root .prisma-toolbar { position:sticky; top:0; z-index:10; flex-wrap:wrap; background:var(--ui-bg); min-height:72px; padding:max(.8rem,env(safe-area-inset-top)) 1.5rem .8rem; }
+#prisma-root .prisma-toolbar { position:sticky; top:0; z-index:10; flex-wrap:wrap; background:var(--ui-bg); border-bottom:1px solid var(--ui-border); min-height:72px; padding:max(.8rem,env(safe-area-inset-top)) 1.5rem .8rem; }
 #prisma-root .prisma-compose-link { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; font-size:.9rem; }
-#prisma-root .prisma-toolbar-actions { flex-wrap:wrap; }
+#prisma-root .prisma-toolbar-actions { flex-wrap:wrap; margin-inline-start:auto; }
+@media (min-width:768px) and (max-width:1100px) {
+  #prisma-root [data-collapsed=false] .prisma-toolbar { gap:.25rem .75rem; }
+  #prisma-root [data-collapsed=false] .prisma-toolbar-actions { width:100%; margin-inline-start:0; justify-content:flex-start; }
+}
 #prisma-root #question, #prisma-root .prisma-composer-area, #prisma-root .prisma-feed, #prisma-root .prisma-empty-scroll { scroll-margin-block:8rem; }
-#prisma-root .prisma-toolbar h1 { font-size:1.25rem; font-weight:600; }
+#prisma-root .prisma-toolbar h1 { display:flex; align-items:center; gap:.5rem; min-width:0; font-size:1.25rem; font-weight:600; line-height:1.3; }
+#prisma-root .prisma-toolbar-actions > :is(a,button) { line-height:1.4; }
 #prisma-root .prisma-return { font-size:.9rem; min-height:44px; }
 #prisma-root .prisma-empty-scroll { padding:1.5rem; }
 #prisma-root .prisma-empty { margin-block:auto; padding-block:2rem; }

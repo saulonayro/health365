@@ -250,10 +250,12 @@ try {
       where enabled and(last_notified_date is null or last_notified_date<>$1) returning id`,[today]);
     const results=await Promise.all([reserve(),reserve()]);assert.equal(results.reduce((n,r)=>n+r.rowCount,0),1);
   });
-  await test('contato aceita e-mail comum e bloqueia espaços/quebras/status/leitura',async()=>{
+  await test('contato só aceita gravação do backend e bloqueia escrita/leitura de clientes',async()=>{
     const sql="insert into public.contact_messages(nome,email,mensagem) values('Saulo',$1,'Mensagem de teste válida.')";
-    await as('anon',null,sql,['saulo@example.com']);
-    for(const email of ['sem-arroba','saulo @example.com','saulo@example.com\n','saulo@example'])await rejects(()=>as('anon',null,sql,[email]),'23514');
+    await rejects(()=>as('anon',null,sql,['saulo@example.com']),'42501');
+    await rejects(()=>user(A,sql,['saulo@example.com']),'42501');
+    await as('service_role',null,sql,['saulo@example.com']);
+    for(const email of ['sem-arroba','saulo @example.com','saulo@example.com\n','saulo@example'])await rejects(()=>as('service_role',null,sql,[email]),'23514');
     await rejects(()=>as('anon',null,'select * from public.contact_messages'),'42501');
     await rejects(()=>user(A,'select * from public.contact_messages'),'42501');
     await rejects(()=>as('anon',null,"insert into public.contact_messages(nome,email,mensagem,status) values('Saulo','s@x.com','Mensagem de teste','lido')"),'42501');
@@ -374,7 +376,8 @@ try {
       on conflict(id) do update set ${columns.map(name=>`${name}=excluded.${name}`).join(',')} returning *`;
     const saved=(await user(id,sql,Object.values(payload))).rows[0];
     assert.equal(saved.perfil_completo,true);assert.equal(saved.tipo_sanguineo,'ab_plus');assert.equal(saved.peso,'68.7');
-    const metrics=[['sono',7.5,4,0],['alimentacao',3,0,4],['exercicio',55,0,0],['agua',1800,0,0]];
+    assert.throws(()=>data.metricPayload('alimentacao',3,0,4),/calorias/);
+    const metrics=[['sono',7.5,4,0],['exercicio',55,0,0],['agua',1800,0,0]];
     for(const args of metrics) {
       const metricBody={user_id:id,data:today,...data.metricPayload(...args)};
       const keys=Object.keys(metricBody);
@@ -384,7 +387,7 @@ try {
     }
     const savedMetric=(await user(id,'select * from public.metricas_diarias where data=$1',[today])).rows[0];
     assert.equal(savedMetric.horas_sono,'7.5');assert.equal(savedMetric.qualidade_sono,4);
-    assert.equal(savedMetric.refeicoes_saudaveis,3);assert.equal(savedMetric.refeicoes_total,4);
+    assert.equal(savedMetric.refeicoes_saudaveis,0);assert.equal(savedMetric.refeicoes_total,0);
     assert.equal(savedMetric.atividade_fisica_minutos,55);assert.equal(savedMetric.agua_ml,1800);
   });
   await test('atualização incremental adiciona hidratação sem apagar dados sociais',async()=>{

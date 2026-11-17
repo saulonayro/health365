@@ -19,7 +19,8 @@ export async function recognizeImage(canvas,{signal,onProgress=()=>{},createWork
   const stop=()=>{Tesseract?.terminateAll();if(worker)void worker.terminate();};signal?.addEventListener('abort',stop,{once:true});
   try{
     const pending=(createWorker??Tesseract.createWorker)('por',1,{
-      workerPath:assets+'ocr-worker.min.js',workerBlobURL:false,corePath:assets+'core',langPath:assets+'lang',cacheMethod:'none',gzip:true,errorHandler:()=>rejectError(new Error('O leitor não conseguiu reconhecer a imagem. Tente uma foto mais nítida.')),
+      // AAPT expande assets .gz e remove a extensão no APK. Web conserva gzip.
+      workerPath:assets+'ocr-worker.min.js',workerBlobURL:false,corePath:assets+'core',langPath:assets+'lang',cacheMethod:'none',gzip:!(globalThis.window?.Capacitor?.getPlatform?.()==='android'),errorHandler:()=>rejectError(new Error('O leitor não conseguiu reconhecer a imagem. Tente uma foto mais nítida.')),
       logger:event=>{if(!signal?.aborted&&event.status==='recognizing text'){const percent=Math.floor(event.progress*4)*25;if(percent!==lastPercent){lastPercent=percent;onProgress(`Reconhecendo texto: ${percent}%.`);}}}
     });
     pending.then(w=>{if(signal?.aborted)void w.terminate();},()=>{});

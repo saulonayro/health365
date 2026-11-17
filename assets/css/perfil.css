@@ -430,6 +430,47 @@ body {
     gap: 1rem;
 }
 
+/* Perfil de leitura: a foto fica descoberta e o conteúdo cresce sem cortes. */
+.profile-page .perfil-header { padding:1.75rem 2rem; gap:1.5rem; grid-template-columns:auto minmax(0,1fr); }
+.profile-page .foto-section { display:flex; flex-direction:column; align-items:center; gap:.65rem; }
+.profile-page .foto-container { flex:0 0 auto; }
+.profile-page .foto-container:hover { transform:none; }
+.profile-page .foto-overlay { position:static; width:auto; height:auto; background:none; opacity:1; }
+.profile-page .trocar-foto { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:44px; padding:.5rem .75rem; font:inherit; font-size:.85rem; }
+.profile-page .info-pessoal h1 { font-size:1.75rem; line-height:1.3; margin:0 0 .5rem; }
+.profile-page .info-pessoal .email { font-size:.95rem; margin-bottom:.65rem; overflow-wrap:anywhere; }
+.profile-page .info-pessoal .bio { font-size:.95rem; margin-bottom:1.1rem; }
+.profile-page .stats-rapidas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; max-width:28rem; }
+.profile-page .stat-rapida { min-width:0; padding:.6rem .35rem; }
+.profile-page .stat-valor { font-size:1.25rem; line-height:1.4; overflow-wrap:anywhere; }
+.profile-page .stat-label { font-size:.75rem; letter-spacing:0; opacity:1; }
+.profile-page :is(.metricas-section,.metricas-hoje-section,.detalhes-section) { padding:1.5rem 2rem; }
+.profile-page .detalhes-section { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem; }
+.profile-page .info-item { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:.5rem 1rem; align-items:start; }
+.profile-page .info-valor { text-align:right; }
+.profile-page :is(.metrica-card,.metrica-hoje-card) { padding:1.1rem; box-shadow:none; }
+.profile-page :is(.metrica-card,.metrica-hoje-card):hover { transform:none; box-shadow:none; }
+.profile-page :is(.metrica-icon,.metrica-hoje-icon) { flex-shrink:0; }
+.profile-page .acoes-section { padding:1.25rem 2rem; }
+@media(min-width:721px) and (max-width:1199px) {
+  .profile-page :is(.metricas-grid,.metricas-hoje-grid) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:720px) {
+  .profile-page .perfil-header { grid-template-columns:minmax(0,1fr); padding:1.25rem; }
+  .profile-page .stats-rapidas { margin-inline:auto; }
+  .profile-page :is(.metricas-section,.metricas-hoje-section,.detalhes-section) { padding:1.25rem; }
+  .profile-page .detalhes-section { grid-template-columns:minmax(0,1fr); gap:1.25rem; }
+}
+@media(max-width:600px) {
+  .profile-page .info-item { grid-template-columns:minmax(0,1fr); gap:.25rem; }
+  .profile-page .info-valor { text-align:left; }
+}
+html[data-text-scale="2"] .profile-page :is(.metricas-grid,.metricas-hoje-grid,.detalhes-section) { grid-template-columns:minmax(0,1fr); }
+html[data-text-scale="2"] .profile-page .stats-rapidas { grid-template-columns:minmax(0,1fr); }
+html[data-text-scale="2"] .profile-page .info-item { grid-template-columns:minmax(0,1fr); }
+html[data-text-scale="2"] .profile-page .info-valor { text-align:left; }
+html[data-text-scale="2"] .profile-page .perfil-header { grid-template-columns:minmax(0,1fr); }
+
 .metrica-hoje-card {
     background: var(--cinza-claro);
     padding: 1.5rem;

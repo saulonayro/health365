@@ -10,6 +10,11 @@ const cases=[];
 const add=(page,selector,owner,...evidence)=>cases.push({page,selector,owner,evidence});
 const ids=(page,owner,values)=>values.forEach(id=>add(page,'#'+id,owner,`$('${id}').addEventListener('click'`));
 ids('alimentacao','assets/js/pages/alimentacao.js',['meal-retry','meal-cancel','meal-remove-cancel']);
+ids('alimentacao','assets/js/pages/alimentacao.js',['favorites-reload','favorite-cancel','favorite-remove-cancel']);
+add('alimentacao','#favorite-remove-yes','assets/js/pages/alimentacao.js',"$('favorite-remove-yes').onclick=()=>void removeFavorite(");
+ids('conta','assets/js/pages/conta.js',['account-reload','mfa-start','mfa-cancel','export-open','delete-open','delete-cancel','account-logout']);
+ids('conta','assets/js/pages/conta.js',['sessions-reload','sessions-previous','sessions-next','sessions-end-others']);
+add('conta','#session-kind-save','assets/js/pages/conta.js',"$('session-kind-save').onclick=async()=>");
 add('alimentacao','#meal-remove-yes','assets/js/pages/alimentacao.js',"$('meal-remove-yes').onclick=()=>void mutate(");
 ids('atividade','assets/js/pages/atividade.js',['activityLogout','retryActivityClock','leaveActivity','keepActivity','confirmLeaveActivity','refreshActivities']);
 ids('configuracoes-prisma','assets/js/pages/preferences.js',['clear-memory']);
@@ -18,7 +23,9 @@ for(const selector of ['.update-btn','.action-btn','[data-water-add]'])add('dash
 for(const page of ['entrar','registro'])add(page,'[data-google-native-button]','assets/js/auth/google-login.js',"querySelector('[data-google-native-button]')","nativeButton?.addEventListener('click'","nativeGoogle.login(");
 add('landing','#session-transition-retry','assets/js/auth/landing.js',"getElementById('session-transition-retry')","retry?.addEventListener('click',check)");
 add('landing','#session-transition-back','assets/js/auth/landing.js',"getElementById('session-transition-back')","back?.addEventListener('click'");
-add('landing','#pwa-install-button','assets/js/features/pwa-install.js',"getElementById('pwa-install-button')","button.addEventListener('click'","installPrompt.prompt()");
+add('landing','#pwa-install-button','assets/js/features/pwa-install.js',"getElementById('pwa-install-button')","button.addEventListener('click'","showGuide(platform())");
+add('landing','[data-install-platform]','assets/js/features/pwa-install.js',"querySelectorAll('[data-install-platform]')","control.addEventListener('click'");
+add('landing','#pwa-install-now','assets/js/features/pwa-install.js',"getElementById('pwa-install-now')","now.addEventListener('click'","request.prompt()");
 for(const id of ['testNativeButton','testNotificationButton','testSupabaseButton'])add('mobile-diagnostico','#'+id,'src/mobile/native-diagnostic.js',`getElementById('${id}')?.addEventListener('click'`);
 add('perfil','.btn-editar','assets/js/pages/perfil.js',"querySelector('.btn-editar')","btnEditar.addEventListener('click',abrirEditorPerfil)");
 add('perfil','.trocar-foto','assets/js/pages/perfil.js',"querySelector('.trocar-foto')","trocarFotoBtn.addEventListener('click'","inputFoto.click()");
@@ -38,10 +45,10 @@ for(const item of cases)test(`alerta triado: ${item.page} ${item.selector} tem a
     for(const text of item.evidence)assert.ok(compact(read(item.owner)).includes(compact(text)),`${item.owner}: ${text}`);
   }finally{dom.window.close();}
 });
-test('triagem cobre os 46 botões atuais; o antigo botão percentual foi substituído por link',()=>{
+test('triagem cobre os 67 botões atuais; o antigo botão percentual foi substituído por link',()=>{
   let count=1; // IconButton, que encaminha onClick por props React.
   for(const item of cases){const dom=new JSDOM(read(`pages/${item.page}.html`));count+=dom.window.document.querySelectorAll(item.selector).length;dom.window.close();}
-  assert.equal(count,46);
+  assert.equal(count,67);
   const primitive=read('src/prisma/components/Primitives.jsx');assert.match(primitive,/<button[^>]+\{\.\.\.props\}/);
   assert.match(read('src/prisma/components/Composer.jsx'),/<IconButton[\s\S]*?onClick=/);
   assert.doesNotMatch(read('pages/dashboard.html'),/data-metric="alimentacao"/);

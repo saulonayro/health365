@@ -63,6 +63,10 @@ await Promise.all([
   }),
   build({ ...common, entryPoints:[resolve(root,'src/mobile/geolocation-bridge.js')],
     outfile:resolve(mobileOutputDirectory,'geolocation.js') }),
+  build({ ...common, entryPoints:[resolve(root,'src/mobile/watch-bridge.js')],
+    outfile:resolve(mobileOutputDirectory,'watch-bridge.js') }),
+  build({ ...common, entryPoints:[resolve(root,'src/mobile/story-share-bridge.js')],
+    outfile:resolve(mobileOutputDirectory,'story-share.js') }),
   build({ ...common, entryPoints:[resolve(root,'src/activity/browser-entry.js')],
     outfile:resolve(root,'assets/js/features/activity-core.js')
   })

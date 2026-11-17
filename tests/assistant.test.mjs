@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAssistant, sources } from '../server/assistant.mjs';
+import { createAssistant, sources } from './assistant-fixture.mjs';
 import { WORKOUT_MODEL_QUESTION } from '../assets/js/features/workout-models.js';
 
 const config = { apiKey: 'test-only', freeTierConfirmed: true };

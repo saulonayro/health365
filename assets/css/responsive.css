@@ -50,6 +50,10 @@ header.app-header--managed .app-primary-nav {
 }
 .app-nav-more { position:relative; flex:0 0 auto; }
 .app-nav-more > summary { display:flex; align-items:center; justify-content:center; gap:.4rem; min-height:44px; padding:.5rem .7rem; border-radius:.5rem; color:inherit; font:inherit; font-weight:500; cursor:pointer; list-style:none; }
+/* Links e disclosure compartilham a mesma caixa de linha; o item ativo
+   não mantém o translateY do menu legado. */
+header.app-header--managed .app-primary-nav > .nav-link,
+header.app-header--managed .app-primary-nav .app-nav-more > summary { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:44px; padding:.5rem .7rem; font:inherit; font-weight:500; line-height:1.5; transform:none; }
 .app-nav-more > summary::-webkit-details-marker { display:none; }
 .app-nav-more > summary::after { content:'⌄'; font-size:1em; }
 .app-nav-more > summary:hover, .app-nav-more > summary.is-current, .app-nav-more[open] > summary { background:rgb(255 255 255 / 15%); }
@@ -60,8 +64,22 @@ header .app-primary-nav .app-nav-links a { display:flex; align-items:center; gap
 .app-nav-links .ui-icon { width:20px; height:20px; flex:0 0 20px; }
 .history-table-help { display:none; margin:0 0 .75rem; color:var(--ui-muted); font-size:.9rem; line-height:1.6; }
 .nutrition-origin-summary { display:block; margin-top:.35rem; color:var(--ui-muted); font-size:.85em; line-height:1.5; white-space:normal; }
-@media (min-width:721px) and (max-width:1399px) { .dashboard-main .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (min-width:1400px) { .dashboard-main .metrics-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (min-width:721px) { .dashboard-main .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* Sem os links duplicados do rodapé, o header público mantém os destinos
+   acessíveis também no celular, em uma segunda linha quando necessário. */
+@media (max-width:850px) {
+  .landing-header { flex-wrap:wrap; gap:.5rem 1rem; padding-block:1rem; }
+  .landing-header .landing-nav { flex:1 1 100%; flex-wrap:wrap; gap:.25rem 1rem; }
+  .landing-header .landing-nav a:not(.landing-login) { display:inline-flex; align-items:center; min-height:44px; }
+}
+/* A ampliação também pode exigir a segunda linha em uma tela desktop.
+   Inclui o atalho de Configurações acrescentado depois do carregamento. */
+html:not([data-text-scale="1"]) .landing-header { flex-wrap:wrap; gap:.5rem 1rem; padding-block:1rem; }
+html:not([data-text-scale="1"]) .landing-header .landing-nav { flex:1 1 100%; min-width:0; max-width:100%; flex-wrap:wrap; gap:.5rem 1rem; }
+html:not([data-text-scale="1"]) .landing-header .landing-nav a { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+/* Quatro resumos formam dois pares, não uma linha de três com um cartão isolado. */
+@media (min-width:721px) and (max-width:1399px) { .dashboard-main .weekly-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+html[data-text-scale="2"] .dashboard-main .weekly-stats { grid-template-columns:minmax(0,1fr); }
 html[data-text-scale="2"] .dashboard-main .metrics-grid { grid-template-columns:minmax(0,1fr); }
 html:not([data-text-scale="1"]) .history-table-help { display:block; }
 @media (max-width:720px) { .history-table-help { display:block; } }
@@ -625,3 +643,13 @@ p,
     gap: 0.25rem;
   }
 }
+
+/* A navegação gerenciada não herda a faixa rolável do fallback legado.
+   Popup ancorado na largura do nav, não no último link de uma linha quebrada. */
+header.app-header--managed { flex-direction:row; }
+html[data-text-scale] header.app-header--managed nav.app-primary-nav {
+  position:relative; overflow:visible; flex-wrap:wrap; gap:.25rem;
+  padding:0; cursor:auto; touch-action:auto; scroll-snap-type:none;
+}
+header.app-header--managed .app-primary-nav .app-nav-more { position:static; }
+header.app-header--managed .app-primary-nav .app-nav-links { right:0; }

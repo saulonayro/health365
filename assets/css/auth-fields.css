@@ -18,3 +18,28 @@
 .auth-field-error:not(:empty) { margin: .25rem 0 .5rem; }
 .login-container p.auth-form-status, .auth-form-status { color: var(--ui-text); text-align: left; margin: .5rem 0; min-height: 1.5em; font-size: .875rem; overflow-wrap: anywhere; }
 .auth-password-hint { display: block; text-align: left; color: var(--ui-muted); font-size: .875rem; margin: .4rem 0; }
+
+/* Provedor Google: apresentação compartilhada por Entrar/Criar conta.
+   Web mantém o botão oficial do SDK; Android não herda o degradê de submit. */
+.google-auth-button [data-google-web-button] { width:100%; min-width:0; }
+.google-auth-button [data-google-web-button][hidden] { display:none; }
+.google-auth-button .google-auth-native-button {
+    display:grid; grid-template-columns:20px minmax(0,1fr) 20px; align-items:center; gap:10px;
+    width:100%; max-width:400px; min-height:48px; margin:0; padding:12px;
+    border:1px solid #747775; border-radius:999px; background:#fff; color:#1f1f1f;
+    font-family:inherit; font-size:.9375rem; font-weight:500; line-height:1.4;
+    box-shadow:none; text-align:center; overflow-wrap:normal; cursor:pointer;
+    transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.google-auth-native-button::before { content:""; width:20px; height:20px; background:#fff url('../icons/google-g.png') center / 20px 20px no-repeat; border-radius:50%; }
+.google-auth-native-button::after { content:""; width:20px; }
+.google-auth-button .google-auth-native-button:hover:not(:disabled) { background:#f2f2f2; transform:none; box-shadow:0 1px 3px rgb(0 0 0 / .12); }
+.google-auth-button .google-auth-native-button:active:not(:disabled) { background:#e3e3e3; box-shadow:none; transform:none; }
+.google-auth-button .google-auth-native-button:focus-visible { outline:3px solid var(--ui-focus); outline-offset:3px; }
+.google-auth-button .google-auth-native-button:disabled { background:#f2f2f2; color:#53665f; opacity:.7; cursor:wait; box-shadow:none; transform:none; }
+.google-auth-button .google-auth-native-button[hidden] { display:none; }
+html[data-theme=dark] .google-auth-button .google-auth-native-button { background:#131314; color:#e3e3e3; border-color:#8e918f; }
+html[data-theme=dark] .google-auth-button .google-auth-native-button:hover:not(:disabled) { background:#252627; }
+html[data-theme=dark] .google-auth-button .google-auth-native-button:active:not(:disabled) { background:#303134; }
+.login-container .auth-provider-status,.auth-form-section .auth-provider-status { margin:.65rem 0 0; color:var(--ui-muted); font-size:.8rem; line-height:1.5; }
+.auth-provider-status:empty { display:none; }

@@ -256,13 +256,15 @@ test('limpar o horário desativa o lembrete e não tenta salvar valor vazio', as
     const header = h.context.document.createElement('header');
     let panel;
     h.context.document.querySelector = selector => selector === 'header' ? header : null;
-    h.context.document.body.appendChild = child => { panel = child; };
+    h.context.document.body.appendChild = child => { if (child.id === 'streakPanel') panel = child; };
     h.load('assets/js/features/streak-widget.js');
     const status = h.context.document.createElement('small');
+    const streakStatus = h.context.document.createElement('p');
+    const streakRefresh = h.context.document.createElement('button');
     let controls;
     let disabled = false;
     h.context.document.getElementById = id => id === 'streakPushToggle' || id === 'streakReminderTime' ? controls
-        : id === 'streakPushStatus' ? status : null;
+        : id === 'streakPushStatus' ? status : id === 'streakStatus' ? streakStatus : id === 'streakRefresh' ? streakRefresh : null;
     h.context.Health365Push = {
         supported: true,
         disable: async () => { disabled = true; },

@@ -1,11 +1,17 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Configurações | Health365</title>
+  <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
   <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/metric-page.css">
+  <link rel="stylesheet" href="../assets/css/settings-shell.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script defer src="../assets/js/core/settings-navigation.js"></script>
   <script src="../assets/js/core/preferences.js"></script>
   <script defer src="../assets/js/core/icons.js"></script>
   <script defer src="../assets/vendor/supabase-js.js"></script>
@@ -16,14 +22,15 @@
   <script defer src="../assets/js/pages/preferences.js"></script>
   <script defer src="../assets/js/pages/settings-notifications.js"></script>
 </head>
-<body class="settings-body">
-<main class="settings-page settings-page--list">
-  <a class="settings-back" href="dashboard.html">← Voltar ao início</a>
-  <h1><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#settings"></use></svg> Configurações</h1>
-  <p class="settings-intro">Deixe o Health365 mais confortável para você.</p>
+<body class="settings-body" data-metric-page>
+<header class="metric-page-header"><a class="metric-page-back" href="dashboard.html">← Início</a><span class="metric-page-brand"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></span><a href="perfil.html">Perfil</a></header>
+<main class="settings-page settings-page--list settings-page--detail metric-page">
+  <div class="settings-heading"><span class="settings-heading-icon" aria-hidden="true"><svg class="ui-icon"><use href="../assets/icons/ui-icons.svg#settings"></use></svg></span><div><h1>Configurações</h1><p class="settings-intro">Deixe o Health365 mais confortável para você.</p></div></div>
   <nav class="settings-destinations" aria-label="Áreas de configurações">
+    <a class="settings-destination" href="conta.html#seguranca"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#shield"></use></svg><span><strong>Conta e segurança</strong><small>Autenticador, privacidade, exportação e feedback</small></span><span aria-hidden="true">›</span></a>
+    <a class="settings-destination" href="relogio.html"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#activity"></use></svg><span><strong>Relógio</strong><small>Conectar Wear OS e conferir a origem das sessões</small></span><span aria-hidden="true">›</span></a>
     <a class="settings-destination" href="#acessibilidade"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#user"></use></svg><span><strong>Acessibilidade e preferências</strong><small>Textos, tema, notificações e privacidade</small></span><span aria-hidden="true">›</span></a>
-    <a class="settings-destination" href="configuracoes-prisma.html"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg><span><strong>Prisma</strong><small>Apelido, memória e compartilhamento de metas</small></span><span aria-hidden="true">›</span></a>
+    <a class="settings-destination" href="configuracoes-prisma.html"><img class="prisma-logo" src="../assets/icons/prisma-mark.svg" alt="" aria-hidden="true" width="32" height="32"><span><strong>Prisma</strong><small>Apelido, memória e compartilhamento de metas</small></span><span aria-hidden="true">›</span></a>
   </nav>
   <section id="acessibilidade" aria-labelledby="access-title">
     <h2 id="access-title">Acessibilidade e preferências</h2>
@@ -47,8 +54,8 @@
       <a class="settings-inline-link" href="configuracoes-prisma.html#prisma-reminders">Configurar lembrete de retorno após 14 dias</a>
     </form>
     <section class="settings-group" aria-labelledby="privacy-title"><h3 id="privacy-title">Privacidade</h3>
-      <div class="settings-destination"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#shield"></use></svg><span><strong>Uso dos seus dados</strong><small>Aparência salva neste dispositivo. Autorizações da Prisma vinculadas à conta. A política de privacidade pública ainda precisa ser publicada.</small></span></div>
-      <a class="settings-destination" href="configuracoes-prisma.html#prisma-privacy"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg><span><strong>Privacidade da Prisma</strong><small>Autorizações opcionais e conversas salvas, em uma área separada</small></span><span aria-hidden="true">›</span></a>
+      <div class="settings-destination"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#shield"></use></svg><span><strong>Uso dos seus dados</strong><small>Aparência salva neste dispositivo. Autorizações da Prisma vinculadas à conta. Sessões do relógio exigem autorização separada e não são enviadas à Prisma. A política de privacidade pública ainda precisa ser publicada.</small></span></div>
+      <a class="settings-destination" href="configuracoes-prisma.html#prisma-privacy"><img class="prisma-logo" src="../assets/icons/prisma-mark.svg" alt="" aria-hidden="true" width="32" height="32"><span><strong>Privacidade da Prisma</strong><small>Autorizações opcionais e conversas salvas, em uma área separada</small></span><span aria-hidden="true">›</span></a>
     </section>
   </section>
   <p><a href="prisma.html">Pedir ajuda à Prisma para usar estas opções</a></p>

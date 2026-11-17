@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { read } from './harness.mjs';
 import { createMealRepository,mealTotal } from '../assets/js/features/calorie-meals.js';
+import {createAccountServices} from '../assets/js/features/account-services.js';
 import { NUTRITION_CATALOG,estimateNutrition } from '../assets/js/features/nutrition-catalog.js';
 import { readNutritionDraft,stageNutritionDraft } from '../assets/js/features/nutrition-chat.js';
 const flush=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmediate(resolve));};
@@ -10,7 +11,7 @@ async function setup(scenario='empty',stored=null,query='') {
   const dom=new JSDOM(read('pages/alimentacao.html'),{url:`http://127.0.0.1:4173/pages/alimentacao.html?scenario=${scenario}${query}`,runScripts:'outside-only'}),w=dom.window,d=w.document;
   if(stored)for(const [k,v] of stored)w.sessionStorage.setItem(k,v);
   for(const path of ['tests/ui-fixture.js','assets/js/core/config.js','assets/js/core/supabase-client.js','assets/js/core/data-utils.js','assets/js/core/auth-fields.js'])w.eval(read(path));
-  Object.assign(w,{createMealRepository,mealTotal,readNutritionDraft});
+  Object.assign(w,{createMealRepository,mealTotal,readNutritionDraft,createAccountServices});
   w.eval(read('assets/js/pages/alimentacao.js').replace(/^import[^\n]+\n/gm,''));await flush();
   return {w,d,close:()=>w.close(),submit:async()=>{d.getElementById('meal-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));await flush();},click:async id=>{d.getElementById(id).click();await flush();},state:()=>new Map(Array.from({length:w.sessionStorage.length},(_,i)=>{const k=w.sessionStorage.key(i);return [k,w.sessionStorage.getItem(k)];}))};
 }
@@ -161,5 +162,16 @@ test('duplo envio manual durante confirmação faz uma única chamada e cria uma
     fill(h,'100');await h.submit();await h.submit();assert.equal(calls,1);
     release();await flush();assert.equal(h.d.getElementById('meal-total').textContent,'100 kcal');
     assert.equal((await h.w.supabaseClient.from('refeicoes_calorias').select()).data.length,1);
+  }finally{h.close();}
+});
+
+test('favoritar guarda só o atalho; usar favorito exige nova revisão antes de registrar',async()=>{
+  const h=await setup();try{
+    fill(h,'250');await h.submit();h.d.querySelector('[data-meal-action=favorite]').click();await flush();
+    assert.equal(h.d.getElementById('favorite-form').hidden,false);h.d.getElementById('favorite-portion').value='200 g da minha preparação';
+    h.d.getElementById('favorite-form').dispatchEvent(new h.w.Event('submit',{bubbles:true,cancelable:true}));await flush();
+    assert.equal((await h.w.supabaseClient.from('refeicoes_favoritas').select()).data.length,1);assert.equal((await h.w.supabaseClient.from('refeicoes_calorias').select()).data.length,1);assert.equal(h.d.getElementById('meal-total').textContent,'250 kcal');
+    h.d.querySelector('[data-favorite-action=use]').click();await flush();assert.equal(h.d.getElementById('meal-editor').hidden,false);assert.match(h.d.getElementById('meal-origin').textContent,/200 g.*Nada foi registrado/);assert.equal((await h.w.supabaseClient.from('refeicoes_calorias').select()).data.length,1);
+    h.d.getElementById('meal-kcal').value='300';await h.submit();assert.equal(h.d.getElementById('meal-total').textContent,'550 kcal');
   }finally{h.close();}
 });

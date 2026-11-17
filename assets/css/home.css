@@ -1,0 +1,81 @@
+/* Mesma marca e navegação das páginas internas. */
+body.dashboard-page .dashboard-header { padding:1rem max(1rem,calc((100% - 1240px) / 2)); gap:1rem; box-shadow:0 3px 16px rgb(15 60 64 / 9%); }
+body.dashboard-page .user-section { gap:.6rem; min-width:0; flex-wrap:wrap; justify-content:flex-end; }
+body.dashboard-page .user-avatar { width:36px; height:36px; aspect-ratio:1; object-fit:cover; flex:0 0 36px; }
+body.dashboard-page .user-name { max-width:12ch; font-size:.9rem; }
+body.dashboard-page .logout-btn { min-height:44px; padding:.45rem .75rem; font-size:.9rem; }
+body.dashboard-page .dashboard-main { padding-top:1.5rem; }
+/* Profundidade lenta; o alinhamento em repouso pertence ao conteúdo da grade. */
+body.dashboard-page .metrics-grid > .metric-card { transform:none; transition:transform var(--motion-depth) var(--motion-ease),box-shadow var(--motion-depth) var(--motion-ease); }
+body.dashboard-page .metrics-grid .update-btn { transform:none; transition:transform var(--motion-depth) var(--motion-ease),box-shadow var(--motion-depth) var(--motion-ease),background-color var(--motion-base) var(--motion-ease); }
+@media (hover:hover) and (pointer:fine) {
+  body.dashboard-page .metrics-grid > .metric-card:hover { transform:translateY(-5px); }
+  body.dashboard-page .metrics-grid .update-btn:not(:disabled):hover { transform:translateY(-2px); }
+}
+body.dashboard-page .metrics-grid :is(.update-btn,.metric-schedule-link,.quick-water-actions button) { min-height:48px; }
+/* Duas linhas de ações, como Atividade: atalhos acima, correção/desfazer abaixo. */
+body.dashboard-page .water-secondary-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem; margin-top:.75rem; }
+body.dashboard-page #waterCard .water-secondary-actions button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; width:auto; min-width:0; min-height:48px; margin:0; padding:.65rem .75rem; border:1px solid var(--ui-border); border-radius:.5rem; background:var(--ui-surface); color:var(--ui-accent); font-size:.9rem; font-weight:600; white-space:normal; overflow-wrap:anywhere; }
+body.dashboard-page #waterCard .water-secondary-actions button:not(:disabled):hover { background:var(--ui-raised); border-color:var(--ui-focus); }
+body.dashboard-page #waterUndo .ui-icon { flex:0 0 18px; width:18px; height:18px; }
+body.dashboard-page #quickWaterStatus { min-height:1.6em; margin:.75rem 0 0; font-size:.8rem; line-height:1.6; }
+body.dashboard-page #waterRefresh { margin:.5rem 0 0; }
+/* Mesmo acabamento das ações de água, sem alterar o link integral de Sono. */
+body.dashboard-page .metrics-grid :is(.sleep-metric-open,#metrica-exercicio > .update-btn,#metrica-exercicio > .metric-schedule-link) { box-sizing:border-box; min-height:48px; padding:.65rem .75rem; border-radius:.5rem; font-size:.9rem; line-height:1.5; font-weight:600; }
+body.dashboard-page .sleep-metric-open { margin-top:0; border:1px solid var(--ui-border); background:var(--ui-surface); }
+body.dashboard-page .sleep-metric-card:hover .sleep-metric-open,body.dashboard-page .sleep-metric-card:focus-visible .sleep-metric-open { border-color:var(--ui-focus); background:var(--ui-raised); }
+body.dashboard-page #metrica-exercicio > .metric-schedule-link { margin-top:0; }
+body.dashboard-page #metrica-exercicio > .update-btn { margin-top:.75rem; }
+html:not([data-text-scale="1"]) body.dashboard-page .water-secondary-actions { grid-template-columns:minmax(0,1fr); }
+html[data-reduce-motion=true] body.dashboard-page .metrics-grid :is(.metric-card,.update-btn) { transform:none; }
+@media (prefers-reduced-motion:reduce) { body.dashboard-page .metrics-grid > .metric-card:hover,body.dashboard-page .metrics-grid .update-btn:hover { transform:none; } }
+
+/* Manter degradê e quadro de data, sem herdar o flex-basis que virava altura. */
+.home-intro { --hero-text:#fff; --hero-muted:#e1f4ee; display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,280px); align-items:center; gap:1.25rem 2rem; margin:0 0 1rem; padding:1.75rem 2rem; border:1px solid rgb(255 255 255 / 12%); border-radius:1.25rem; background:var(--brand-gradient); color:var(--hero-text); box-shadow:0 8px 24px rgb(15 80 79 / 12%); }
+.home-intro__content { min-width:0; }
+.home-intro h1 { margin:0 0 .6rem; font-size:clamp(1.6rem,3vw,2.1rem); line-height:1.2; letter-spacing:-.035em; color:var(--hero-text) !important; overflow-wrap:anywhere; }
+.home-intro p { margin:0; color:var(--hero-muted) !important; font-size:.95rem; line-height:1.6; }
+.home-intro__date { display:grid; align-content:center; gap:.5rem; min-width:0; padding:1rem 1.1rem; border:1px solid rgb(255 255 255 / 22%); border-radius:.9rem; background:rgb(255 255 255 / 10%); color:var(--hero-text); text-align:left; line-height:1.5; }
+.home-intro #currentDate { font-size:.8rem; font-weight:500; overflow-wrap:anywhere; }
+.home-intro time { font-size:1.4rem; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:.015em; }
+
+body.dashboard-page .daily-focus { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:1.15rem 1.35rem .65rem; gap:.6rem 1rem; border:1px solid var(--ui-border); border-radius:1rem; box-shadow:0 4px 16px rgb(15 80 79 / 4%); }
+body.dashboard-page .daily-focus__title { display:flex; align-items:center; gap:.55rem; grid-column:1; grid-row:1; min-width:0; }
+body.dashboard-page .daily-focus__title > svg { flex:0 0 22px; width:22px; height:22px; color:var(--ui-accent); }
+body.dashboard-page .daily-focus h2 { margin:0; font-size:1.15rem; line-height:1.3; }
+body.dashboard-page .daily-focus p { margin:0; font-size:.9rem; line-height:1.55; }
+body.dashboard-page #dailyFocusText { grid-column:1 / -1; grid-row:2; color:var(--ui-muted); }
+body.dashboard-page .daily-focus > button { grid-column:2; grid-row:1; justify-self:end; align-self:center; display:inline-flex; gap:.45rem; font-size:.85rem; min-height:44px; padding:.5rem .75rem; background:var(--ui-raised); }
+body.dashboard-page .daily-focus__footer { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; grid-column:1 / -1; grid-row:3; gap:.25rem 1rem; min-width:0; margin-top:.4rem; padding-top:.55rem; border-top:1px solid var(--ui-border); }
+body.dashboard-page .daily-focus .daily-status { min-height:1.55em; font-size:.8rem; }
+body.dashboard-page .daily-help { grid-column:2; grid-row:1; }
+body.dashboard-page .daily-help summary { gap:.5rem; text-decoration:none; font-size:.8rem; justify-content:flex-end; }
+body.dashboard-page .daily-help summary::after { content:'⌄'; display:inline-block; transition:transform var(--motion-base) var(--motion-ease); }
+body.dashboard-page .daily-help[open] { grid-column:1 / -1; grid-row:2; }
+body.dashboard-page .daily-help[open] summary { justify-content:flex-start; }
+body.dashboard-page .daily-help[open] summary::after { content:'⌄'; transform:rotate(180deg); }
+body.dashboard-page .daily-help p { font-size:.85rem; margin:.35rem 0 .6rem; }
+@media (max-width:700px) {
+  .home-intro { grid-template-columns:minmax(0,1fr); gap:1rem; padding:1.25rem; }
+  .home-intro__date { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1rem; padding:.75rem .9rem; }
+  .home-intro time { font-size:1.25rem; }
+}
+@media (max-width:720px) {
+  body.dashboard-page .dashboard-header { gap:.6rem; padding:.8rem 1rem; }
+  body.dashboard-page .user-section { flex:1 1 auto; }
+  body.dashboard-page .user-name { display:none; }
+  body.dashboard-page .daily-focus { padding:1rem 1rem .55rem; gap:.6rem; }
+}
+@media (max-width:420px) {
+  body.dashboard-page .daily-focus__footer { grid-template-columns:minmax(0,1fr); gap:0; }
+  body.dashboard-page .daily-help { grid-column:1; grid-row:2; }
+  body.dashboard-page .daily-help summary { justify-content:flex-start; }
+}
+html:not([data-text-scale="1"]) .home-intro { grid-template-columns:minmax(0,1fr); }
+html:not([data-text-scale="1"]) .home-intro__date { grid-template-columns:minmax(0,1fr); }
+html:not([data-text-scale="1"]) body.dashboard-page .daily-focus { grid-template-columns:minmax(0,1fr); }
+html:not([data-text-scale="1"]) body.dashboard-page .daily-focus > * { grid-column:1; grid-row:auto; }
+html:not([data-text-scale="1"]) body.dashboard-page .daily-focus > button { justify-self:start; }
+html:not([data-text-scale="1"]) body.dashboard-page .daily-focus__footer { grid-template-columns:minmax(0,1fr); }
+html:not([data-text-scale="1"]) body.dashboard-page .daily-help { grid-column:1; grid-row:2; }
+html:not([data-text-scale="1"]) body.dashboard-page .daily-help summary { justify-content:flex-start; }

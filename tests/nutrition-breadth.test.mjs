@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NUTRITION_CATALOG, estimateNutrition } from '../assets/js/features/nutrition-catalog.js';
-import { createAssistant, sources } from '../server/assistant.mjs';
+import { createAssistant, sources } from './assistant-fixture.mjs';
 import { localIntent } from '../src/prisma/tools.js';
 import { sourceList } from '../src/prisma/model.js';
 

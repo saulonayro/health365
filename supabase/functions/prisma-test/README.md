@@ -26,7 +26,7 @@ consultados com o JWT verificado da pessoa e sujeitos a RLS.
 Manter a verificação JWT da plataforma ligada. Todas as operações usam a sessão
 da conta Health365; o handler também consulta Auth antes de acessar dados.
 Origens aceitas no teste: localhost/127.0.0.1 na porta 5500, `https://localhost`
-e `capacitor://localhost`. Não aceita destinos arbitrários fornecidos pelo cliente.
+e `capacitor://localhost`, além de `https://health365-homologacao.pages.dev`. Não aceita destinos arbitrários fornecidos pelo cliente.
 
 Rotas: GET `/status`; POST `/chat`, `/preferences`, `/settings`, `/history`,
 `/clear`, `/activity`. Enviar Authorization Bearer da sessão e JSON. Configurações
@@ -51,7 +51,7 @@ Perguntas barradas pela triagem não são gravadas ou enviadas ao fornecedor.
   web ativo. Não anunciar push remoto de inatividade como concluído.
 - Testar com duas sessões reais, revogação de consentimento, Android e falhas de rede.
 - UI integrada e APK debug gerado como candidato; não release assinada para loja.
-  Ver relatório `docs/VALIDACAO-PRISMA-SONO-2026-10-05.md` para limites e evidências.
+  Ver `docs/SEGURANCA-E-PRIVACIDADE.md` para limites atuais. A extensão 13 acrescenta resumo revisável e histórico sem prazo, sem ativar cron.
 
 Verificação local: `pnpm test` e `node tests/sql/prisma.mjs`. O segundo comando
 cria um PostgreSQL descartável, sem credenciais ou usuários reais.

@@ -6,7 +6,7 @@
   "ownership": { "Select/Listbox": "native", "Date": "native" },
   "commands": {
     "unit": "node tests/smoke.mjs && node --test tests/*.test.mjs",
-    "sql": "node tests/sql/prisma.mjs && node tests/sql/workouts.mjs && node tests/sql/workout-sessions.mjs && node tests/sql/calories.mjs",
+    "sql": "node tests/sql/prisma.mjs && node tests/sql/workouts.mjs && node tests/sql/workout-sessions.mjs && node tests/sql/calories.mjs && node tests/sql/watch.mjs && node tests/sql/account-controls.mjs && node tests/sql/account-sessions.mjs && node tests/sql/streak-recovery.mjs && node tests/sql/community.mjs && node tests/sql/friends.mjs",
     "build": "node scripts/build-mobile.mjs",
     "package": "node tests/integrity.mjs"
   },

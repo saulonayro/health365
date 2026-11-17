@@ -11,6 +11,7 @@ test('pacote HTTP permite conversa livre sem liberar dados sensíveis ou pedidos
   const env = { GROQ_API_KEY:'fixture-no-real-key', GROQ_FREE_TIER_CONFIRMED:'true', SUPABASE_URL:'https://supabase.invalid', SUPABASE_ANON_KEY:'fixture-public', SUPABASE_SERVICE_ROLE_KEY:'fixture-private' };
   const json = body => new Response(JSON.stringify(body), {status:200});
   const fetch = async (url, options) => {
+    if(url.endsWith('/rpc/account_capabilities'))return json({version:1,mfaAllowed:true});
     if (url.endsWith('/auth/v1/user')) return json({id:'fixture-user'});
     if (url.includes('prisma_claim_test_budget')) return json('fixture-lease');
     if (url.includes('prisma_release_test_budget')) return json(true);
@@ -55,6 +56,7 @@ test('pacote de publicação aceita o pedido real de modelo e conserva as restri
   const env={GROQ_API_KEY:'fixture-no-real-key',GROQ_FREE_TIER_CONFIRMED:'true',SUPABASE_URL:'https://supabase.invalid',SUPABASE_ANON_KEY:'fixture-public',SUPABASE_SERVICE_ROLE_KEY:'fixture-private'};
   const json=body=>new Response(JSON.stringify(body),{status:200});
   const fetch=async(url,options)=>{
+    if(url.endsWith('/rpc/account_capabilities'))return json({version:1,mfaAllowed:true});
     calls.push({url,options});
     if(url.includes('/auth/v1/user')) return json({id:'user-a'});
     if(url.includes('prisma_claim_test_budget')) return json('test-lease');

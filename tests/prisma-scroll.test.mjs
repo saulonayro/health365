@@ -12,6 +12,11 @@ test('Prisma mantém página, mensagens e composer em fluxo natural em todas as 
   };
   assert.equal(declarations('#prisma-root .prisma-shell').height, 'auto');
   assert.equal(declarations('#prisma-root .prisma-shell').overflow, 'visible');
+  assert.equal(declarations('#prisma-root .prisma-desktop-sidebar').position, 'fixed');
+  assert.equal(declarations('#prisma-root .prisma-shell')['padding-inline-start'], 'var(--prisma-rail-width)');
+  assert.equal(declarations('#prisma-root .prisma-toolbar')['border-bottom'], '1px solid var(--ui-border)');
+  assert.ok(css.toString().includes('width:calc(100% - var(--prisma-rail-width))'));
+  assert.ok(css.toString().includes('margin-inline-start:var(--prisma-rail-width)'));
   assert.equal(declarations('#prisma-root .prisma-composer-area')['overflow-y'], undefined);
   assert.equal(declarations('#prisma-root .prisma-composer-area')['max-height'], undefined);
   for (const file of ['App.jsx', 'components/MessageFeed.jsx']) {

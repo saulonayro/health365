@@ -1,5 +1,5 @@
 {
-  "checked": "2026-10-15",
+  "checked": "2026-10-20",
   "release": "SR Legacy 2018-04",
   "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
   "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
@@ -116,6 +116,28 @@
     [170187,"Noz comum, parte comestível","Castanhas, sementes e gorduras","pronto"],
     [170563,"Semente de girassol torrada seca, sem sal","Castanhas, sementes e gorduras","pronto"],
     [170557,"Semente de abóbora sem casca, torrada, sem sal","Castanhas, sementes e gorduras","pronto"],
-    [172470,"Pasta de amendoim lisa, sem sal, referência USDA","Castanhas, sementes e gorduras","pronto"]
+    [172470,"Pasta de amendoim lisa, sem sal, referência USDA","Castanhas, sementes e gorduras","pronto"],
+    [170054,"Molho de tomate enlatado, referência USDA","Molhos e preparações de referência","pronto"],
+    [169074,"Molho de tomate enlatado sem sal adicionado, referência USDA","Molhos e preparações de referência","pronto"],
+    [171192,"Molho marinara pronto, referência USDA","Molhos e preparações de referência","pronto"],
+    [172185,"Omelete simples, preparação de referência USDA","Molhos e preparações de referência","pronto"],
+    [168555,"Purê de batata com leite integral e manteiga, referência USDA","Molhos e preparações de referência","pronto"],
+    [170493,"Purê de batata com leite integral, referência USDA","Molhos e preparações de referência","pronto"],
+    [175009,"Panqueca simples preparada de receita, referência USDA","Molhos e preparações de referência","pronto"],
+    [175010,"Panqueca de trigo integral preparada de mistura, referência USDA","Molhos e preparações de referência","pronto"],
+    [172089,"Espaguete com molho de carne, prato congelado de referência USDA","Molhos e preparações de referência","pronto"],
+    [172100,"Macarrão com molho de tomate sem carne, enlatado de referência USDA","Molhos e preparações de referência","pronto"],
+    [172114,"Lasanha com molho de carne, congelada e preparada, referência USDA","Molhos e preparações de referência","pronto"],
+    [173333,"Lasanha de queijo, congelada e preparada, referência USDA","Molhos e preparações de referência","pronto"],
+    [172106,"Lasanha de vegetais, congelada e assada, referência USDA","Molhos e preparações de referência","pronto"],
+    [173329,"Ravióli de carne com molho de tomate ou carne, enlatado de referência USDA","Molhos e preparações de referência","pronto"],
+    [173328,"Ravióli de queijo enlatado, referência USDA","Molhos e preparações de referência","pronto"],
+    [170317,"Pizza de queijo de massa regular, congelada e preparada, referência USDA","Molhos e preparações de referência","pronto"],
+    [170373,"Pizza de queijo de massa fina, congelada e preparada, referência USDA","Molhos e preparações de referência","pronto"],
+    [173346,"Tiras de frango empanadas, congeladas e preparadas, referência USDA","Molhos e preparações de referência","pronto"],
+    [174578,"Linguiça suína preparada na frigideira, referência USDA (não equivalência à calabresa)","Molhos e preparações de referência","pronto"],
+    [174584,"Linguiça suína defumada, referência USDA (não equivalência à calabresa)","Molhos e preparações de referência","pronto"],
+    [173330,"Ensopado de carne enlatado, referência USDA","Molhos e preparações de referência","pronto"],
+    [168912,"Espaguete de espinafre, cozido, sem molho","Cereais e pães","cozido"]
   ]
 }

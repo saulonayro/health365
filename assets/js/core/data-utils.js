@@ -219,6 +219,39 @@
         return { path, url: data.publicUrl };
     }
 
+    function avatarPath(reference,owner,projectUrl=window.HEALTH365_CONFIG?.supabaseUrl) {
+        if(!reference || !owner || !projectUrl)return null;
+        try {
+            const url=new URL(reference),project=new URL(projectUrl);
+            if(url.origin!==project.origin || url.search || url.hash || url.username || url.password)return null;
+            const prefix='/storage/v1/object/public/avatars/';
+            if(!url.pathname.startsWith(prefix))return null;
+            const path=url.pathname.slice(prefix.length);
+            if(!new RegExp(`^${owner.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp)$`,'i').test(path))return null;
+            return path;
+        }catch{return null;}
+    }
+    const avatarJobs=new WeakMap(),avatarImages=new Set();
+    async function showAvatar(image,reference,owner) {
+        if(!image)return false;
+        const job={};avatarJobs.set(image,job);avatarImages.add(image);
+        image.src='../assets/icons/avatar.svg';
+        const initialSource=image.src;
+        image.onerror=()=>{image.onerror=null;image.src='../assets/icons/avatar.svg';};
+        const path=avatarPath(reference,owner);if(!path)return false;
+        try {
+            const before=await supabaseClient.auth.getUser();
+            if(before.error || before.data?.user?.id!==owner)return false;
+            const {data,error}=await supabaseClient.storage.from('avatars').createSignedUrl(path,300);
+            const after=await supabaseClient.auth.getUser();
+            if(error || !data?.signedUrl || after.error || after.data?.user?.id!==owner || avatarJobs.get(image)!==job || image.src!==initialSource)return false;
+            const signed=new URL(data.signedUrl),project=new URL(window.HEALTH365_CONFIG.supabaseUrl);
+            if(signed.origin!==project.origin || !signed.pathname.startsWith('/storage/v1/object/sign/avatars/'))return false;
+            image.src=data.signedUrl;return true;
+        }catch{return false;}
+    }
+    window.addEventListener('health365:account-cleared',()=>{for(const image of avatarImages){avatarJobs.delete(image);image.src='../assets/icons/avatar.svg';}avatarImages.clear();});
+
     window.Health365Date = Object.freeze({ parse: parseDate, localDate, range, age, profileDate });
     // O sinal entre guias contém só dono/data, nunca alimentos ou totais.
     const nutritionSignal='health365:nutrition-confirmed';
@@ -234,5 +267,5 @@
     });
     window.Health365Data = Object.freeze({ number, bounded, metrics, foodPercent, summary, consistent, dayScore,
         waterGoalByWeight, metricPayload, profilePayload, validateAvatar, uploadAvatar,
-        nutrition,mergeNutrition,kcalFormat,mealOrigin,nutritionCaption });
+        nutrition,mergeNutrition,kcalFormat,mealOrigin,nutritionCaption,avatarPath,showAvatar });
 })();

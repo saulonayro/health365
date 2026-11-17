@@ -65,6 +65,7 @@
   }
   window.addEventListener('health365:appearance', chartsAppearance);
   document.addEventListener('DOMContentLoaded', () => {
+    import('./site-footer.js').catch(() => {}); // O rodapé HTML original permanece como fallback.
     import('./app-navigation.js').catch(() => {});
     import('./mobile-navigation.js').catch(() => {}); // Em falha, permanece a navegação original.
     if (window.supabaseClient?.auth) import('../features/sleep-mode.js').catch(() => {});
@@ -73,7 +74,9 @@
       // Seletores em lista seguem ordem do DOM, não prioridade: `header` ganhava
       // dos descendentes e criava uma quarta célula/linha solta no cabeçalho.
       const host = document.querySelector('header .nav-menu') || document.querySelector('header nav') || document.querySelector('header');
-      if (host && !host.querySelector('a[href="preferencias.html"]')) {
+      // Páginas secundárias já têm retorno próprio; não injetar a quarta ação
+      // com a classe branca da HUD num cabeçalho de leitura claro.
+      if (host && !host.closest('.metric-page-header') && !host.querySelector('a[href="preferencias.html"]')) {
         const link = document.createElement('a'); link.href = 'preferencias.html';
         link.className = 'nav-link preferences-link';
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

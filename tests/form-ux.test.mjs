@@ -11,11 +11,14 @@ function setup(page, options = {}) {
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
   w.notifications = { success() {}, error() {}, warning() {} };
-  w.Health365Captcha = { mount: async () => {}, token: async () => { calls.push('captcha'); return 'test'; }, reset: async () => {} };
+  w.Health365Captcha = { enabled:true, mount: async () => {}, token: async () => { if(page!=='contato')calls.push('captcha'); return 'test'; }, reset: async () => {} };
+  w.HEALTH365_CONFIG={supabaseUrl:'https://project.invalid',supabasepublishablekey:'public-test'};
+  w.fetch=async(url,request)=>{calls.push({url,payload:JSON.parse(request.body)});return {ok:!options.error,json:async()=>({success:true})};};
   w.Health365Auth = { currentUser: async () => ({ id: options.owner || 'user-a' }), requireProfile: async () => ({ user: { id: 'user-a', email: 'test@example.invalid' }, profile }) };
   w.supabaseClient = { auth: { resetPasswordForEmail: async (...args) => { calls.push(args); return { error: options.error || null }; } }, from(table) {
     const q = { table }; const chain = { update(payload) { q.payload = payload; return chain; }, insert(payload) { q.payload = payload; return chain; }, eq(...v) { (q.filters ||= []).push(v); return chain; }, select() { return chain; }, single() { return chain; }, maybeSingle() { return chain; }, abortSignal() { return chain; }, then(yes, no) { calls.push(q); return Promise.resolve(options.resolve ? options.resolve(q) : { data: table === 'profiles' ? { ...profile, ...q.payload } : null, error: q.payload ? options.error || null : null }).then(yes, no); } }; return chain;
   } };
+  w.supabaseClient.auth.getSession=async()=>({data:{session:null},error:null});
   w.eval(read('assets/js/core/data-utils.js'));
   w.eval(read('assets/js/core/auth-fields.js'));
   w.eval(read(page === 'recuperar-senha' ? 'assets/js/auth/recuperar-senha.js' : `assets/js/pages/${page}.js`));

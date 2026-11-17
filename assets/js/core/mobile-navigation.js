@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   const page = location.pathname.split('/').pop().replace(/\.html$/, '') + '.html';
-  const primary = [['dashboard.html','Início','grid'],['historico.html','Histórico','chart'],['prisma.html','Prisma','bulb'],['perfil.html','Perfil','user']];
-  const secondary = [['relatorios.html','Relatórios','trend'],['treinos.html','Treinos','dumbbell'],['atividade.html','Atividade','route'],['preferencias.html','Configurações','settings'],['mobile-diagnostico.html','Diagnóstico do aparelho','shield'],['alimentacao.html','Alimentação','leaf']];
+  const primary = [['dashboard.html','Início','grid'],['historico.html','Histórico','chart'],['prisma.html','Prisma','prisma'],['perfil.html','Perfil','user']];
+  const secondary = [['comunidade.html','Comunidade','user'],['relatorios.html','Relatórios','trend'],['treinos.html','Treinos','dumbbell'],['atividade.html','Atividade','route'],['preferencias.html','Configurações','settings'],['mobile-diagnostico.html','Diagnóstico do aparelho','shield'],['alimentacao.html','Alimentação','leaf']];
   if (![...primary,...secondary].some(([route])=>route===page) && !['configuracoes-prisma.html','treino-editar.html','treinos-arquivos.html','sono.html'].includes(page)) return;
   function boot() {
     if (document.querySelector('.mobile-navigation')) return;
@@ -10,8 +10,12 @@
     function link([route,label,icon]) {
       const a=document.createElement('a'); a.href=route;
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','ui-icon'); svg.setAttribute('aria-hidden','true'); svg.setAttribute('viewBox','0 0 24 24');
-      const use=document.createElementNS(svg.namespaceURI,'use'); use.setAttribute('href',`../assets/icons/ui-icons.svg#${icon}`); svg.append(use);
-      const text=document.createElement('span'); text.textContent=label; a.append(svg,text);
+      const communityIcon=page==='comunidade.html'?({grid:'home',chart:'calendar'})[icon]:null;
+      const use=document.createElementNS(svg.namespaceURI,'use'); use.setAttribute('href',`../assets/icons/ui-icons.svg#${communityIcon||icon}`); svg.append(use);
+      const text=document.createElement('span'); text.textContent=label;
+      if(icon==='prisma') {
+        const mark=document.createElement('img');mark.className='prisma-logo';mark.src='../assets/icons/prisma-mark.svg';mark.alt='';mark.setAttribute('aria-hidden','true');mark.width=24;mark.height=24;a.append(mark,text);
+      } else a.append(svg,text);
       if (route===page || (route==='dashboard.html' && page==='sono.html') || (route==='preferencias.html' && page==='configuracoes-prisma.html') || (route==='treinos.html' && ['treino-editar.html','treinos-arquivos.html'].includes(page))) a.setAttribute('aria-current','page');
       return a;
     }

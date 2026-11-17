@@ -28,13 +28,13 @@
   <link rel="stylesheet" href="../assets/css/preferences.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
+  <script src="../assets/js/core/page-transition.js"></script>
 </head>
 <body class="landing-page">
   <section id="session-transition" class="session-transition" aria-labelledby="session-transition-title" aria-busy="true">
     <div class="session-transition-content">
       <div class="session-logo" aria-hidden="true">
-        <img class="session-logo-day" src="../assets/images/health365-logo.png" alt="" width="1774" height="887">
-        <img class="session-logo-night" src="../assets/images/health365-logo-night.png" alt="" width="1774" height="887">
+        <img class="session-heart" src="../assets/icons/health365-heart.svg" alt="" width="112" height="112">
       </div>
       <h1 id="session-transition-title">Preparando seu Health365…</h1>
       <p id="session-transition-message" role="status" aria-live="polite" aria-atomic="true">Estamos conferindo seu acesso.</p>
@@ -47,13 +47,13 @@
   <div id="landing-content">
   <header class="landing-header">
     <a class="landing-brand" href="landing.html" aria-label="Health365, página inicial">
-      <img class="landing-logo-day" src="../assets/images/health365-logo.png" alt="Health365" width="1774" height="887">
-      <img class="landing-logo-night" src="../assets/images/health365-logo-night.png" alt="Health365" width="1774" height="887">
+      <img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48">
     </a>
 
     <nav class="landing-nav" aria-label="Navegação principal">
       <a href="#como-funciona">Como funciona</a>
       <a href="#acompanhamento">Acompanhamento</a>
+      <a href="contato.html">Contato</a>
       <a class="landing-login" href="entrar.html">Entrar</a>
     </nav>
   </header>
@@ -67,9 +67,8 @@
         <div class="hero-actions">
           <a class="landing-button landing-button-primary" href="registro.html">Começar agora</a>
           <a class="landing-button landing-button-secondary" href="#como-funciona">Conhecer a plataforma</a>
-          <button class="landing-button landing-button-install" id="pwa-install-button" type="button" hidden>Instalar no computador</button>
         </div>
-        <p class="pwa-install-status" id="pwa-install-status" role="status" aria-live="polite" hidden></p>
+        <button class="landing-install-link" id="pwa-install-button" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Instalar o Health</button>
         <p class="hero-note">Sua rotina, seus dados, no seu ritmo.</p>
       </div>
 
@@ -99,6 +98,18 @@
           <div class="progress-track" aria-hidden="true"><span></span></div>
         </div>
       </div>
+    </section>
+
+    <section class="landing-install" id="instalar" aria-labelledby="install-title">
+      <div class="install-intro"><h2 id="install-title">Leve o Health com você.</h2><p>Escolha seu dispositivo e instale pelo navegador.</p></div>
+      <div class="install-platforms" aria-label="Instalar o Health365">
+        <button type="button" data-install-platform="windows" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5m-5 0h10"/></svg><span><strong>Windows</strong><small>Chrome ou Edge</small></span></button>
+        <button type="button" data-install-platform="mac" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="m4 16-2 4h20l-2-4"/></svg><span><strong>Mac</strong><small>Safari ou Chrome</small></span></button>
+        <button type="button" data-install-platform="ios" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span><strong>iPhone e iPad</strong><small>Safari · Tela de Início</small></span></button>
+        <button type="button" data-install-platform="android" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span><strong>Android</strong><small>Chrome · Tela inicial</small></span></button>
+      </div>
+      <p class="install-note">É o mesmo Health em uma janela de aplicativo. Login e sincronização precisam de internet.</p>
+      <p class="pwa-install-status" id="pwa-install-status" role="status" aria-live="polite" hidden></p>
     </section>
 
     <section class="feature-section" id="como-funciona" aria-labelledby="como-funciona-title">
@@ -151,15 +162,20 @@
     </section>
   </main>
 
-  <footer class="landing-footer">
-    <a class="footer-brand" href="landing.html">Health365</a>
-    <p>Saúde acompanhada com mais clareza, todos os dias.</p>
-    <div class="footer-links">
-      <a href="#como-funciona">Como funciona</a>
-      <a href="contato.html">Contato</a>
+<footer class="site-footer" aria-label="Sobre o Health365">
+    <div class="site-footer__note">
+      <span>Health365 · Projeto acadêmico</span>
+      <span>Informações educativas. Não substitui orientação profissional.</span>
     </div>
   </footer>
   </div>
+  <dialog class="install-dialog" id="pwa-install-dialog" aria-labelledby="install-guide-title" aria-describedby="install-guide-description">
+    <h2 id="install-guide-title">Instalar o Health</h2><p id="install-guide-description"></p><ol id="install-guide-steps"></ol>
+    <p id="install-guide-status" role="status"></p>
+    <button type="button" class="landing-button landing-button-primary" id="pwa-install-now" hidden>Instalar neste dispositivo</button>
+    <a id="install-guide-source" target="_blank" rel="noopener noreferrer">Ajuda do navegador</a>
+    <form method="dialog" novalidate><button class="landing-button landing-button-secondary" value="close" autofocus>Fechar</button></form>
+  </dialog>
   <script defer src="../assets/js/core/app.js"></script>
   <script defer src="../assets/js/features/pwa-install.js"></script>
   <script defer src="../assets/js/auth/landing.js"></script>

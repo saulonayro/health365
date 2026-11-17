@@ -1,6 +1,6 @@
 -- Health365 — SQL FINAL para instalação LIMPA, manual, no SQL Editor do Supabase.
 -- Destino: qvlrehdgsdlpgjyhllbc. Leia README.md e rode 00-preflight.sql antes.
--- NÃO executar junto com migrations/001_health365_complete.sql.
+-- NÃO executar junto com ../legacy/001_health365_complete.sql.
 -- Streak: duas áreas a 70%; hidratação diária; metas preservadas por dia.
 -- Fuso inicial: America/Sao_Paulo. Nenhum serviço Auth/Storage/Push fica homologado só com este SQL.
 -- Uma transação: qualquer erro desfaz toda esta instalação; não apagar tabelas para contorná-lo.
@@ -164,9 +164,9 @@ create index push_subscriptions_enabled_page_idx on public.push_subscriptions(id
 create table public.contact_messages (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete set null,
-  nome text not null check (length(btrim(nome)) between 2 and 120),
+  nome text not null check (nome=btrim(nome) and length(nome) between 2 and 120),
   email text not null check (length(email)<=254 and email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'),
-  mensagem text not null check (length(btrim(mensagem)) between 10 and 5000),
+  mensagem text not null check (mensagem=btrim(mensagem) and length(mensagem) between 10 and 5000),
   status text not null default 'novo' check (status in ('novo','lido','respondido','arquivado')),
   criado_em timestamptz not null default now()
 );
@@ -432,7 +432,8 @@ revoke all on sequence public.atividade_pontos_id_seq from public,anon,authentic
 grant usage on sequence public.atividade_pontos_id_seq to authenticated,service_role;
 grant insert(user_id,endpoint,p256dh,auth,reminder_time,timezone,enabled),
   update(user_id,endpoint,p256dh,auth,reminder_time,timezone,enabled),delete on public.push_subscriptions to authenticated;
-grant insert(user_id,nome,email,mensagem) on public.contact_messages to anon,authenticated;
+-- Contato público passa exclusivamente pelo endpoint com verificação humana.
+-- Não conceder INSERT nem em colunas: isso contornaria o controle de abuso.
 grant select,insert,update,delete on public.profiles,public.metricas_diarias,public.streaks,public.streak_days,
   public.atividades,public.atividade_pontos,public.push_subscriptions,public.contact_messages to service_role;
 
@@ -452,8 +453,7 @@ create policy health365_push_select on public.push_subscriptions for select to a
 create policy health365_push_insert on public.push_subscriptions for insert to authenticated with check(user_id=(select auth.uid()));
 create policy health365_push_update on public.push_subscriptions for update to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
 create policy health365_push_delete on public.push_subscriptions for delete to authenticated using(user_id=(select auth.uid()));
-create policy health365_contact_insert on public.contact_messages for insert to anon,authenticated
-  with check(user_id is null or user_id=(select auth.uid()));
+-- contact_messages: sem políticas de cliente; somente backend autorizado.
 
 -- O schema interno NÃO deve ser adicionado aos schemas expostos na Data API.
 revoke all on all functions in schema health365_private from public,anon,authenticated,service_role;

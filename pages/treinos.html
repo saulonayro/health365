@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f766e">
@@ -23,7 +25,7 @@
 </head>
 <body>
   <header class="activity-header">
-    <a class="logo" href="dashboard.html">Health365</a>
+    <a class="logo" href="dashboard.html"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></a>
     <nav class="nav-menu" aria-label="Páginas do Health365">
       <a href="dashboard.html">Início</a>
       <a href="historico.html">Histórico</a>
@@ -55,7 +57,7 @@
       <div id="workout-week" class="workout-week" aria-label="Escolha um dia para consultar e editar"></div>
       <div class="workout-prisma-shortcut">
         <div><strong>Não sabe por onde começar?</strong><p>Abra um pedido pronto no chat e escolha suas preferências. Você revisa antes de importar.</p></div>
-        <a id="workout-prisma-link" href="prisma.html?pedido=cronograma" class="workout-button workout-button--prisma"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg>Montar com a Prisma<svg class="workout-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        <a id="workout-prisma-link" href="prisma.html?pedido=cronograma" class="workout-button workout-button--prisma"><img class="prisma-logo" src="../assets/icons/prisma-mark.svg" alt="" aria-hidden="true" width="32" height="32">Montar com a Prisma<svg class="workout-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
       </div>
     </section>
     <section id="workout-editor" class="workout-card" aria-labelledby="workout-day-title">

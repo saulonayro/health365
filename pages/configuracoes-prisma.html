@@ -1,11 +1,17 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Configurações da Prisma | Health365</title>
+  <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
   <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/metric-page.css">
+  <link rel="stylesheet" href="../assets/css/settings-shell.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script defer src="../assets/js/core/settings-navigation.js"></script>
   <script defer src="../assets/js/core/icons.js"></script>
   <script src="../assets/js/core/preferences.js"></script>
   <script defer src="../assets/vendor/supabase-js.js"></script>
@@ -16,24 +22,32 @@
   <script defer src="../assets/js/features/engagement.js"></script>
   <script defer src="../assets/js/pages/preferences.js"></script>
 </head>
-<body class="settings-body"><main class="settings-page settings-page--list">
-<a class="settings-back" href="preferencias.html">← Voltar às configurações</a>
-<h1><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg> Configurações da Prisma</h1>
-<p class="settings-intro">A clareza que faltava pra sua rotina. Estas opções ficam vinculadas à sua conta.</p>
+<body class="settings-body" data-metric-page>
+<header class="metric-page-header"><a class="metric-page-back" href="preferencias.html">← Configurações</a><span class="metric-page-brand"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></span><a href="prisma.html">Abrir Prisma</a></header>
+<main class="settings-page settings-page--list settings-page--detail metric-page">
+<div class="settings-heading"><span class="settings-heading-icon" aria-hidden="true"><img class="prisma-logo" src="../assets/icons/prisma-mark.svg" alt="" width="32" height="32"></span><div><h1>Configurações da Prisma</h1><p class="settings-intro">Personalize sua assistente e escolha o que compartilhar.</p></div></div>
   <form id="prisma-form" novalidate>
-    <fieldset id="prisma-fields" class="settings-group" disabled><legend>Personalização e autorizações</legend>
-      <label for="nickname">Como quer chamar a Prisma?</label><input id="nickname" maxlength="32" value="Prisma" aria-describedby="prisma-status">
-      <label for="interests">Interesses (sem dados pessoais ou clínicos)</label><input id="interests" maxlength="240" aria-describedby="prisma-status">
-      <label id="prisma-privacy"><input class="settings-switch" role="switch" id="memory" type="checkbox"> Salvar conversas e usar as últimas 6 interações como contexto</label>
-      <label for="retention">Conservar conversas por</label><select id="retention"><option value="90">90 dias</option><option value="30">30 dias</option></select>
-      <label><input class="settings-switch" role="switch" id="progress-sharing" type="checkbox"> Autorizar envio à Groq de resumo das metas e sequência, sem nome, e-mail ou medidas corporais</label>
-      <label id="prisma-reminders"><input class="settings-switch" role="switch" id="inactivity" type="checkbox"> Lembrete no Android após 14 dias sem abrir o aplicativo nem registrar metas</label>
-      <p>Memória e resumo só serão enviados à Groq nas perguntas em que você autorizar. Lembretes Android dependem da permissão do aparelho.</p>
-      <button type="submit">Salvar preferências da Prisma</button>
-      <button type="button" id="clear-memory" class="settings-danger">Apagar conversas salvas</button>
+    <fieldset id="prisma-fields" class="settings-form-fields" disabled><legend class="settings-sr-only">Preferências da Prisma nesta conta</legend>
+      <section class="settings-group" aria-labelledby="personalize-title"><h2 id="personalize-title">Do seu jeito</h2>
+        <div class="settings-field"><label for="nickname">Como quer chamar a Prisma?</label><input id="nickname" maxlength="32" value="Prisma" aria-describedby="prisma-status"></div>
+        <div class="settings-field"><label for="interests">Seus interesses</label><input id="interests" maxlength="240" aria-describedby="interests-help prisma-status"><p id="interests-help" class="settings-note">Informe temas de interesse, sem dados pessoais ou clínicos.</p></div>
+      </section>
+      <section id="prisma-privacy" class="settings-group" aria-labelledby="memory-title"><h2 id="memory-title">Memória e privacidade</h2>
+        <div class="settings-option"><div><label for="memory">Salvar conversas</label><p id="memory-help">Usar as últimas 6 interações como contexto.</p></div><input class="settings-switch" role="switch" id="memory" type="checkbox" aria-describedby="memory-help"></div>
+        <div class="settings-option settings-option--select"><label for="retention">Conservar conversas por</label><select id="retention" aria-describedby="retention-help"><option value="90">90 dias</option><option value="30">30 dias</option><option value="0">Sem prazo — até eu apagar</option></select></div>
+        <p id="retention-help" class="settings-note">Sem prazo preserva conversas até você apagar ou excluir a conta. A Prisma consulta o resumo e só as últimas 6 interações.</p>
+        <div class="settings-field"><label for="memory-summary">O que a Prisma deve lembrar</label><textarea class="resize-none" id="memory-summary" rows="6" maxlength="1200" aria-describedby="memory-summary-help" placeholder="Ex.: Prefiro respostas curtas e organizo meus treinos à noite."></textarea><p id="memory-summary-help" class="settings-note">Resumo revisado por você, até 1.200 caracteres, sem dados pessoais ou clínicos. Não é gerado automaticamente nem expira com o histórico. Para apagar só o resumo, limpe este campo e salve.</p></div>
+        <div class="settings-option"><div><label for="progress-sharing">Compartilhar resumo das metas</label><p id="progress-help">Autorizar envio à Groq de resumo das metas e sequência, sem nome, e-mail ou medidas corporais.</p></div><input class="settings-switch" role="switch" id="progress-sharing" type="checkbox" aria-describedby="progress-help"></div>
+        <p class="settings-note">Memória e resumo só serão enviados à Groq nas perguntas em que você autorizar. Estas opções ficam vinculadas à sua conta.</p>
+      </section>
+      <section id="prisma-reminders" class="settings-group" aria-labelledby="return-title"><h2 id="return-title">Lembrete de retorno</h2>
+        <div class="settings-option"><div><label for="inactivity">Lembrar depois de 14 dias</label><p id="inactivity-help">No Android, após ficar sem abrir o aplicativo nem registrar metas. Depende da permissão do aparelho.</p></div><input class="settings-switch" role="switch" id="inactivity" type="checkbox" aria-describedby="inactivity-help"></div>
+      </section>
+      <div class="settings-save"><button type="submit">Salvar preferências da Prisma</button></div>
+      <section class="settings-memory-clear" aria-labelledby="clear-section-title"><h2 id="clear-section-title">Conversas e memória</h2><p class="settings-note">Apagar tudo remove também o resumo, sem mudar suas métricas.</p><button type="button" id="clear-memory" class="settings-danger">Apagar conversas e resumo</button></section>
     </fieldset>
     <p id="prisma-status" class="settings-status" role="status">Carregando preferências da conta…</p>
   </form>
-  <dialog id="clear-dialog" aria-labelledby="clear-title"><h2 id="clear-title">Apagar conversas salvas?</h2><p>Isso remove todas as conversas da Prisma desta conta. Não pode ser desfeito.</p><p id="clear-status" role="status"></p><form method="dialog" novalidate><button value="cancel" autofocus>Cancelar</button><button value="delete" class="settings-danger">Apagar conversas</button></form></dialog>
-<p><a href="prisma.html">Conversar com a Prisma</a> · <a href="preferencias.html#acessibilidade">Acessibilidade e tema</a></p>
+  <dialog id="clear-dialog" aria-labelledby="clear-title"><h2 id="clear-title">Apagar conversas e resumo?</h2><p>Isso remove todas as conversas e o resumo da Prisma desta conta, inclusive o histórico sem prazo. Não pode ser desfeito.</p><p id="clear-status" role="status"></p><form method="dialog" novalidate><button value="cancel" autofocus>Cancelar</button><button value="delete" class="settings-danger">Apagar tudo</button></form></dialog>
+<p class="settings-help-link"><a href="preferencias.html#acessibilidade">Acessibilidade e tema</a></p>
 </main><script type="module" src="../assets/js/features/sleep-mode.js"></script></body></html>

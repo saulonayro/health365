@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/></symbol>
   <symbol id="settings" viewBox="0 0 24 24"><path d="m9 3-.5 2.2-1.8 1L4.6 5.5 2.6 9l1.6 1.5v3L2.6 15l2 3.5 2.1-.7 1.8 1L9 21h4l.5-2.2 1.8-1 2.1.7 2-3.5-1.6-1.5v-3L19.4 9l-2-3.5-2.1.7-1.8-1L13 3Z"/><circle cx="11" cy="12" r="3"/></symbol>
   <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11A8.5 8.5 0 1 0 20 15Z"/></symbol>
   <symbol id="bell" viewBox="0 0 24 24"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3ZM10 20h4"/></symbol>

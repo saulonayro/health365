@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, Check, ThumbsUp, ThumbsDown, Volume2, Square, Sparkles } from 'lucide-react';
+import { Copy, Check, ThumbsUp, ThumbsDown, Volume2, Square } from 'lucide-react';
+import { PrismaMark } from './PrismaMark.jsx';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
@@ -50,7 +51,7 @@ export function MessageFeed({ messages, busy, question, owner }) {
     <div className="prisma-message-list mx-auto w-full max-w-3xl" role="log" aria-live="polite" aria-relevant="additions">{messages.map(message => {
       const sources = sourceList(message.sources);
       return <article key={message.id} className={`prisma-message prisma-message-${message.role}`}>
-        {message.role === 'assistant' ? <div className="prisma-assistant-avatar"><Sparkles size={22} aria-hidden="true" /></div> : null}
+        {message.role === 'assistant' ? <div className="prisma-assistant-avatar"><PrismaMark /></div> : null}
         <div className="prisma-message-body min-w-0"><span className="prisma-author">{message.role === 'user' ? 'Você' : 'Prisma'}</span>
           <div className="prisma-message-text">{message.role === 'user' ? <p>{message.text}</p> : <MessageContent text={message.text} />}</div>
           {message.role === 'assistant' && message.workout ? <WorkoutModel model={message.workout} owner={owner}/> : null}

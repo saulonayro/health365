@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, rm } from 'node:fs/promises';
 import { basename, resolve, sep } from 'node:path';
 import './build-assets.mjs';
 import './build-prisma-backend.mjs';
+await import('./build-release-info.mjs');
 
 const root = resolve(import.meta.dirname, '..');
 const destination = resolve(root, 'dist');

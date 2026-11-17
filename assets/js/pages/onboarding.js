@@ -49,7 +49,7 @@ function preencherFormulario(profile) {
         waterGoalManuallyEdited = false;
         updateSuggestedWaterGoal();
     }
-    if (profile.foto_url) document.getElementById('photoPreview').src = profile.foto_url;
+    void Health365Data.showAvatar(document.getElementById('photoPreview'),profile.foto_url,profile.id);
 }
 
 function setupEventListeners() {

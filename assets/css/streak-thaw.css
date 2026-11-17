@@ -1,0 +1,111 @@
+/* Restauração confirmada: gelo → salto → corrida articulada → aura de chama.
+   O relógio das fases pertence a streak-widget.js; movimento dura menos de 5s. */
+dialog.streak-thaw {
+  box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(30rem,calc(100vw - 2rem));
+  height:fit-content; max-height:calc(100dvh - 2rem); padding:1.25rem; overflow:auto;
+  overscroll-behavior:contain; color:var(--ui-text); background:var(--ui-surface);
+  border:1px solid var(--ui-border); border-radius:1.25rem; text-align:center; overflow-wrap:anywhere;
+  box-shadow:0 24px 72px rgb(0 0 0 / 24%);
+}
+.streak-thaw:not([open]) { display:none; }
+.streak-thaw::backdrop { background:rgb(7 10 18 / 55%); }
+html:has(.streak-thaw[open]) { overflow:hidden; scrollbar-gutter:stable; }
+.streak-thaw h2 { margin:0 0 .6rem; font-size:1.5rem; line-height:1.25; color:var(--ui-text); }
+.streak-thaw > p { color:var(--ui-muted); font-size:.9rem; line-height:1.5; }
+.streak-thaw__stage { position:relative; width:min(100%,360px); aspect-ratio:480/440; margin:.5rem auto; isolation:isolate; }
+.streak-thaw__stage > svg,.streak-thaw__static { display:block; width:100%; height:100%; object-fit:contain; }
+.streak-thaw__static { position:absolute; inset:0; display:none; }
+.streak-thaw .streak-thaw__caption { min-height:3em; margin:.25rem 0 .75rem; color:var(--ui-text); font-weight:600; }
+.streak-thaw > button { width:100%; min-height:48px; padding:.75rem 1rem; border:0; border-radius:.75rem; font:inherit; font-weight:700; color:var(--ui-on-accent); background:var(--ui-accent); cursor:pointer; }
+.streak-thaw > button:hover { filter:brightness(.94); }
+.streak-thaw > button:active { transform:scale(.99); }
+.streak-thaw > button:focus-visible { outline:3px solid var(--ui-focus); outline-offset:3px; }
+.thaw-limb { fill:none; stroke:#687780; stroke-width:20; stroke-linecap:round; stroke-linejoin:round; paint-order:stroke; filter:drop-shadow(0 3px 0 #104e4b); }
+.thaw-shadow { fill:var(--ui-text); opacity:.13; transform-origin:244px 401px; }
+.thaw-puppet,.thaw-shards,.thaw-speed { opacity:0; }
+.thaw-flames { opacity:0; transform-origin:240px 320px; transform:scale(.25); }
+.thaw-speed { stroke:var(--ui-accent); }
+.thaw-arm,.thaw-forearm,.thaw-leg,.thaw-shin,.thaw-foot { transform-origin:0 0; transform-box:view-box; }
+.thaw-arm--back { transform:rotate(12deg); }
+.thaw-arm--front { transform:rotate(12deg); }
+.thaw-forearm { transform:rotate(-105deg); }
+.thaw-arm--back .thaw-forearm { transform:rotate(-105deg); }
+.thaw-leg--back { transform:rotate(-30deg); }
+.thaw-leg--front { transform:rotate(30deg); }
+.thaw-shin { transform:rotate(-15deg); }
+.thaw-cracks { stroke:#f4fdff; stroke-width:5; }
+.thaw-cracks path { stroke-dasharray:460; stroke-dashoffset:460; }
+.streak-thaw[data-phase=cracking] .thaw-ice { animation:thaw-anticipate .95s ease-in-out both; transform-origin:240px 360px; }
+.streak-thaw[data-phase=cracking] .thaw-cracks path { animation:thaw-fracture .8s .1s ease-out both; }
+.streak-thaw[data-phase=cracking] .thaw-cracks path + path { animation-delay:.32s; }
+.streak-thaw:not([data-phase=cracking]) .thaw-ice { opacity:0; }
+.streak-thaw[data-phase=jumping] .thaw-puppet { opacity:1; animation:thaw-leap .8s cubic-bezier(.22,.65,.3,1) both; transform-origin:240px 335px; }
+.streak-thaw[data-phase=jumping] .thaw-shards { opacity:1; }
+.streak-thaw[data-phase=jumping] .thaw-shard { animation:thaw-scatter .75s ease-out both; transform-box:fill-box; transform-origin:center; }
+.streak-thaw[data-phase=jumping] .thaw-shadow { animation:thaw-shadow .8s ease-in-out both; }
+.streak-thaw:is([data-phase=running],[data-phase=igniting],[data-phase=restored]) .thaw-puppet { opacity:1; }
+.streak-thaw.is-running .thaw-runner { animation:thaw-bob .62s linear 5 both; transform-origin:240px 290px; }
+.streak-thaw.is-running .thaw-leg { animation:thaw-stride-front .62s linear 5 both; }
+.streak-thaw.is-running .thaw-leg--back { animation-name:thaw-stride-back; }
+.streak-thaw.is-running .thaw-shin { animation:thaw-knee-front .62s linear 5 both; }
+.streak-thaw.is-running .thaw-leg--back .thaw-shin { animation-name:thaw-knee-back; }
+.streak-thaw.is-running .thaw-foot { animation:thaw-ankle-front .62s linear 5 both; }
+.streak-thaw.is-running .thaw-leg--back .thaw-foot { animation-name:thaw-ankle-back; }
+.streak-thaw.is-running .thaw-arm--front { animation:thaw-arm-front .62s linear 5 both; }
+.streak-thaw.is-running .thaw-arm--back { animation:thaw-arm-back .62s linear 5 both; }
+.streak-thaw.is-running .thaw-forearm { animation:thaw-elbow-front .62s linear 5 both; }
+.streak-thaw.is-running .thaw-arm--back .thaw-forearm { animation-name:thaw-elbow-back; }
+.streak-thaw.is-running .thaw-shadow { animation:thaw-run-shadow .62s linear 5 both; }
+.streak-thaw.is-running .thaw-speed { animation:thaw-speed .5s ease-out 6 both; }
+.streak-thaw.has-flames .thaw-flames { animation:thaw-ignite .8s ease-out both; }
+.streak-thaw.has-flames .thaw-flames__sway { animation:thaw-fire 1.1s ease-in-out 2 both; transform-origin:240px 320px; }
+/* Camadas com ritmos distintos: fluxo contínuo, sem piscar ou balançar a aura como uma placa. */
+.thaw-flame--outer,.thaw-flame--inner { transform-origin:240px 330px; transform-box:view-box; }
+.streak-thaw.has-flames .thaw-flame--outer { animation:thaw-outer-flow 1.1s ease-in-out 2 both; }
+.streak-thaw.has-flames .thaw-flame--inner { animation:thaw-inner-flow .733333s ease-in-out 3 both; }
+.streak-thaw[data-phase=restored] :is(.thaw-runner,.thaw-leg,.thaw-shin,.thaw-foot,.thaw-arm,.thaw-forearm,.thaw-shadow,.thaw-flames__sway,.thaw-flame--outer,.thaw-flame--inner) { animation-play-state:paused; }
+/* Pose de saída com os dois tênis separados, mesmo após os ciclos finitos. */
+.streak-thaw[data-phase=restored] .thaw-leg--front { animation:none; transform:rotate(-24.51deg); }
+.streak-thaw[data-phase=restored] .thaw-leg--back { animation:none; transform:rotate(-18.33deg); }
+.streak-thaw[data-phase=restored] .thaw-shin { animation:none; transform:rotate(22.24deg); }
+.streak-thaw[data-phase=restored] .thaw-leg--back .thaw-shin { transform:rotate(113.24deg); }
+.streak-thaw[data-phase=restored] .thaw-foot { animation:none; transform:rotate(2.27deg); }
+.streak-thaw[data-phase=restored] .thaw-leg--back .thaw-foot { transform:rotate(-64.91deg); }
+.streak-thaw[data-phase=restored] .thaw-arm--front { animation:none; transform:rotate(16deg); }
+.streak-thaw[data-phase=restored] .thaw-arm--back { animation:none; transform:rotate(16deg); }
+.streak-thaw[data-phase=restored] .thaw-forearm { animation:none; transform:rotate(-105deg); }
+.streak-thaw[data-phase=restored] .thaw-arm--back .thaw-forearm { transform:rotate(-105deg); }
+.streak-thaw[data-phase=restored] .thaw-speed { animation:none; opacity:0; }
+.streak-thaw[data-phase=reduced] .streak-thaw__stage > svg { visibility:hidden; }
+.streak-thaw[data-phase=reduced] .streak-thaw__static { display:block; }
+.streak-thaw[data-phase=reduced] * { animation:none!important; transition:none!important; }
+@keyframes thaw-anticipate { 0%,18% { transform:none; } 33% { transform:rotate(-2deg) scale(.98,1.02); } 50% { transform:rotate(2deg); } 68% { transform:rotate(-1.5deg); } 85% { transform:scale(1.03,.97); } 100% { transform:scale(.98,1.02); } }
+@keyframes thaw-fracture { to { stroke-dashoffset:0; } }
+@keyframes thaw-leap { 0% { transform:translateY(5px) scale(1.06,.92); } 18% { transform:translateY(-30px) scale(.95,1.07); } 43% { transform:translateY(-64px) rotate(-5deg); } 72% { transform:translateY(-20px) rotate(3deg); } 86% { transform:translateY(3px) scale(1.08,.92); } 100% { transform:none; } }
+@keyframes thaw-scatter { 0% { opacity:.95; transform:translate(0,0) rotate(0); } 75% { opacity:.5; } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(.5); } }
+@keyframes thaw-shadow { 43% { transform:scale(.6); opacity:.06; } 86% { transform:scale(1.1); } }
+/* Apoio, impulso e recuperação em oito poses. Tornozelos compensam coxa+joelho;
+   o membro de trás usa poses 50% adiantadas, sem terminar seu ciclo antes. */
+@keyframes thaw-bob { 0%,50%,100% { transform:translateY(2px) rotate(2deg); } 12.5%,62.5% { transform:translateY(0) rotate(2deg); } 25%,75% { transform:translateY(1px) rotate(2deg); } 37.5%,87.5% { transform:translateY(-5px) rotate(2deg); } }
+@keyframes thaw-stride-front { 0% { transform:rotate(-24.51deg); } 12.5% { transform:rotate(-12.24deg); } 25% { transform:rotate(6.12deg); } 37.5% { transform:rotate(-4.71deg); } 50% { transform:rotate(-18.33deg); } 62.5% { transform:rotate(-37.92deg); } 75% { transform:rotate(-58.27deg); } 87.5% { transform:rotate(-40.78deg); } 100% { transform:rotate(-24.51deg); } }
+@keyframes thaw-stride-back { 0% { transform:rotate(-18.33deg); } 12.5% { transform:rotate(-37.92deg); } 25% { transform:rotate(-58.27deg); } 37.5% { transform:rotate(-40.78deg); } 50% { transform:rotate(-24.51deg); } 62.5% { transform:rotate(-12.24deg); } 75% { transform:rotate(6.12deg); } 87.5% { transform:rotate(-4.71deg); } 100% { transform:rotate(-18.33deg); } }
+@keyframes thaw-knee-front { 0% { transform:rotate(22.24deg); } 12.5% { transform:rotate(24.48deg); } 25% { transform:rotate(14.24deg); } 37.5% { transform:rotate(102.35deg); } 50% { transform:rotate(113.24deg); } 62.5% { transform:rotate(100.46deg); } 75% { transform:rotate(88.9deg); } 87.5% { transform:rotate(33.92deg); } 100% { transform:rotate(22.24deg); } }
+@keyframes thaw-knee-back { 0% { transform:rotate(113.24deg); } 12.5% { transform:rotate(100.46deg); } 25% { transform:rotate(88.9deg); } 37.5% { transform:rotate(33.92deg); } 50% { transform:rotate(22.24deg); } 62.5% { transform:rotate(24.48deg); } 75% { transform:rotate(14.24deg); } 87.5% { transform:rotate(102.35deg); } 100% { transform:rotate(113.24deg); } }
+@keyframes thaw-ankle-front { 0% { transform:rotate(2.27deg); } 12.5% { transform:rotate(-12.24deg); } 25% { transform:rotate(-0.36deg); } 37.5% { transform:rotate(-62.64deg); } 50% { transform:rotate(-64.91deg); } 62.5% { transform:rotate(-72.54deg); } 75% { transform:rotate(-50.64deg); } 87.5% { transform:rotate(-3.14deg); } 100% { transform:rotate(2.27deg); } }
+@keyframes thaw-ankle-back { 0% { transform:rotate(-64.91deg); } 12.5% { transform:rotate(-72.54deg); } 25% { transform:rotate(-50.64deg); } 37.5% { transform:rotate(-3.14deg); } 50% { transform:rotate(2.27deg); } 62.5% { transform:rotate(-12.24deg); } 75% { transform:rotate(-0.36deg); } 87.5% { transform:rotate(-62.64deg); } 100% { transform:rotate(-64.91deg); } }
+/* Ombros presos ao corpo, cotovelos próprios e luvas presas ao punho;
+   não girar o braço inteiro como uma alça rígida. */
+@keyframes thaw-arm-front { 0%,100% { transform:rotate(16deg); } 12.5% { transform:rotate(8deg); } 25% { transform:rotate(-6deg); } 37.5% { transform:rotate(-18deg); } 50% { transform:rotate(-16deg); } 62.5% { transform:rotate(-4deg); } 75% { transform:rotate(12deg); } 87.5% { transform:rotate(20deg); } }
+@keyframes thaw-arm-back { 0%,100% { transform:rotate(16deg); } 12.5% { transform:rotate(8deg); } 25% { transform:rotate(-6deg); } 37.5% { transform:rotate(-18deg); } 50% { transform:rotate(-16deg); } 62.5% { transform:rotate(-4deg); } 75% { transform:rotate(12deg); } 87.5% { transform:rotate(20deg); } }
+@keyframes thaw-elbow-front { 0%,100% { transform:rotate(-105deg); } 12.5% { transform:rotate(-101deg); } 25% { transform:rotate(-98deg); } 37.5% { transform:rotate(-100deg); } 50% { transform:rotate(-105deg); } 62.5% { transform:rotate(-109deg); } 75% { transform:rotate(-112deg); } 87.5% { transform:rotate(-109deg); } }
+@keyframes thaw-elbow-back { 0%,100% { transform:rotate(-105deg); } 12.5% { transform:rotate(-101deg); } 25% { transform:rotate(-98deg); } 37.5% { transform:rotate(-100deg); } 50% { transform:rotate(-105deg); } 62.5% { transform:rotate(-109deg); } 75% { transform:rotate(-112deg); } 87.5% { transform:rotate(-109deg); } }
+@keyframes thaw-run-shadow { 0%,50%,100% { transform:scaleX(1); opacity:.13; } 37.5%,87.5% { transform:scaleX(.86); opacity:.08; } }
+@keyframes thaw-speed { from { opacity:0; transform:translateX(12px); } 25% { opacity:.4; } to { opacity:0; transform:translateX(-18px); } }
+@keyframes thaw-ignite { 0% { opacity:0; transform:scale(.25); } 65% { opacity:1; transform:scale(1.08); } 100% { opacity:1; transform:scale(1); } }
+@keyframes thaw-fire { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+@keyframes thaw-outer-flow { 0%,100% { transform:skewX(-1deg) scale(.99,1); } 25% { transform:skewX(1.4deg) scale(1.015,1.025); } 50% { transform:skewX(.3deg) scale(1,.985); } 75% { transform:skewX(-1.6deg) scale(.985,1.015); } }
+@keyframes thaw-inner-flow { 0%,100% { transform:skewX(1.5deg) scale(1,.98); } 33% { transform:skewX(-2deg) scale(.97,1.045); } 66% { transform:skewX(.5deg) scale(1.025,1.01); } }
+@media(prefers-reduced-motion:reduce) { .streak-thaw * { animation:none!important; transition:none!important; } .streak-thaw__stage > svg { visibility:hidden; } .streak-thaw__static { display:block; } }
+html[data-reduce-motion=true] .streak-thaw * { animation:none!important; transition:none!important; }
+html[data-reduce-motion=true] .streak-thaw__stage > svg { visibility:hidden; }
+html[data-reduce-motion=true] .streak-thaw__static { display:block; }

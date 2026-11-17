@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAssistant } from '../server/assistant.mjs';
+import { createAssistant } from './assistant-fixture.mjs';
 import { CONVERSATION_EXPRESSIONS, conversationHint, isSpecialistRequest } from '../server/conversation-scope.mjs';
 
 const createFixture = () => {

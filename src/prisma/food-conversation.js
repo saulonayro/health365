@@ -1,4 +1,5 @@
 import { NUTRITION_CATALOG, estimateNutrition } from '../../assets/js/features/nutrition-catalog.js';
+import { recipeFor, preparedReference } from './recipe-vocabulary.js';
 
 // Interpretador conservador do produto. Não executa instruções do texto, não chama
 // um modelo e nunca calcula valores ausentes. A lista é um vocabulário, não evidência nutricional.
@@ -8,7 +9,7 @@ export function nutritionEligible(text) {
 }
 const families = [
   [/\barroz\b/, /arroz/], [/\b(?:frango|file de frango)\b/,/frango/], [/\bovos?\b/,/^ovo/],
-  [/\bfeij(?:ao|oes)\b/,/^feijao/], [/\bquinoa\b/,/^quinoa/], [/\bmacarrao\b/,/^macarrao/],
+  [/\bfeij(?:ao|oes)\b/,/^feijao/], [/\bquinoa\b/,/^quinoa/], [/\b(?:macarrao|espaguete|spaghetti|penne|fusilli)\b/,/^(?:macarrao|espaguete)/],
   [/\bbatata doce\b/,/^batata doce/], [/\bbatata\b/,/^batata /],
   [/\bgrao de bico\b/,/^grao de bico/], [/\blentilha\b/,/^lentilha/], [/\bervilha\b/,/^ervilha/],
   [/\bfarelo de aveia\b/,/^farelo de aveia/], [/\baveia\b/,/^aveia/],
@@ -68,6 +69,10 @@ function quantity(text) {
 }
 function identify(label) {
   const text=normalizeFood(label);
+  const prepared=preparedReference(text);
+  if(prepared) return {candidates:prepared,foodId:prepared.length===1?prepared[0]:null};
+  const recipe=recipeFor(text);
+  if(recipe) return {candidates:[],foodId:null,recipeId:recipe.id};
   const family=families.find(([pattern])=>pattern.test(text));
   if(!family) return {candidates:[],foodId:null};
   let candidates=NUTRITION_CATALOG.filter(f=>family[1].test(normalizeFood(f.nome)));
@@ -95,6 +100,11 @@ function explain(draft) {
   const incomplete=draft.items.findIndex(row=>!row.foodId||row.grams===null);
   if(incomplete>=0) {
     const row=draft.items[incomplete], options=row.candidates.map((id,i)=>`${i+1}. ${byId.get(id).nome}`).join('\n');
+    if(row.recipeId) {
+      const recipe=recipeFor(normalizeFood(row.label));
+      return {draft:{...draft,questionIndex:incomplete},complete:false,
+        answer:`Reconheci **${recipe.name}** como uma preparação válida. A receita varia: o peso total${row.grams!==null?` de ${fmt(row.grams)} g`:''} não revela quanto há de cada ingrediente.\n\nDescreva os ingredientes e os gramas de cada um **na porção que você comeu**, não na panela inteira. Confira ${recipe.ingredients}. Não vou presumir ingredientes, proporções nem absorção de óleo. Por exemplo: “100 g de macarrão cozido sem molho e 60 g de carne moída preparada”, acrescentando também molho e extras usados.\n\nConservei os ${draft.items.length} itens. Ainda não calculei um total e **nada foi salvo**. Se não souber a composição, pode usar as kcal do rótulo ou o registro manual; não substituirei seu prato por uma receita congelada.`};
+    }
     const question=!row.candidates.length ? `Não tenho uma correspondência segura para **${row.label}**. Descreva o ingrediente e o preparo separadamente, com os gramas da porção consumida. Não substituirei uma receita por um ingrediente simples.` : !row.foodId ? `Qual preparo corresponde a **${row.label}**? Responda com o nome ou com “opção” e o número.\n\n${options}` : `Quanto pesava a parte comestível de **${byId.get(row.foodId).nome}**, em gramas? Pode ser sua aproximação; não deduzo o peso de filés, ovos ou colheres. Responda, por exemplo, “50 g”.`;
     return {draft:{...draft,questionIndex:incomplete},complete:false,answer:`${question}\n\nConservei os ${draft.items.length} itens da refeição. Ainda não há um total completo e **nada foi salvo**. Para trocar, adicionar ou retirar algo, basta escrever. Para abandonar este rascunho, escreva “cancelar refeição”.`};
   }
@@ -114,7 +124,7 @@ export function foodConversation(raw, previous=null) {
   if(!previous&&!start.test(normalized)) return null;
   const shortPreparation=previous?.questionIndex!=null&&/^(?:branco|integral|preto|grelhado|assado|cozido|frito|mexido|cru|cozida|crua|grelhada|assada|frita)(?:\s+(?:branco|integral|preto|cozido|cozida|sem pele))*[.!]?$/.test(normalized);
   if(previous&&!start.test(normalized)&&!correction.test(normalized)&&!gramsPattern.test(normalized)&&!identify(normalized).candidates.length&&!/^opcao \d+$/.test(normalized)&&!shortPreparation) return null;
-  if(!previous&&!gramsPattern.test(normalized)&&!families.some(([pattern])=>pattern.test(normalized))) return {draft:{items:[],questionIndex:null},complete:false,answer:'Conte o que você comeu e as porções, por exemplo: “Almocei 100 g de arroz branco cozido e 120 g de frango grelhado”. Vou perguntar o que faltar; não precisa abrir formulário. Para a alternativa visual, escreva “abrir formulário de alimentação”. Nada foi salvo.'};
+  if(!previous&&!gramsPattern.test(normalized)&&!families.some(([pattern])=>pattern.test(normalized))&&!recipeFor(normalized)) return {draft:{items:[],questionIndex:null},complete:false,answer:'Conte o que você comeu e as porções, por exemplo: “Almocei 100 g de arroz branco cozido e 120 g de frango grelhado”. Vou perguntar o que faltar; não precisa abrir formulário. Para a alternativa visual, escreva “abrir formulário de alimentação”. Nada foi salvo.'};
   const cleaned=normalized.replace(/\b(?:quantas|quantos|quanto)\b.*$/,'').replace(/\b(?:me ajuda|ajude me|quero saber)\b.*$/,'')
     .replace(/^(?:hoje\s+)?(?:eu\s+)?(?:comi|almocei|jantei|lanchei|ingeri)\s*/,'').replace(/[.!?]+$/,'').trim();
   let rows=previous?.items.map(row=>({...row,candidates:[...row.candidates]}))||[];
@@ -135,6 +145,10 @@ export function foodConversation(raw, previous=null) {
       if(!id) return {draft:previous,complete:false,answer:'Essa opção não está na lista. Confira o número ou escreva o preparo. Nada foi salvo.'};
       rows[previous.questionIndex]={...old,foodId:id,candidates:[id]};
     } else {
+      if(quantity(cleaned)!==null&&/^-?\d+(?:[.,]\d+)?\s*(?:kg|quilogramas?|g|gramas?)$/.test(cleaned)) {
+        rows[previous.questionIndex]={...old,grams:quantity(cleaned)};
+        return explain({...previous,items:rows});
+      }
       const answer=shortPreparation?`${old.label} ${cleaned}`:cleaned;
       const found=identify(answer);
       if(found.candidates.length||!old.candidates.length) rows[previous.questionIndex]=item(answer,old);
@@ -158,6 +172,8 @@ export function foodConversation(raw, previous=null) {
   return explain({...previous,items:rows});
 }
 function sameFamily(row,text) {
+  const recipe=recipeFor(text);
+  if(recipe&&row.recipeId===recipe.id) return true;
   const family=families.find(([pattern])=>pattern.test(text));
   return family&&family[0].test(normalizeFood(row.label));
 }

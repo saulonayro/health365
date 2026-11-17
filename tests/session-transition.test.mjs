@@ -76,11 +76,11 @@ test('logout e troca de conta invalidam a consulta de perfil antiga',async()=>{
 test('recuperação de senha mantém rota própria, sem consultar perfil nem abrir Início',async()=>{
   const h=setup({recovery:true});try {await flush();assert.deepEqual(h.redirects,['nova-senha.html']);assert.equal(h.calls.length,0);}finally{h.close();}
 });
-test('a transição usa a marca original nos dois temas e oferece redução de movimento',()=>{
+test('a transição usa só o coração nos dois temas e oferece redução de movimento',()=>{
   const html=read('pages/landing.html'),css=read('assets/css/session-transition.css');
-  assert.match(html,/session-logo-day[^>]*health365-logo\.png/);assert.match(html,/session-logo-night[^>]*health365-logo-night\.png/);
+  assert.match(html,/session-heart[^>]*health365-heart\.svg/);assert.doesNotMatch(html,/session-logo-(?:day|night)/);
   assert.match(css,/prefers-reduced-motion:\s*reduce/);assert.match(css,/data-reduce-motion/);assert.match(css,/animation:\s*none/);
-  assert.match(css,/var\(--ui-bg/);assert.match(css,/clip-path/);
+  assert.match(css,/var\(--ui-bg/);assert.match(css,/@keyframes session-heartbeat/);
 });
 test('restauração pelo botão Voltar revalida a página em vez de deixar verificação cancelada',async()=>{
   const h=setup({session:false});try {await flush();

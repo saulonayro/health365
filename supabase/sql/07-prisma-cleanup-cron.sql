@@ -1,4 +1,6 @@
 -- PREPARADO, NÃO ATIVADO: exige confirmação para apagar conversas vencidas.
+-- PRÉ-REQUISITO: aplicar 13-prisma-memoria-revisavel.sql primeiro.
+-- A opção sem prazo e o resumo revisável nunca são expirados por esta rotina.
 -- Executar como administrador exclusivamente no projeto Health365.
 -- Não seleciona perfis/metas nem altera escolhas de retenção existentes.
 begin;

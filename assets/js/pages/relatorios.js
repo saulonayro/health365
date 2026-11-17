@@ -35,9 +35,7 @@ async function loadUserData(userId, profile) {
     try {
         userProfile = profile;
         
-        if (profile.foto_url) {
-            document.getElementById('userAvatar').src = profile.foto_url;
-        }
+        void Health365Data.showAvatar(document.getElementById('userAvatar'),profile.foto_url,profile.id);
 
         await carregarRelatorios();
 

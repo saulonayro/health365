@@ -1,0 +1,7 @@
+/* Rodapé compartilhado discreto: a navegação e a marca pertencem ao header. */
+body:has(> .onboarding-container):has(> .site-footer) { flex-direction:column; }
+body footer.site-footer { box-sizing:border-box; display:block; position:static; width:100%; min-width:0; max-width:100%; margin:3rem 0 0; padding:1.25rem max(1rem,calc((100% - 1200px) / 2)); background:var(--ui-footer-bg) !important; color:var(--ui-footer-text) !important; border-top:1px solid var(--ui-footer-border) !important; font:inherit; text-align:left; }
+.site-footer *, .site-footer *::before, .site-footer *::after { box-sizing:border-box; }
+.site-footer__note { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem 2rem; font-size:.75rem; line-height:1.6; color:var(--ui-footer-muted); }
+.site-footer__note span { max-width:100%; overflow-wrap:anywhere; }
+@media (max-width:720px) { body footer.site-footer { margin-top:2rem; padding:1.25rem 1rem; } .site-footer__note { display:grid; } }

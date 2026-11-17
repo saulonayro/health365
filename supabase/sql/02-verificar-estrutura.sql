@@ -17,7 +17,7 @@ with checks as (
  from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
  where n.nspname='public' and c.relkind='r' and c.relname in ('profiles','metricas_diarias','streaks','streak_days',
   'atividades','atividade_pontos','push_subscriptions','contact_messages')
- union all select 'twenty_one_policies',count(*)=21 from pg_catalog.pg_policies where policyname like 'health365_%'
+ union all select 'twenty_policies',count(*)=20 from pg_catalog.pg_policies where policyname like 'health365_%'
  union all select 'unique_daily_metrics',exists(select 1 from pg_catalog.pg_constraint
   where conrelid=to_regclass('public.metricas_diarias') and conname='metricas_usuario_data_unique' and contype='u')
  union all select 'hydration_contract',
@@ -52,7 +52,8 @@ with checks as (
   and not has_column_privilege('authenticated','public.atividades','credito_minutos','INSERT')
  union all select 'client_cannot_forge_streak',not has_table_privilege('authenticated','public.streaks','INSERT,UPDATE,DELETE')
   and not has_table_privilege('authenticated','public.streak_days','INSERT,UPDATE,DELETE')
- union all select 'contact_insert_only',has_column_privilege('anon','public.contact_messages','mensagem','INSERT')
+ union all select 'contact_backend_only',not has_any_column_privilege('anon','public.contact_messages','INSERT')
+  and not has_any_column_privilege('authenticated','public.contact_messages','INSERT')
   and not has_table_privilege('anon','public.contact_messages','SELECT')
   and not has_column_privilege('authenticated','public.contact_messages','status','INSERT')
  union all select 'private_reads_denied_to_anon',not exists(

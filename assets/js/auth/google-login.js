@@ -60,6 +60,7 @@
 
         const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
         if (userError || !user) throw userError || new Error('Login aceito, mas a sessão não foi carregada.');
+        if(await window.Health365Auth?.gateMfa?.())return;
         const { data: profile, error: profileError } = await supabaseClient
             .from('profiles').select('perfil_completo').eq('id', user.id).maybeSingle();
         if (profileError) throw new Error('Login aceito, mas não foi possível carregar o perfil: ' + profileError.message);
@@ -78,6 +79,7 @@
         }
 
         if (nativeApp) {
+            if (webButton !== container) webButton.hidden = true;
             container.hidden = true;
             if (status) status.textContent = 'Conclua a verificação de segurança para liberar o login Google.';
             window.Health365Captcha.onVerified(token => {
@@ -137,7 +139,7 @@
             webButton.replaceChildren?.();
             window.google.accounts.id.renderButton(webButton, {
                 type: width < 200 ? 'icon' : 'standard', theme: 'outline', size: 'large',
-                text: 'continue_with', shape: 'rectangular',
+                text: 'continue_with', shape: 'pill',
                 logo_alignment: 'left', locale: 'pt-BR', width
             });
             renderedWidth = width;

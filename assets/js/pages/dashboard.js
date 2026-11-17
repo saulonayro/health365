@@ -155,9 +155,7 @@ async function loadUserData(userId, profile) {
 
 
 function updateUserInfo(profile) {
-    if (profile.foto_url) {
-        document.getElementById('userAvatar').src = profile.foto_url;
-    }
+    void Health365Data.showAvatar(document.getElementById('userAvatar'),profile.foto_url,profile.id);
     
     const userName = document.getElementById('userName');
     const displayName = profile.nome || 'Usuário';
@@ -186,7 +184,7 @@ async function loadMetricasHoje(userId) {
     updateDashboard();
     await refreshNutrition();
     setDashboardStatus('Dados de hoje atualizados.');
-    setWaterStatus('Use os atalhos para adicionar ao total. Para corrigir um valor, escolha Corrigir total de água.');
+    setWaterStatus('Os atalhos adicionam ao total registrado.');
     await updateWeeklySummary();
     window.dispatchEvent(new CustomEvent('health365:metric-saved'));
 }
@@ -329,35 +327,44 @@ async function updateWeeklySummary() {
     const request = ++weeklyRequest;
 
     try {
-        const umaSemanaAtras = new Date();
-        umaSemanaAtras.setDate(umaSemanaAtras.getDate() - 6);
+        const {compareWeeks,shiftDate}=window.Health365WeeklyComparison;
+        const end=Health365Date.profileDate(userProfile),period=Health365Date.range(7,end),from=shiftDate(period.from,-7);
 
         const { data: metricasSemana, error } = await supabaseClient
             .from('metricas_diarias')
             .select('*')
             .eq('user_id', owner)
-            .gte('data', Health365Date.localDate(umaSemanaAtras))
-            .lte('data', Health365Date.localDate())
+            .gte('data', from)
+            .lte('data', end)
             .order('data', { ascending: true });
 
         if (error) throw error;
         if (userProfile?.id !== owner || request !== weeklyRequest) return;
 
-        if (metricasSemana && metricasSemana.length > 0) {
-            calcularResumoSemanal(metricasSemana);
+        const current=(metricasSemana||[]).filter(row=>row.data>=period.from);
+        if (current.length > 0) {
+            calcularResumoSemanal(current);
         } else {
             document.getElementById('weeklySleep').textContent = '--';
             document.getElementById('weeklyExercise').textContent = '--';
             document.getElementById('weeklyWater').textContent = '--';
         }
         try {
-            const period=Health365Date.range(7,Health365Date.profileDate(userProfile));
-            const food=await Health365Data.nutrition(supabaseClient,owner,period.from,period.to);
+            const food=await Health365Data.nutrition(supabaseClient,owner,from,end);
             if(userProfile?.id!==owner || request!==weeklyRequest)return;
-            document.getElementById('weeklyFood').textContent=Health365Data.kcalFormat(Health365Data.summary(food).food);
-        } catch {if(userProfile?.id===owner && request===weeklyRequest)document.getElementById('weeklyFood').textContent='Indisponível';}
+            const comparison=compareWeeks(metricasSemana||[],food,period.from,end,Health365Data.summary);
+            document.getElementById('weeklyFood').textContent=Health365Data.kcalFormat(comparison.current.values.food);
+            const overview=document.getElementById('weeklyComparison'),list=document.getElementById('weeklyChanges');
+            if(overview)overview.textContent=`Últimos 7 dias: hábitos registrados em ${comparison.current.days}/7 dias; calorias em ${comparison.current.foodDays}/7. Nos 7 dias anteriores: ${comparison.previous.days}/7 e ${comparison.previous.foodDays}/7. Dias sem registro não entram nas médias nem significam hábitos ausentes.`;
+            if(list){list.replaceChildren();const format=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1,signDisplay:'exceptZero'});
+              for(const [key,label,unit] of [['sleep','Sono','h'],['exercise','Atividade','min'],['water','Água','mL'],['food','Calorias registradas','kcal']]){const item=document.createElement('li'),value=comparison.changes[key];item.textContent=`${label}: ${value===null?'sem dados nas duas semanas para comparar':`${format.format(value)} ${unit} por dia registrado em relação aos 7 dias anteriores`}.`;list.append(item);}
+            }
+        } catch {if(userProfile?.id===owner && request===weeklyRequest){document.getElementById('weeklyFood').textContent='Indisponível';const note=document.getElementById('weeklyComparison');if(note)note.textContent='Comparação indisponível. Atualize os dados para consultar novamente; nenhum dia ausente foi estimado.';document.getElementById('weeklyChanges')?.replaceChildren();}}
     } catch (error) {
         if (userProfile?.id !== owner || request !== weeklyRequest) return;
+        for(const id of ['weeklySleep','weeklyExercise','weeklyWater','weeklyFood'])document.getElementById(id).textContent='Indisponível';
+        const note=document.getElementById('weeklyComparison');if(note)note.textContent='Não foi possível consultar as duas semanas. Use Atualizar dados para tentar novamente.';
+        document.getElementById('weeklyChanges')?.replaceChildren();
         notifications.warning('Não foi possível atualizar o resumo dos últimos 7 dias.');
     }
 }
@@ -387,8 +394,7 @@ function updateDate() {
     if (currentDate) currentDate.textContent = now.toLocaleDateString('pt-BR', options);
     if (currentTime) currentTime.textContent = now.toLocaleTimeString('pt-BR', {
         hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
+        minute: '2-digit'
     });
 }
 

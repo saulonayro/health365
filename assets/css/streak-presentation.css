@@ -1,0 +1,76 @@
+/* Marcos visuais; as cores não representam uma avaliação clínica. */
+[data-tier] { --flame-color:#8b9694; --flame-core:#e5ece8; }
+[data-tier=orange] { --flame-color:#f58216; --flame-core:#ffdf75; }
+[data-tier=red] { --flame-color:#ef4b35; --flame-core:#ffbc5b; }
+[data-tier=crimson] { --flame-color:#d72446; --flame-core:#ff9c8c; }
+[data-tier=pink] { --flame-color:#ed4f9a; --flame-core:#ffd0ec; }
+[data-tier=blue] { --flame-color:#328bfa; --flame-core:#b1efff; }
+.streak-flame { display:block; width:28px; height:34px; flex:0 0 auto; overflow:visible; }
+.streak-flame__outer { fill:var(--flame-color,#8b9694); }
+.streak-flame__inner { fill:var(--flame-core,#e5ece8); }
+button.streak-badge { gap:.35rem; min-height:44px; padding:.25rem .7rem .25rem .5rem; font:inherit; font-size:.85rem; font-variant-numeric:tabular-nums; transition:background-color var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+button.streak-badge:hover { background:rgb(255 255 255 / 22%); }
+button.streak-badge:active { transform:scale(.97); }
+button.streak-badge .streak-flame { width:23px; height:29px; }
+dialog.streak-panel, dialog.streak-celebration { box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(440px,calc(100% - 1.5rem)); height:fit-content; max-height:calc(100dvh - 2rem); padding:min(1.4rem,24px); overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; color:var(--ui-text); background:var(--ui-surface); border:1px solid var(--ui-border); border-radius:1.25rem; box-shadow:0 24px 72px rgb(0 0 0 / 24%); }
+dialog.streak-panel:not([open]), dialog.streak-celebration:not([open]) { display:none; }
+dialog.streak-panel[open], dialog.streak-celebration[open] { animation:streak-arrive .32s var(--motion-ease) both; }
+:is(.streak-panel,.streak-celebration)::backdrop { background:rgb(7 10 18 / 55%); }
+html:has(.streak-panel[open],.streak-celebration[open]) { overflow:hidden; scrollbar-gutter:stable; }
+dialog.streak-panel::before { display:none; }
+.streak-panel .streak-panel__title { min-width:0; }
+.streak-panel .streak-panel__mark { width:56px; height:64px; flex:0 0 56px; background:var(--ui-raised); border-radius:1rem; }
+.streak-panel__mark .streak-flame { width:38px; height:48px; }
+.streak-panel .streak-panel__header { gap:.5rem; }
+.streak-panel .streak-panel__header h2 { margin:.2rem 0; font-size:1.35rem; line-height:1.25; color:var(--ui-text); overflow-wrap:anywhere; }
+.streak-panel .streak-panel__header p { color:var(--ui-muted); max-width:none; }
+.streak-panel .streak-panel__header button { width:44px; height:44px; flex:0 0 44px; color:var(--ui-text); background:var(--ui-surface); border-color:var(--ui-border); }
+.streak-tier { margin:1rem 0; padding:.65rem .8rem; border-radius:.75rem; background:var(--ui-raised); color:var(--ui-text); font-size:.85rem; font-weight:600; }
+.streak-record { color:var(--ui-muted); font-size:.85rem; margin:-.35rem 0 1rem; }
+.streak-status { min-height:1.6em; color:var(--ui-muted); font-size:.8rem; line-height:1.5; margin:.75rem 0; }
+.streak-refresh { display:block; width:100%; min-height:44px; padding:.65rem .8rem; border:1px solid var(--ui-border); border-radius:.65rem; color:var(--ui-accent); background:var(--ui-surface); font:inherit; font-size:.9rem; cursor:pointer; }
+.streak-refresh:hover:not(:disabled) { background:var(--ui-raised); }
+.streak-refresh:active:not(:disabled) { transform:scale(.99); }
+.streak-refresh:disabled { cursor:wait; opacity:.65; }
+.streak-panel .streak-day[aria-current=date] { outline:2px solid var(--ui-focus); outline-offset:2px; }
+.streak-panel .streak-day__state { font-size:.8rem; font-weight:700; }
+.streak-panel .streak-progress { background:var(--ui-bg); border-color:var(--ui-border); }
+.streak-panel .streak-progress__item { min-width:0; grid-template-columns:minmax(0,1fr) auto; color:var(--ui-text); overflow-wrap:anywhere; }
+.streak-panel .streak-progress__item > span:first-child { min-width:0; }
+.streak-panel .streak-progress__item > div { background:var(--ui-border); }
+.streak-panel .streak-progress__item i { transition:width .45s var(--motion-ease); }
+.streak-panel .streak-calendar-section > strong { color:var(--ui-text); }
+.streak-panel .streak-day { background:var(--ui-raised); color:var(--ui-muted); }
+.streak-panel .streak-day.is-success { border-color:var(--ui-accent); color:var(--ui-accent); }
+.streak-panel .streak-rule { color:var(--ui-muted); font-size:.8rem; line-height:1.6; }
+.streak-panel .streak-notifications { display:block; border-top:1px solid var(--ui-border); padding-top:.35rem; margin-top:.6rem; }
+.streak-panel summary { display:list-item; min-height:44px; padding:.65rem 0; cursor:pointer; color:var(--ui-accent); font-size:.9rem; }
+.streak-panel .streak-notifications label { gap:.75rem; flex-wrap:wrap; color:var(--ui-text); }
+.streak-panel .streak-notifications input { max-width:100%; min-height:44px; font:inherit; color:var(--ui-text); background:var(--ui-surface); border-color:var(--ui-border); }
+.streak-panel .streak-notifications button { display:block; width:100%; min-height:44px; margin:.75rem 0; font:inherit; font-weight:600; white-space:normal; }
+.streak-panel .streak-notifications small { display:block; color:var(--ui-muted); }
+.streak-panel .streak-notifications button:disabled { opacity:.65; cursor:not-allowed; }
+dialog.streak-celebration { text-align:center; padding:min(2rem,32px) min(1.5rem,24px); isolation:isolate; }
+.streak-celebration > .streak-flame { width:100px; height:125px; margin:.5rem auto 1.5rem; }
+.streak-celebration[open] > .streak-flame { animation:streak-flame-pop .75s var(--motion-ease) both; }
+.streak-celebration h2 { color:var(--ui-text); font-size:2rem; line-height:1.2; margin:.75rem 0; letter-spacing:-.035em; }
+.streak-celebration p { color:var(--ui-muted); line-height:1.6; font-size:.95rem; }
+.streak-celebration .streak-celebration__message { color:var(--ui-text); font-weight:700; }
+.streak-celebration > button { min-height:48px; width:100%; padding:.75rem 1rem; margin-top:.75rem; border:0; border-radius:.75rem; font:inherit; font-weight:700; color:var(--ui-on-accent); background:var(--ui-accent); cursor:pointer; }
+.streak-celebration > button:hover { filter:brightness(.95); }
+.streak-celebration > button:active { transform:scale(.99); }
+.streak-confetti { position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none; z-index:-1; }
+.streak-confetti i { position:absolute; top:12%; left:calc(6% + var(--i) * 7.5%); width:6px; height:12px; border-radius:2px; background:var(--flame-color); opacity:0; }
+.streak-confetti i:nth-child(even) { background:var(--ui-accent); }
+.streak-celebration[open] .streak-confetti i { animation:streak-confetti 1.6s calc(var(--i) * 35ms) ease-out both; }
+@keyframes streak-arrive { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes streak-flame-pop { from { opacity:0; transform:translateY(10px) scale(.8); } 65% { opacity:1; transform:translateY(-3px) scale(1.04); } to { opacity:1; transform:none; } }
+@keyframes streak-confetti { 0% { opacity:0; transform:translateY(-20px) rotate(0); } 15% { opacity:.8; } 100% { opacity:0; transform:translateY(220px) rotate(150deg); } }
+html:not([data-text-scale="1"]) .streak-panel .streak-calendar { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; }
+html:not([data-text-scale="1"]) .streak-panel .streak-progress__item { grid-template-columns:minmax(0,1fr); }
+html:not([data-text-scale="1"]) .streak-panel .streak-progress__item > span:nth-child(2) { justify-self:end; }
+html:not([data-text-scale="1"]) .streak-panel .streak-panel__mark { display:none; }
+html:not([data-text-scale="1"]) .streak-panel .streak-panel__header { flex-direction:column-reverse; }
+html:not([data-text-scale="1"]) .streak-panel .streak-panel__header button { align-self:flex-end; }
+@media (prefers-reduced-motion:reduce) { .streak-panel *, .streak-celebration, .streak-celebration *, .streak-panel[open] { animation:none !important; transition:none !important; } }
+html[data-reduce-motion=true] :is(.streak-panel,.streak-celebration,.streak-panel *,.streak-celebration *) { animation:none !important; transition:none !important; }

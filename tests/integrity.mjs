@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { resolve, relative, join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { resolve, join } from 'node:path';
 import { transform } from 'esbuild';
+import { verifyPublicPackage } from '../scripts/public-package.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const read = path => readFileSync(resolve(root, path), 'utf8');
@@ -33,16 +33,14 @@ for (const path of walk(resolve(root, 'src')).filter(path => /\.(js|jsx)$/.test(
 for (const path of walk(resolve(root, 'supabase/functions')).filter(path => path.endsWith('.ts'))) {
     await transform(readFileSync(path, 'utf8'), { loader: 'ts', sourcefile: path });
 }
-const staticFiles = [...pages, 'manifest.json', 'sw.js', ...walk(resolve(root, 'assets')).map(path => relative(root, path))];
-const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
-for (const destination of ['dist', 'android/app/src/main/assets/public']) {
-    for (const file of staticFiles) {
-        const copy = resolve(root, destination, file);
-        if (!existsSync(copy) || hash(resolve(root, file)) !== hash(copy)) throw new Error(`${destination}/${file}: cópia ausente/desatualizada; execute mobile:sync`);
-    }
-    const files = walk(resolve(root, destination)).map(path => relative(resolve(root, destination), path).replaceAll('\\', '/'));
-    for (const file of files) {
-        if (/(^|\/)(\.env[^/]*|node_modules|supabase|tests|exports|\.git)(\/|$)|\.sql$/i.test(file)) throw new Error(`Arquivo não distribuível empacotado: ${file}`);
-    }
+const mode = process.argv[2];
+if (process.argv.length > 3 || (mode && !['--web', '--mobile'].includes(mode))) throw new Error('Uso: node tests/integrity.mjs [--web|--mobile]');
+const targets = mode ? [['dist', mode.slice(2)]] : [
+    ['dist', existsSync(resolve(root, 'dist/_headers')) ? 'web' : 'mobile'],
+    ['android/app/src/main/assets/public', 'mobile']
+];
+for (const [destination, profile] of targets) {
+    const result = verifyPublicPackage(root, destination, profile);
+    console.log(`Pacote ${profile}: ${result.sourceFiles} arquivos públicos conferidos em ${destination}; sem caminhos privados.`);
 }
-console.log(`Integridade: ${pages.length} HTMLs balanceados; ${cssFiles.length} CSSs e fontes JS/TS analisados; ${staticFiles.length} arquivos idênticos em fonte, dist e Android. Nenhum SQL, segredo .env ou fixture de testes empacotado.`);
+console.log(`Integridade: ${pages.length} HTMLs balanceados; ${cssFiles.length} CSSs e fontes JS/TS analisados.`);

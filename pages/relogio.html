@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Relógio — Health365</title>
+  <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+  <link rel="stylesheet" href="../assets/css/auth-fields.css">
+  <link rel="stylesheet" href="../assets/css/metric-page.css">
+  <link rel="stylesheet" href="../assets/css/relogio.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="../assets/js/core/preferences.js"></script>
+  <script defer src="../assets/vendor/supabase-js.js"></script>
+  <script defer src="../assets/js/core/config.js"></script>
+  <script defer src="../assets/js/core/supabase-client.js"></script>
+  <script defer src="../assets/js/core/auth-fields.js"></script>
+  <script type="module" src="../assets/js/features/exercise-sync.js"></script>
+  <script defer src="../assets/js/mobile/watch-bridge.js"></script>
+  <script defer src="../assets/js/pages/relogio.js"></script>
+</head>
+<body data-metric-page>
+<header class="metric-page-header"><a class="metric-page-back" href="preferencias.html">← Configurações</a><span class="metric-page-brand"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></span><a href="dashboard.html">Início</a></header>
+<main class="metric-page watch-page">
+  <div class="settings-heading"><div><h1>Seu smartwatch</h1><p class="metric-page-intro">Conecte, acompanhe e confira suas atividades no Health365.</p></div></div>
+  <section class="watch-connection" aria-labelledby="watch-connect-title">
+    <div class="watch-device-heading">
+      <div class="watch-device-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="14" height="12" rx="4"/><path d="m8 6 1-5h6l1 5M8 18l1 5h6l1-5m-4-9v3l2 1"/></svg></div>
+      <div><p id="watch-connection-state" class="watch-eyebrow">Verificando</p><h2 id="watch-connect-title">Seu relógio</h2></div>
+    </div>
+    <p id="watch-binding" role="status">Verificando sua conta…</p>
+    <p id="watch-platform" class="watch-caption">Conferindo a disponibilidade neste dispositivo…</p>
+    <details class="watch-start-guide"><summary>Como conectar meu relógio?</summary><ol><li>Instale o Health365 no celular Android e no relógio Wear OS, com versões compatíveis.</li><li>Faça o pareamento pelo Android. Aqui, procure e escolha o relógio.</li><li>Confira a autorização no celular e toque em <strong>Autorizar telefone</strong> no relógio.</li><li>Inicie e encerre uma caminhada ou corrida no relógio. Depois, sincronize aqui.</li></ol><p class="watch-caption">A integração é com Wear OS. Não conecta qualquer relógio Bluetooth nem importa o histórico de outros aplicativos.</p></details>
+    <div id="watch-setup" hidden>
+    <button type="button" id="watch-discover" class="watch-primary" disabled>Procurar relógio pareado</button>
+    <form id="watch-form" novalidate data-form-fields hidden>
+      <fieldset id="watch-fields" disabled>
+        <legend>Autorizar dispositivo</legend>
+        <label for="watch-device">Relógio com o Health365 instalado</label>
+        <select id="watch-device" name="device" required aria-describedby="watch-device-help"><option value="">Procure um relógio primeiro</option></select>
+        <p id="watch-device-help" class="watch-caption">Escolha um relógio pareado pelo Android e com o Health365 instalado.</p>
+        <label for="watch-consent" class="watch-consent"><input id="watch-consent" name="consent" type="checkbox" required><span>Autorizo receber nesta conta as sessões iniciadas no relógio: tempo ativo, distância estimada, passos, gasto energético estimado e resumo de BPM disponíveis. Não serão enviados à Prisma.</span></label>
+        <button type="submit" id="watch-connect" class="watch-primary">Solicitar conexão</button>
+        <button type="button" id="watch-cancel-setup" disabled hidden>Cancelar troca</button>
+      </fieldset>
+      <p data-form-status class="settings-status" role="status"></p>
+    </form>
+    </div>
+    <div id="watch-next-step" class="watch-next-step" tabindex="-1" hidden><h3>Agora, confirme no relógio</h3><p>Abra o Health365 na tela do relógio, role para baixo e toque em <strong>Autorizar telefone</strong>. Depois, sincronize aqui.</p></div>
+    <button type="button" id="watch-sync" class="watch-primary" disabled hidden>Sincronizar e conferir</button>
+    <p id="watch-status" class="settings-status" role="status"></p>
+    <details id="watch-manage" class="watch-manage" hidden><summary>Gerenciar conexão</summary><div class="watch-management-actions"><button type="button" id="watch-change" disabled>Escolher outro relógio</button><button type="button" id="watch-disconnect" disabled>Parar recepção neste aparelho</button></div><p class="watch-caption">Parar a recepção não apaga os registros já recebidos.</p></details>
+  </section>
+  <section class="watch-history" aria-labelledby="watch-history-title">
+    <div class="watch-history-heading"><h2 id="watch-history-title">Sessões recebidas</h2><button id="watch-reload" type="button" disabled>Atualizar registros</button></div>
+    <p id="watch-history-status" class="settings-status" role="status">Aguardando consulta.</p>
+    <div id="watch-records"></div>
+    <nav id="watch-pages" class="watch-pages" aria-label="Páginas das sessões" hidden><button id="watch-prev" type="button" disabled>Mais recentes</button><span id="watch-page-number"></span><button id="watch-next" type="button" disabled>Mais antigas</button></nav>
+  </section>
+  <details class="watch-about"><summary>Privacidade, BPM e limites da integração</summary>
+    <p>A frequência cardíaca é lida no relógio durante sessões iniciadas por você, após a permissão do aparelho. No relógio, uma leitura sem atualização por mais de 15 segundos deixa de ser mostrada como atual. Não é monitoramento contínuo nem diagnóstico.</p>
+    <p>Após encerrar e sincronizar, cada sessão mostra a média aritmética, o mínimo, o máximo e a quantidade de amostras aceitas. Não é média ponderada pelo tempo nem garante cobertura de toda a atividade. Amostras de baixa qualidade, sem contato, inválidas ou repetidas não entram no resumo.</p>
+    <p>Sem amostras válidas, o Health mostra Indisponível, nunca zero. Emuladores e versões de teste são identificados como simulação. BPM não vira meta e não é enviado à Prisma.</p>
+    <p>O relógio guarda sessões sem conexão. O telefone confirma primeiro o recebimento local e sincroniza com a conta quando o Health está aberto e tem internet. A confirmação no relógio não significa que a meta já foi atualizada no servidor.</p>
+    <p>O mesmo identificador é processado uma vez. Períodos sobrepostos e totais manuais pedem conferência. O Health não sobrescreve o total manual nem soma duas atividades sobrepostas automaticamente.</p>
+    <p>Calorias gastas não alteram as calorias ingeridas nem criam meta alimentar. BPM e gasto são leituras/estimativas do dispositivo, sem interpretação clínica ou garantia de precisão. Valores indisponíveis não viram zero.</p>
+    <p>O tempo ativo aparece em horas, minutos e segundos. O pace médio estimado usa esse tempo e a distância registrada, em minutos por quilômetro; não inclui pausas. Fica indisponível sem tempo positivo ou com menos de 50 metros. A distância do relógio é estimada, sem trajeto GPS nesta integração.</p>
+    <p>Esta versão não importa sono, dados de outros aplicativos ou todos os modelos de smartwatch. Simulações e builds de teste ficam identificados e nunca contam nas metas reais. Sincronize em até 31 dias: sessões mais antigas não são importadas automaticamente.</p>
+  </details>
+  <dialog id="watch-disconnect-dialog" aria-labelledby="watch-disconnect-title"><h2 id="watch-disconnect-title">Parar a recepção?</h2><p>Este aparelho deixará de aceitar novas sessões do relógio. Registros já recebidos não serão apagados. Encerre separadamente uma sessão em andamento no relógio.</p><form method="dialog" novalidate><button value="cancel" autofocus>Continuar recebendo</button><button value="disconnect">Parar recepção</button></form><p id="watch-disconnect-status" role="status"></p></dialog>
+</main>
+</body></html>

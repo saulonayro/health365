@@ -1,162 +1,51 @@
-# SQL para execução manual — Health365
+# Banco do Health365 — roteiro mantido
 
-Destino exclusivo: `qvlrehdgsdlpgjyhllbc`. Não executar em outro projeto.
+Destino exclusivo: `qvlrehdgsdlpgjyhllbc`, conexão conta saulo. Confirmar o identificador no painel antes de qualquer escrita. Não usar `db push` sobre esta instalação manual nem executar o instalador novamente no projeto existente.
 
-> **Aplicado em 15/09/2026:** `03-atualizar-hidratacao.sql` foi executado com sucesso
-> no projeto acima. A verificação remota confirmou hidratação, constraints, funções,
-> privilégios, RLS, 21 policies e preservação dos 2 perfis e 3 registros existentes.
-> Não executar o instalador `01` nem reaplicar o `03` sem uma nova revisão.
+## Instalação limpa
 
-Este pacote contém a instalação limpa e uma atualização incremental revisável.
-O instalador único é [01-instalar-health365.sql](01-instalar-health365.sql).
-Ele não é uma migração incremental nem uma autorização para executar em qualquer banco.
+Somente em projeto vazio e com autorização própria: `00-preflight.sql` → `01-instalar-health365.sql` → `02-verificar-estrutura.sql` (somente leitura). O núcleo tem oito tabelas e 20 políticas `health365_*`; contato não concede INSERT direto a clientes.
 
-O projeto Health365 que já recebeu a estrutura anterior deve usar, após aprovação,
-[03-atualizar-hidratacao.sql](03-atualizar-hidratacao.sql). Esse arquivo adiciona a
-hidratação sem apagar as colunas nem os dados sociais antigos. Não execute `01` novamente.
+Para instalar o produto completo, aplicar uma única vez as extensões abaixo e a migração incremental de unificação alimentar. O núcleo sozinho não oferece Prisma, refeições, treinos ou contato protegido completo.
 
-## Ordem de execução no navegador
+| Ordem | Arquivo | Uso |
+|---|---|---|
+| 1 | `04-prisma.sql` | Preferências, conversas e RPCs da Prisma |
+| 2 | `05-prisma-limits.sql` | Orçamento global do teste de IA |
+| 3 | `06-prisma-retention.sql` | Padrão de 90 dias sem alterar escolhas existentes |
+| 4 | `07-treinos-semanais.sql` | Cronograma por conta |
+| 5 | `08-treinos-realizados.sql` | Sessões e crédito idempotente |
+| 6 | `09-carga-treinos.sql` | Carga informada pelo usuário |
+| 7 | `10-calorias-refeicoes.sql` | Registro unificado de refeições |
+| 8 | `11-relogio-wear-os.sql` | Dispositivos/sessões do relógio e proteção contra sobreposição |
+| 9 | `../migrations/20261015213343_unify_nutrition.sql` | Sequência sem alimentação; duas de três metas |
+| 10 | `12-seguranca-contato.sql` | **Obrigatório para contato:** ACL fechada, quota atômica e índice GPS |
+| 11 | `13-prisma-memoria-revisavel.sql` | Histórico sem prazo e resumo revisável independente |
 
-1. Abra o [SQL Editor do Health365](https://supabase.com/dashboard/project/qvlrehdgsdlpgjyhllbc/sql/new).
-   Confira `qvlrehdgsdlpgjyhllbc` na URL do Dashboard e a conta proprietária. Os scripts
-   não conseguem comprovar a identidade do projeto apenas pelo nome do banco PostgreSQL.
-2. Leia e aceite as [regras de negócio e limitações](../../docs/SQL-HEALTH365-ETAPA-1.md),
-   especialmente streak, fuso e significado de zero. Elas estão explícitas no candidato;
-   não houve homologação dessas regras pelo proprietário apenas por passarem nos testes.
-3. Cole **todo** [00-preflight.sql](00-preflight.sql) numa consulta nova e execute.
-   É somente leitura. Confira os resultados de cada SELECT e o resumo `check_name/pass`.
-   Todos os checks devem ser `true`. Se a interface mostrar somente um resultado,
-   execute separadamente o SELECT que deseja inspecionar.
-4. Se houver tabela anterior, bucket/policy anterior ou alerta de função desconhecida,
-   **pare e envie o diagnóstico**. Não apague tabelas, não desative RLS e não remova
-   verificações para forçar a instalação. Se existir `public.rls_auto_enable()`, sua
-   definição, dono, permissões e vínculo a event triggers precisam ser analisados.
-5. Com o preflight aprovado e as regras aceitas, cole **todo**
-   [01-instalar-health365.sql](01-instalar-health365.sql), de `begin` a `commit`,
-   numa consulta nova. Execute uma única vez, como administrador do seu projeto.
-   Não precisa colar publishable key, service role nem senha nesse SQL.
-6. Execute [02-verificar-estrutura.sql](02-verificar-estrutura.sql), somente leitura.
-   Os checks finais devem ser `true`. Guarde esse resultado para iniciar a integração web.
+Depois de 12, publicar `submit-contact` usando o bundle gerado de seu `index.ts`, com verificação JWT da plataforma desligada **somente nessa função pública**, pois ela atende visitantes e valida Turnstile no servidor. Secrets: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `TURNSTILE_SECRET_KEY`, apenas no servidor. O frontend deve enviar `nome`, `email`, `mensagem`, `turnstileToken`; dono vem de Auth, nunca do formulário. Quota global: cinco envios por minuto, 30 por hora; excedentes recebem 429. O orçamento é separado da IA.
 
-Se a instalação falhar, ela é transacional e não deixa uma instalação parcial confirmada.
-Caso a sessão fique em transação abortada, execute apenas `ROLLBACK;` antes de continuar
-o diagnóstico. Depois de um sucesso, rodar o instalador outra vez **falha deliberadamente**;
-para conferir uma instalação existente, use somente `02`.
+Publicar `prisma-test` com `verify_jwt=true` após 13. Usar `node scripts/build-prisma-backend.mjs` para gerar ambos os bundles. A API usa JWT do usuário para perfil/memória; credencial administrativa serve somente ao orçamento. Manter `health365_private` fora dos schemas expostos na Data API.
 
-## O que o instalador monta
+## Projeto existente
 
-| Objeto | Uso pelo site |
-|---|---|
-| `profiles` | Cadastro complementar, onboarding, perfil e vínculo do avatar |
-| `metricas_diarias` | Sono, alimentação, exercício e hidratação; histórico e relatórios |
-| `streaks`, `streak_days` | Sequência atual, recorde e progresso por dia |
-| `atividades`, `atividade_pontos` | Caminhada/corrida, duração e pontos GPS |
-| `push_subscriptions` | Inscrições privadas de Web Push e reserva administrativa de tentativa |
-| `contact_messages` | Mensagens do formulário de contato, sem leitura pública |
+01/03–11 já compõem o histórico da instalação; conferir migrations/catálogo, não reaplicar arquivos por número. A migração de sequência foi publicada em 19/10/2026 como `20261019202902_fix_streak_nutrition_rule_v2` (equivalente à migração local identificada acima). Extensões 12/13 foram aplicadas pelo SQL Editor do Health365 em 19/10/2026 após testes e conferência dos contratos. Catálogo confirmou quota restrita ao servidor, RLS administrativa, índice GPS, resumo e retenção 0/30/90. Aplicação manual, sem registro automático pelo db push; não reaplicar. Prisma v12 e submit-contact v5 publicadas. TURNSTILE_SECRET_KEY foi adicionada pelo operador ao cofre; teste HTTP confirmou bloqueio de pedidos inválidos sem gravar contatos. Envio legítimo com desafio real ainda exige homologação própria. A interface nova ainda é local: não confundir publicação do backend com atualização web/APK.
 
-Inclui chaves, índices, validações, RLS nas oito tabelas, permissões por operação/coluna,
-trigger de cadastro, RPCs `sync_my_streak` e `finish_activity` e bucket público `avatars`
-(JPEG/PNG/WebP, até 5 MiB, escrita restrita à pasta do usuário).
-Não expõe dados de saúde/perfil ao público. Não cria comunidade.
+`03-atualizar-hidratacao.sql` atende apenas instalações antigas sem hidratação. O SQL em `../legacy/` é histórico e não é roteiro de instalação. A pasta migrations não é uma reprodução automática completa do banco manual.
 
-As duas RPCs públicas são `SECURITY INVOKER`; as implementações privilegiadas ficam
-em `health365_private`, com identidade verificada e permissões restritas.
-**Não adicione `health365_private` aos schemas expostos na Data API.** Mantenha a Data API
-habilitada e `public` entre os schemas expostos para as chamadas atuais do site.
+## Exclusão e avatares
 
-O SQL não configura e-mails, redirects de Auth, secrets, cron nem entrega de push.
-Esses passos, o acesso HTTP real e os testes de duas contas ficam para a integração web.
+`07-prisma-cleanup-cron.sql` permanece **preparado, não ativado**. Requer 13: retenção 0 é sem prazo, resumo não expira, apagar tudo continua ação explícita do dono. Não executar o arquivo inteiro só para testar.
 
-## Atualização de uma instalação existente
+O bucket `avatars` ainda é público por compatibilidade com APKs existentes. Não mudar para privado isoladamente. A transição exige resolver URL assinada nos consumidores e atualizar o app; roteiro em `docs/SEGURANCA-E-PRIVACIDADE.md` na raiz do projeto.
 
-1. Confirme `qvlrehdgsdlpgjyhllbc` na URL do painel e mantenha o projeto ativo.
-2. Revise todo o `03-atualizar-hidratacao.sql`; ele exige a estrutura Health365 anterior.
-3. Execute o `03` sozinho em uma consulta nova. Ele é transacional e não remove os
-   campos `meta_social`, `interacoes_sociais` nem `meta_social_dia`.
-4. Publique/sirva o frontend novo somente depois do sucesso do SQL.
-5. Entre com uma conta de teste e confirme meta, registro, relatório e streak de água.
+## Testes
 
-## Arquivos antigos e testes
+`19-amizades-privadas.sql` é **local, preparado e não aplicado**. Exige 01–17 compatíveis; se o 18 estiver instalado, preserva sua exportação ao compor dados de amizades. Código privado de 24h, apelido separado, pedido/aceite e lista privada, sem diretório por nome/e-mail ou compartilhamento de saúde. Flag `friends_config.enabled=false`, RLS e ausência de grants diretos; RPC autenticada aplica guards de MFA/sessão, idempotência, quotas e transições. Rotação/revogação é versionada, bloqueios guardam apelido daquele momento e a exportação não revela códigos/hashes/UUID Auth alheio. Sem CLI disponível, este arquivo não é apresentado como migração remota aplicada. Não reaplicar nem ativar isoladamente: seguir `docs/COMUNIDADE.md`, inclusive requisitos operacionais para menores. Teste em cluster descartável: `node tests/sql/friends.mjs`.
 
-O diretório `../migrations` contém uma versão histórica **não aprovada**.
-Não executar `001_health365_complete.sql`, não usar `db push` e não misturar instaladores.
-`../verify_health365.sql` também é histórico; a conferência atual é o arquivo `02` acima.
+`18-sequencia-restauracao.sql` é uma extensão **local, não aplicada**: exige sequência v2 + 14/16; oferece três restaurações gratuitas por mês, somente um dia perdido por uso, sem métricas fictícias. Mantém livro privado, idempotência e exportação pessoal. Não reaplicar. Regra, janela, semântica de `last_success_date`, compatibilidade e liberação: `docs/SEQUENCIA-E-MASCOTE.md` na raiz. Teste isolado: `node tests/sql/streak-recovery.mjs`.
 
-Os testes em `tests/sql` usam PostgreSQL descartável em loopback, com usuários fictícios.
-O aplicativo não utiliza esse banco. Auth e Storage são representados apenas
-por seus contratos SQL; os serviços reais precisarão de homologação posterior.
-O cluster é parado e removido ao fim. Nenhum Supabase hospedado foi acessado ou modificado.
-Resultado e limites: [relatório da etapa SQL](../../docs/SQL-HEALTH365-ETAPA-1.md).
+Extensões **14/15 permanecem locais**. `14-conta-privacidade.sql` adiciona controles de conta, favoritos, exportação/feedback e guard MFA sem ativar fatores ou tornar fotos privadas. `15-avatares-privados.sql` é uma ativação operacional separada, protegida e bloqueada até confirmar distribuição dos clientes compatíveis. Ordem e limites: `docs/CONTROLES-DA-CONTA.md` na raiz. Publicar backend Prisma compatível antes do 14 e depois a web; não reaplicar funções antigas que removam os guards.
 
-## Cronograma semanal de treinos — preparado, ainda não publicado
+`16-sessoes-da-conta.sql` também permanece local: após o 14, adiciona consulta mínima de sessões do próprio usuário, encerramento individual e guard de sessão existente nos dados protegidos. Exige o FK gerenciado de refresh tokens em cascata e permissões do dono da extensão; não altera ACL/estrutura do Auth. Encerrar demais acessos usa o endpoint oficial Auth no cliente. Não executar o 15 como dependência, não encerrar sessões reais durante conferência de metadados e não reaplicar a definição antiga de mfa_allowed depois do 16. Verificação: `node tests/sql/account-sessions.mjs`.
 
-O arquivo [07-treinos-semanais.sql](07-treinos-semanais.sql) é uma extensão independente
-para o projeto Health365 existente. Não executar o instalador `01` novamente.
-Ele cria somente `treinos_semanais` e suas funções/policies, sem alterar métricas,
-perfis ou tabelas de outros projetos. Cada conta acessa apenas seus sete dias;
-séries, repetições e quantidade de exercícios também são validadas no banco.
-
-Em 09/10/2026, o script foi aprovado em PostgreSQL descartável, mas **não aplicado
-no Supabase hospedado**: a conexão do plugin não permitiu consultar o projeto.
-Depois de reconectar o plugin e confirmar a publicação, revisar a ausência de
-objetos com esses nomes, aplicar o script completo na transação e homologar com
-duas contas de teste. O frontend já consulta essa tabela; sem a instalação,
-informa falha de carregamento e não simula um salvamento bem-sucedido.
-
-O lembrete de treinos reutiliza o lembrete diário de metas. A nova mensagem do
-Android exige um APK atualizado. No navegador, publicar também a Edge Function
-`send-streak-reminders`, mantendo secrets, inscrições, consentimento e cron
-existentes. A instalação da tabela não configura nem comprova entrega de push.
-
-## Minutos de treinos realizados — preparado, ainda não publicado
-
-[08-treinos-realizados.sql](08-treinos-realizados.sql) adiciona um histórico de
-conclusões e a RPC `finish_workout`. Requer a estrutura do Health365 existente;
-não executar `01` novamente. Só a conta autenticada pode concluir sua sessão,
-consultar seus créditos e somar minutos inteiros à métrica de exercício. Pausas
-são excluídas pelo cronômetro; a data é derivada do início no fuso do perfil.
-Conclusão e incremento são atômicos; o mesmo ID/payload não soma novamente.
-Não detecta exercício, não impede edição manual posterior do total diário e não
-é prova de que a atividade foi realizada. Dados locais são apenas timestamps,
-duração e identificador por conta, nunca os textos da Prisma.
-
-Verificação local: `node tests/sql/workout-sessions.mjs`, PostgreSQL descartável.
-Publicação e homologação remotas estão pendentes de reconexão e autorização.
-Modelos da Prisma também exigem atualizar a função com o código atual de
-`server/assistant.mjs`; o pacote `deploy.js` anterior não contém essa extensão.
-
-## Carga opcional e calorias — etapa de 11/10/2026
-
-`09-carga-treinos.sql` e `10-calorias-refeicoes.sql` foram aplicados somente ao
-Health365 (`qvlrehdgsdlpgjyhllbc`), pela conexão **conta saulo**. Não executar o
-instalador `01` sobre a instalação existente. `09` requer `07`; conserva exercícios
-antigos sem carga e impede que um cliente antigo apague silenciosamente uma carga.
-
-`10` adiciona refeições privadas por conta, total diário invoker e a RPC `save_meal`.
-O cliente não recebe INSERT/UPDATE/DELETE direto; revisão e IDs de operação
-protegem conflitos e repetição. Remoção é recuperável, restauração recalcula o total.
-Não converte nem altera `refeicoes_saudaveis`/`refeicoes_total` do histórico antigo.
-
-Testes em PostgreSQL descartável: `node tests/sql/workouts.mjs` (7 verificações)
-e `node tests/sql/calories.mjs` (8 verificações). No remoto foram conferidos RLS,
-ausência de leitura anônima/escrita direta e `security_invoker=true` da view.
-Não foram gravadas refeições de teste nas contas reais. A página `alimentacao.html`
-é a etapa piloto; a troca da métrica em Início/Perfil/Histórico/Relatórios/Sequência
-e a homologação em telefone permanecem para a próxima etapa.
-
-### Unificação preparada localmente em 15/10/2026
-
-Início, Perfil, Histórico, Relatórios e o resumo local da Prisma agora leem as
-mesmas refeições/totais, com origem manual ou estimada, sem meta calórica.
-Não há conversão dos percentuais antigos. A alteração de servidor está em
-`../migrations/20261015213343_unify_nutrition.sql`, criada pela CLI oficial e
-testada em PostgreSQL descartável. Ela requer o instalador existente e substitui
-somente a função privada de sequência: sono, exercício e água; duas áreas com
-progresso continuam necessárias. Não reinstalar `01`, não executar `db push`
-cegamente sobre uma instalação manual e não aplicar em outro projeto.
-
-Publicação desta migração no Health365, conferência dos advisors remotos e
-publicação da interface são etapas separadas, não executadas nesta rodada.
-Após a migração, a função retorna ruleVersion=2/goalCount=3. Cliente novo com
-servidor antigo mostra aviso em vez de uma sequência ainda influenciada pelo
-percentual alimentar. Não foi adicionado grant, tabela ou endpoint público.
+`node tests/sql/security.mjs`, `node tests/sql/prisma.mjs`, `node tests/sql/database.mjs`, `node tests/sql/calories.mjs`, `node tests/sql/streak.mjs` e `node tests/sql/watch.mjs` usam cluster descartável em loopback, sem usuários reais. Não executar `tests/sql/platform-fixture.sql` no Supabase. Metadados de RLS/grants não substituem teste HTTP, duas sessões reais e restauração de backup.

@@ -1,7 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { harness } from './harness.mjs';
+import { createHash,webcrypto } from 'node:crypto';
+import { JSDOM } from 'jsdom';
+import { harness,read } from './harness.mjs';
+
+test('botão nativo ocupa só o espaço Android e mantém marca/estado após cancelamento',async()=>{
+    const dom=new JSDOM(read('pages/entrar.html'),{url:'https://localhost/pages/entrar.html',runScripts:'outside-only'}),w=dom.window;
+    try{
+        let cancel,logins=0,exchanges=0,verified;
+        Object.defineProperty(w,'crypto',{value:webcrypto});w.TextEncoder=TextEncoder;
+        w.HEALTH365_CONFIG={googleClientId:'fixture-not-real'};w.Capacitor={isNativePlatform:()=>true};
+        w.Health365Captcha={enabled:true,hasToken:true,onVerified:fn=>{verified=fn;fn('fixture');},reset:async()=>verified('')};
+        w.Health365NativeGoogle={initialize:async()=>{},login:async()=>{logins++;await new Promise((resolve,reject)=>{cancel=()=>reject({code:'USER_CANCELLED'});});}};
+        w.supabaseClient={auth:{signInWithIdToken:async()=>{exchanges++;return {error:null};}}};
+        w.eval(read('assets/js/auth/google-login.js'));
+        const button=w.document.querySelector('[data-google-native-button]');
+        assert.equal(w.document.querySelector('[data-google-web-button]').hidden,true);assert.equal(button.hidden,false);
+        button.click();for(let i=0;i<30&&!cancel;i++)await new Promise(resolve=>setImmediate(resolve));
+        assert.equal(button.disabled,true);assert.equal(button.textContent,'Conectando…');button.click();assert.equal(logins,1);
+        cancel();for(let i=0;i<15;i++)await new Promise(resolve=>setImmediate(resolve));
+        assert.equal(button.textContent,'Continuar com Google');assert.equal(button.disabled,false);assert.equal(button.hidden,true);assert.equal(exchanges,0);
+        assert.match(read('assets/css/auth-fields.css'),/google-g\.png/);
+        assert.match(read('assets/css/auth-fields.css'),/\[data-google-web-button\]\[hidden\]\s*\{\s*display:none/);
+    }finally{w.close();}
+});
 
 function addCaptcha(h, token = 'turnstile-test-token') {
     let resetCount = 0;
@@ -72,7 +94,7 @@ test('botão Google mede a área visível e acompanha a largura sem reiniciar o 
     h.context.document.querySelectorAll = () => [container];
     h.context.google = { accounts: { id: {
         initialize() { initCount += 1; },
-        renderButton(target, options) { widths.push(options.width); }
+        renderButton(target, options) { assert.equal(options.shape,'pill');widths.push(options.width); }
     } } };
     h.load('assets/js/auth/google-login.js');
     for (let attempt = 0; attempt < 20 && !widths.length; attempt += 1) await new Promise(resolve => setTimeout(resolve, 5));

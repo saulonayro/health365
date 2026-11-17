@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contato - Health365</title>
@@ -44,6 +46,7 @@
         <label for="mensagem">Mensagem</label>
         <textarea class="resize-none" id="mensagem" maxlength="5000" rows="6" minlength="10" placeholder="Escreva sua mensagem..." required aria-describedby="messageHint"></textarea>
         <small id="messageHint" class="form-hint">De 10 a 5.000 caracteres.</small>
+        <div id="contactCaptcha"></div><p id="contactCaptchaStatus" class="form-hint" role="status" hidden></p>
 
         <p class="form-status" data-form-status role="status" aria-live="polite"></p>
         <button type="submit">Enviar mensagem</button>
@@ -51,29 +54,17 @@
     </section>
   </main>
 
-  <footer class="health-footer">
-    <div class="footer-content">
-        <div class="footer-section">
-            <h3>Health365</h3>
-        </div>
-        
-        <div class="footer-section">
-            <ul class="footer-links">
-                <li><a href="landing.html#como-funciona">Como funciona</a></li>
-                <li><a href="contato.html">Contato</a></li>
-                <li><a href="dashboard.html">Voltar</a></li>
-            </ul>
-        </div>
+<footer class="site-footer" aria-label="Sobre o Health365">
+    <div class="site-footer__note">
+      <span>Health365 · Projeto acadêmico</span>
+      <span>Informações educativas. Não substitui orientação profissional.</span>
     </div>
-    
-    <div class="footer-bottom">
-        <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
-    </div>
-</footer>
+  </footer>
 
 <div id="notificationContainer" class="notification-container"></div>
 <script src="../assets/js/core/notifications.js"></script>
 <script src="../assets/js/core/auth-fields.js"></script>
+<script src="../assets/js/core/auth-captcha.js"></script>
 <script src="../assets/js/pages/contato.js"></script>
 </body>
 </html>

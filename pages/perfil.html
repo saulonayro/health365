@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meu Perfil - Health365</title>
@@ -22,9 +24,9 @@
   <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
-<body>
+<body class="profile-page">
   <header class="topo">
-    <div class="logo">Health365</div>
+    <div class="logo"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></div>
     <nav class="nav-menu">
             <a href="relatorios.html" class="nav-link">Relatórios</a>
             <a href="dashboard.html" class="nav-link">Início</a>
@@ -44,11 +46,11 @@
           <div class="foto-container">
             <img src="../assets/icons/avatar.svg"
                  alt="Foto do usuário" class="foto-perfil" id="fotoPerfil">
-            <div class="foto-overlay">
-              <button class="trocar-foto">
-                <svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#camera"></use></svg> Alterar
-              </button>
-            </div>
+          </div>
+          <div class="foto-overlay">
+            <button class="trocar-foto" type="button" aria-label="Alterar foto de perfil">
+              <svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#camera"></use></svg> Alterar foto
+            </button>
           </div>
           <input type="file" id="fotoInput" accept="image/jpeg,image/png,image/webp" style="display: none;">
         </div>
@@ -76,7 +78,7 @@
 
       
       <section class="metricas-section">
-        <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas</h2>
+        <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#grid"></use></svg>Seu resumo</h2>
         <div class="metricas-grid">
           <div class="metrica-card">
             <div class="metrica-icon"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bed"></use></svg></div>
@@ -242,24 +244,12 @@
       </form>
   </dialog>
 
-  <footer class="health-footer">
-    <div class="footer-content">
-        <div class="footer-section">
-            <h3>Health365</h3>
-        </div>
-        
-        <div class="footer-section">
-            <ul class="footer-links">
-                <li><a href="landing.html#como-funciona">Como funciona</a></li>
-                <li><a href="contato.html">Contato</a></li>
-            </ul>
-        </div>
+<footer class="site-footer" aria-label="Sobre o Health365">
+    <div class="site-footer__note">
+      <span>Health365 · Projeto acadêmico</span>
+      <span>Informações educativas. Não substitui orientação profissional.</span>
     </div>
-    
-    <div class="footer-bottom">
-        <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
-    </div>
-</footer>
+  </footer>
 
 <div id="notificationContainer" class="notification-container"></div>
   <script src="../assets/js/core/icons.js"></script>

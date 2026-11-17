@@ -1,0 +1,24 @@
+/* Instagram supplies hierarchy; Health365 keeps its palette, typography and controls. */
+.settings-workspace{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,760px);gap:clamp(2rem,5vw,5rem);max-width:1200px;margin:0 auto;padding:2rem 1.5rem 4rem;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ui-text);align-items:start}
+.settings-workspace *{box-sizing:border-box}
+.settings-workspace>main.settings-page{width:100%;max-width:none;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.settings-enhanced .settings-destinations{display:none}
+.settings-rail{position:sticky;top:1.5rem;min-width:0}
+.settings-rail summary{font-size:1.4rem;font-weight:750;padding:.5rem 0 1.25rem;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+.settings-rail summary::-webkit-details-marker{display:none}
+.settings-rail-content>label{display:block;font-size:.82rem;color:var(--ui-muted);margin-bottom:.4rem}
+.settings-rail input{width:100%;min-width:0;min-height:46px;border:1px solid var(--ui-border);background:var(--ui-raised);border-radius:.8rem;padding:.75rem;font:inherit;color:var(--ui-text)}
+.settings-rail nav{display:grid;gap:1.6rem;margin-top:1.75rem}
+.settings-rail nav section{margin:0;min-width:0}
+.settings-rail h2{font-size:.8rem;letter-spacing:.025em;color:var(--ui-muted);margin:0 .75rem .65rem}
+.settings-rail a{display:flex;align-items:center;padding:.85rem .75rem;min-height:48px;color:var(--ui-text);text-decoration:none;border-radius:.7rem;font-size:.95rem;line-height:1.4;overflow-wrap:anywhere}
+.settings-rail a:hover,.settings-rail a[aria-current]{background:var(--ui-raised)}
+.settings-rail a[aria-current]{font-weight:700;box-shadow:inset 3px 0 var(--ui-accent)}
+.settings-rail [hidden]{display:none!important}
+.settings-search-status{color:var(--ui-muted);font-size:.85rem;overflow-wrap:anywhere}
+.settings-search-clear{font:inherit;color:var(--ui-accent);background:transparent;border:1px solid var(--ui-border);padding:.6rem .8rem;min-height:44px;border-radius:.6rem;cursor:pointer;margin-top:.5rem}
+.settings-enhanced .settings-heading{margin-bottom:2rem}
+.settings-enhanced :is(.settings-group,.account-card){background:var(--ui-surface)}
+@media(max-width:960px){.settings-workspace{grid-template-columns:minmax(0,1fr);gap:1.6rem;max-width:800px;padding:1rem 1rem 3rem}.settings-rail{position:static;border-bottom:1px solid var(--ui-border);padding-bottom:.75rem}.settings-rail summary{font-size:1.1rem;padding:.65rem 0}.settings-rail summary::after{content:'⌄';float:right}.settings-rail-content{padding:.75rem 0}.settings-rail nav{gap:1.2rem}.settings-rail a{font-size:1rem}}
+html[data-text-scale="2"] .settings-workspace{grid-template-columns:minmax(0,1fr);max-width:1000px}
+html[data-text-scale="2"] .settings-rail{position:static}

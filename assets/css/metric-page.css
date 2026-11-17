@@ -1,7 +1,7 @@
 /* Estrutura compartilhada das páginas de métrica, aprovada primeiro em Sono. */
 body[data-metric-page] { margin:0; background:var(--ui-bg); color:var(--ui-text); font-family:"Segoe UI",system-ui,sans-serif; }
 .metric-page *, .metric-page-header * { box-sizing:border-box; }
-.metric-page-header { max-width:960px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.5rem; border-bottom:1px solid var(--ui-border); background:var(--ui-surface) !important; color:var(--ui-text) !important; box-shadow:none !important; /* Cabeçalho secundário: exceção ao gradiente global para preservar contraste. */ }
+.metric-page-header { box-sizing:border-box; width:100%; max-width:960px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.5rem; border-bottom:1px solid var(--ui-border); background:var(--ui-surface) !important; color:var(--ui-text) !important; box-shadow:none !important; /* Cabeçalho secundário: exceção ao gradiente global para preservar contraste. */ }
 .metric-page-header a { min-height:44px; display:inline-flex; align-items:center; color:var(--ui-accent); text-decoration:none; }
 .metric-page-header a:hover { filter:brightness(.94); }.metric-page-header a:active { filter:brightness(.87); }
 .metric-page-brand { font-weight:800; }.metric-page-settings { justify-content:center; width:44px; flex:0 0 44px; }
@@ -9,8 +9,27 @@ body[data-metric-page] { margin:0; background:var(--ui-bg); color:var(--ui-text)
 .metric-page h1 { margin:0; font-size:1.8rem; letter-spacing:-.03em; }.metric-page-intro { margin:.35rem 0 1.5rem; color:var(--ui-muted); }
 .metric-page-symbol { width:80px; height:80px; margin:0 auto 1.25rem; border-radius:50%; background:var(--ui-raised); color:var(--ui-accent); display:grid; place-items:center; }
 .metric-page-symbol .ui-icon { width:44px; height:44px; stroke-width:1.5; }
+.settings-heading { display:flex; align-items:flex-start; gap:1rem; margin-bottom:1.5rem; }
+.settings-heading > div { min-width:0; }
+.settings-heading h1 { display:block; margin:0; line-height:1.25; }
+.settings-heading-icon { flex:0 0 48px; width:48px; height:48px; border-radius:1rem; background:var(--ui-raised); color:var(--ui-accent); display:grid; place-items:center; }
+.settings-heading-icon .ui-icon { width:26px; height:26px; }
+html[data-text-scale="2"] .settings-heading { flex-direction:column; gap:.75rem; }
 @media(max-width:480px) { .metric-page { margin-top:1.25rem; }.metric-page-header { padding:.65rem 1rem; gap:.5rem; }.metric-page-brand { font-size:.9rem; } }
 html[data-text-scale="2"] .metric-page-header { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:.25rem .5rem; }
+/* Links textuais precisam da própria largura; a variante de engrenagem continua com 44px. */
+html[data-text-scale="2"] .metric-page-header:has(> a:last-child:not(.metric-page-settings)) { grid-template-columns:minmax(0,1fr) auto; }
+.metric-page-header a { min-width:0; overflow-wrap:anywhere; }
 html[data-text-scale="2"] .metric-page-brand { grid-column:1/-1; grid-row:2; }
 html[data-text-scale="2"] .metric-page-settings { grid-column:2; grid-row:1; }
 html[data-text-scale="2"] .metric-page-back { grid-column:1; grid-row:1; }
+/* Dois links textuais não podem disputar uma coluna automática com a marca.
+   Em texto ampliado, cada destino recebe uma linha completa. */
+@media(max-width:600px) {
+  .metric-page-header:has(> a:last-child:not(.metric-page-settings)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem 1rem; }
+  .metric-page-header:has(> a:last-child:not(.metric-page-settings)) .metric-page-brand { grid-column:1/-1; grid-row:1; }
+  .metric-page-header:has(> a:last-child:not(.metric-page-settings)) .metric-page-back { grid-column:1; grid-row:2; }
+  .metric-page-header:has(> a:last-child:not(.metric-page-settings)) > a:last-child { grid-column:2; grid-row:2; justify-content:flex-end; }
+  html:not([data-text-scale="1"]) .metric-page-header:has(> a:last-child:not(.metric-page-settings)) { grid-template-columns:minmax(0,1fr); }
+  html:not([data-text-scale="1"]) .metric-page-header:has(> a:last-child:not(.metric-page-settings)) > a:last-child { grid-column:1; grid-row:3; justify-content:flex-start; }
+}

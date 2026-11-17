@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAssistant } from '../server/assistant.mjs';
+import { createAssistant } from './assistant-fixture.mjs';
 import { defaultPreferences } from '../server/prisma-store.mjs';
 const id='10000000-0000-4000-8000-000000000001';
 function setup(patch={}) {
@@ -40,6 +40,17 @@ test('não lê nem salva histórico sem autorização específica',async()=>{
   const {api,calls,saved}=setup();
   await api.ask({question:'Oi Prisma',consent:true},'jwt-a');
   assert.equal(JSON.parse(calls[1].options.body).messages.length,2);assert.equal(saved.length,0);
+});
+test('resumo revisável só é enviado com memória autorizada, nunca só por compartilhar metas',async()=>{
+  for(const useMemory of [false,true]) {
+    const h=setup({memory_summary:'Prefiro respostas curtas'});
+    await h.api.ask({question:'Oi Prisma',consent:true,personalize:true,...(useMemory?{useMemory:true,requestId:id}:{})},'jwt-a');
+    const body=JSON.parse(h.calls.find(c=>c.url.includes('groq')).options.body);
+    assert.equal(JSON.stringify(body).includes('Prefiro respostas curtas'),useMemory);
+  }
+  const h=setup({memory_summary:'meu email é privado@example.com'});
+  await h.api.ask({question:'Oi Prisma',consent:true,useMemory:true,requestId:id},'jwt-a');
+  assert.ok(!h.calls.find(c=>c.url.includes('groq')).options.body.includes('privado@example.com'));
 });
 test('consentimento revogado e falha do banco impedem envio de contexto',async()=>{
   const {api,calls}=setup({share_progress:false});

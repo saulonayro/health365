@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-14",
+  "environment": "isolated fixtures, no online DB",
+  "cases": [
+    {
+      "overflow": false,
+      "scale": "16px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "20px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "24px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "32px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "16px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "20px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "24px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "32px",
+      "title": "Comunidade | Health365",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "scale": "16px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    },
+    {
+      "overflow": false,
+      "scale": "20px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    },
+    {
+      "overflow": false,
+      "scale": "24px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    },
+    {
+      "overflow": false,
+      "scale": "32px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    },
+    {
+      "overflow": false,
+      "scale": "16px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    },
+    {
+      "overflow": false,
+      "scale": "20px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    },
+    {
+      "overflow": false,
+      "scale": "24px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    },
+    {
+      "overflow": false,
+      "scale": "32px",
+      "title": "Comunidade | Health365",
+      "width": 1280
+    }
+  ]
+}

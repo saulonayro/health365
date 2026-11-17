@@ -8,7 +8,7 @@ export function Sidebar({ chat, onClose, onNavigate }) {
   const history = chat.chats.filter(item => item.messages.length);
   function select(id) { chat.select(id); onNavigate?.(); }
   return <div className="prisma-sidebar flex flex-col h-full min-h-0">
-    <div className="flex items-center justify-between gap-2"><a className="prisma-brand" href="dashboard.html">Health<span>365</span></a><IconButton label="Recolher barra lateral" onClick={onClose}><PanelLeftClose /></IconButton></div>
+    <div className="prisma-sidebar-heading flex items-center justify-between gap-2"><a className="prisma-brand" href="dashboard.html"><img className="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48" /></a><IconButton label="Recolher barra lateral" onClick={onClose}><PanelLeftClose /></IconButton></div>
     <button type="button" className="prisma-new flex items-center gap-3 mt-5" onClick={() => { chat.start(); onNavigate?.(); }}><SquarePen size={20} />Novo chat</button>
     <nav className="prisma-history flex-1 min-h-0 overflow-y-auto mt-6" aria-label="Histórico de conversas">
       <h2 className="text-sm text-muted mb-3">Nesta sessão</h2>

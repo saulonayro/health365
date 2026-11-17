@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Início — Health365</title>
@@ -14,19 +17,21 @@
     <script src="../assets/js/core/config.js"></script>
     <script src="../assets/js/core/supabase-client.js"></script>
     <script src="../assets/js/core/data-utils.js"></script>
+    <script type="module" src="../assets/js/features/weekly-comparison.js"></script>
     <link rel="stylesheet" href="../assets/css/preferences.css">
     <link rel="stylesheet" href="../assets/css/daily-ux.css">
+    <link rel="stylesheet" href="../assets/css/home.css">
     <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
 
-<body>
+<body class="dashboard-page">
     
 <div id="notificationContainer" class="notification-container"></div>
 <script src="../assets/js/core/icons.js"></script>
 <script src="../assets/js/core/notifications.js"></script>
     <header class="dashboard-header">
-        <div class="logo">Health365</div>
+        <a class="logo" href="dashboard.html" aria-label="Health365 — Início"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></a>
         <nav class="nav-menu">
             <a href="relatorios.html" class="nav-link">Relatórios</a>
             <a href="dashboard.html" class="nav-link active">Dashboard</a>
@@ -44,23 +49,26 @@
 
     <main class="dashboard-main">
        
-        <section class="welcome-banner">
-            <div class="welcome-content">
+        <section class="home-intro" aria-labelledby="welcomeMessage">
+            <div class="home-intro__content">
                 <h1 id="welcomeMessage">Bem-vindo de volta!</h1>
                 <p id="dailyTip">Sua rotina, seus dados, no seu ritmo.</p>
             </div>
-            <div class="date-display">
+            <div class="home-intro__date" aria-label="Data e horário atuais">
                 <span id="currentDate">Carregando...</span>
-                <time id="currentTime" class="current-time" aria-live="off">--:--:--</time>
+                <time id="currentTime" aria-live="off">--:--</time>
             </div>
         </section>
 
      
         <section class="daily-focus" aria-labelledby="dailyFocusTitle">
-            <div><h2 id="dailyFocusTitle">Seu dia em foco</h2><p id="dailyFocusText">Consultando os registros de hoje…</p></div>
-            <button type="button" id="dashboardRefresh">Atualizar dados</button>
-            <p id="dashboardStatus" class="daily-status" role="status">Carregando dados…</p>
-            <details class="daily-help"><summary>Sobre os registros</summary><p id="dailyFocusHelp">Um campo zerado também pode ser uma informação não preenchida, não ausência do hábito. Os totais só mudam após confirmação do banco. Sono e atividade podem ser registrados pelas ferramentas do Health365; água também tem atalhos nos cartões abaixo.</p></details>
+            <div class="daily-focus__title"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#target"></use></svg><h2 id="dailyFocusTitle">Seu dia em foco</h2></div>
+            <button type="button" id="dashboardRefresh" aria-label="Atualizar dados de hoje"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#refresh"></use></svg>Atualizar</button>
+            <p id="dailyFocusText">Consultando os registros de hoje…</p>
+            <div class="daily-focus__footer">
+                <p id="dashboardStatus" class="daily-status" role="status">Carregando dados…</p>
+                <details class="daily-help"><summary>Sobre os registros</summary><p id="dailyFocusHelp">Um campo zerado também pode ser uma informação não preenchida, não ausência do hábito. Os totais só mudam após confirmação do banco. Sono e atividade podem ser registrados pelas ferramentas do Health365; água também tem atalhos nos cartões abaixo.</p></details>
+            </div>
         </section>
         <section class="metrics-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#grid"></use></svg>Suas Métricas de Hoje</h2>
@@ -107,8 +115,8 @@
                         </div>
                         <span class="progress-text" id="exerciseText">--</span>
                     </div>
-                    <button class="update-btn" data-metric="exercicio">Registrar minutos</button>
                     <a class="metric-schedule-link" href="treinos.html"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#dumbbell"></use></svg><span>Meus treinos e cronômetro</span></a>
+                    <button class="update-btn" data-metric="exercicio">Registrar minutos</button>
                 </div>
 
                 
@@ -128,10 +136,12 @@
                         <button type="button" data-water-quick="250" disabled>+250 mL</button>
                         <button type="button" data-water-quick="500" disabled>+500 mL</button>
                     </div>
+                    <div class="water-secondary-actions">
+                        <button type="button" class="update-btn" data-metric="agua" aria-label="Corrigir total de água">Corrigir total</button>
+                        <button type="button" id="waterUndo" aria-label="Desfazer último registro de água" disabled><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h9a6 6 0 0 1 0 12"/></svg><span>Desfazer</span></button>
+                    </div>
                     <p id="quickWaterStatus" class="daily-status" role="status">Aguarde os dados para registrar.</p>
                     <button type="button" id="waterRefresh" class="water-refresh" hidden>Atualizar dados</button>
-                    <button type="button" id="waterUndo" disabled>Desfazer último registro</button>
-                    <button class="update-btn" data-metric="agua">Corrigir total de água</button>
                 </div>
             </div>
         </section>
@@ -159,6 +169,8 @@
         
         <section class="weekly-section">
             <h2><svg class="ui-icon ui-icon--heading" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#trend"></use></svg>Resumo da Semana</h2>
+            <p id="weeklyComparison" role="status">Consultando os últimos 7 dias e a semana anterior…</p>
+            <details class="weekly-comparison"><summary>Comparar as duas semanas</summary><ul id="weeklyChanges"></ul><p>Diferenças descrevem seus registros, não um diagnóstico ou uma avaliação da sua alimentação. As médias podem usar quantidades diferentes de dias.</p></details>
             <div class="weekly-stats">
                 <div class="weekly-card">
                     <h4>Média de Sono</h4>
@@ -213,24 +225,12 @@
         </div>
     </dialog>
 
-   <footer class="health-footer">
-    <div class="footer-content">
-        <div class="footer-section">
-            <h3>Health365</h3>
-        </div>
-        
-        <div class="footer-section">
-            <ul class="footer-links">
-                <li><a href="landing.html#como-funciona">Como funciona</a></li>
-                <li><a href="contato.html">Contato</a></li>
-            </ul>
-        </div>
+<footer class="site-footer" aria-label="Sobre o Health365">
+    <div class="site-footer__note">
+      <span>Health365 · Projeto acadêmico</span>
+      <span>Informações educativas. Não substitui orientação profissional.</span>
     </div>
-    
-    <div class="footer-bottom">
-        <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
-    </div>
-</footer>
+  </footer>
     <script src="../assets/js/features/streak.js"></script>
     <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>

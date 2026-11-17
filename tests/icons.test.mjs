@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 import { read } from './harness.mjs';
 
+test('chama da sequência é SVG preenchido próprio, sem caminho externo quebrado',()=>{
+    const source=read('assets/js/features/streak-widget.js');
+    assert.match(source,/class="streak-flame" viewBox="0 0 24 28"/);
+    assert.match(source,/class="streak-flame__outer"/);assert.match(source,/class="streak-flame__inner"/);
+    assert.doesNotMatch(source,/ui-icons\.svg#flame/);
+    assert.match(read('assets/css/streak-presentation.css'),/fill:var\(--flame-color/);
+});
+
 function icon(key, viewBox) {
     const attributes = new Map(viewBox ? [['viewBox', viewBox]] : []);
     const svg = {

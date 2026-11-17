@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar - Health365</title>
@@ -24,7 +26,7 @@
 <body>
  
     <header class="auth-header">
-        <div class="logo">Health365</div>
+        <div class="logo"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></div>
         <nav>
           
         </nav>
@@ -74,25 +76,12 @@
     </main>
 
   
-    <footer class="health-footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>Health365</h3>
-                <p style="color: #bdc3c7; line-height: 1.6;">Sua saúde em primeiro lugar, todos os dias do ano.</p>
-            </div>
-            
-            <div class="footer-section">
-                <ul class="footer-links">
-                    <li><a href="landing.html#como-funciona">Como funciona</a></li>
-                    <li><a href="contato.html">Contato</a></li>
-                </ul>
-            </div>
-        </div>
-        
-        <div class="footer-bottom">
-            <p>&copy; 2024 Health365. Todos os direitos reservados.</p>
-        </div>
-    </footer>
+<footer class="site-footer" aria-label="Sobre o Health365">
+    <div class="site-footer__note">
+      <span>Health365 · Projeto acadêmico</span>
+      <span>Informações educativas. Não substitui orientação profissional.</span>
+    </div>
+  </footer>
 
     <div id="notificationContainer" class="notification-container"></div>
     <script src="../assets/js/core/notifications.js"></script>

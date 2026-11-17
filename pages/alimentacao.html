@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="stylesheet" href="../assets/css/session-transition.css">
+  <script src="../assets/js/core/page-transition.js"></script>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0f766e">
   <title>Alimentação — Health365</title>
   <link rel="stylesheet" href="../assets/css/paleta-profissional.css"><link rel="stylesheet" href="../assets/css/preferences.css"><link rel="stylesheet" href="../assets/css/forms.css"><link rel="stylesheet" href="../assets/css/auth-fields.css"><link rel="stylesheet" href="../assets/css/treinos.css"><link rel="stylesheet" href="../assets/css/metric-page.css"><link rel="stylesheet" href="../assets/css/alimentacao.css"><link rel="stylesheet" href="../assets/css/responsive.css">
@@ -10,7 +12,7 @@
 <body data-metric-page>
   <header class="metric-page-header">
     <a class="metric-page-back" href="dashboard.html">← Início</a>
-    <span class="metric-page-brand">Health365</span>
+    <span class="metric-page-brand"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></span>
     <a class="metric-page-settings" href="preferencias.html" aria-label="Configurações"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#settings"></use></svg></a>
   </header>
   <main class="metric-page workouts-page meals-page">
@@ -21,7 +23,7 @@
       <p class="meal-total"><strong id="meal-total" data-pending>Aguardando consulta</strong></p>
       <p id="meal-period" class="meal-period">Consultando o dia…</p>
       <p class="form-hint">Total registrado, não uma meta.</p>
-      <div class="meal-entry-actions"><button id="meal-open" type="button" class="workout-button workout-button--primary" disabled>Registrar calorias</button><a class="meal-prisma-link" href="prisma.html?pedido=alimentacao"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bulb"></use></svg>Estimar com a Prisma</a></div>
+      <div class="meal-entry-actions"><button id="meal-open" type="button" class="workout-button workout-button--primary" disabled>Registrar calorias</button><a class="meal-prisma-link" href="prisma.html?pedido=alimentacao"><img class="prisma-logo" src="../assets/icons/prisma-mark.svg" alt="" aria-hidden="true" width="32" height="32">Estimar com a Prisma</a></div>
       <details id="meal-options" class="meal-options"><summary>Data e opções</summary><div class="meal-day-controls"><div><label for="meal-selected-date">Dia dos registros</label><input id="meal-selected-date" type="date" min="1900-01-01" disabled></div><button id="meal-reload" type="button" class="workout-button" disabled>Atualizar registros</button></div><button class="workout-button meal-signout" id="meal-logout" type="button" disabled>Sair da conta</button></details>
     </section>
     <div class="meal-feedback"><p id="meal-load-status" class="form-status" role="status">Carregando sua conta…</p><button type="button" id="meal-retry" class="workout-button" hidden>Repetir a mesma confirmação</button></div>
@@ -35,6 +37,18 @@
           <div class="workout-save-actions"><button type="submit" class="workout-button workout-button--primary" id="meal-save">Confirmar registro</button><button type="button" class="workout-button" id="meal-cancel">Cancelar</button></div>
         </fieldset><p data-form-status class="form-status" role="status"></p>
       </form>
+    </section>
+    <section class="workout-card" aria-labelledby="favorites-title">
+      <h2 id="favorites-title">Suas refeições favoritas</h2><p class="form-hint">Reutilize uma preparação. Escolher um favorito só preenche o formulário; revise porção, calorias e data antes de confirmar.</p>
+      <p id="favorites-status" role="status">Consultando favoritos…</p><button id="favorites-reload" class="workout-button" type="button">Atualizar favoritos</button>
+      <ul id="favorites-list" class="meal-list" aria-label="Preparações favoritas"></ul>
+      <form id="favorite-form" data-form-fields novalidate hidden><h3>Guardar como favorito</h3><p class="form-hint">Isto salva um atalho, não outra refeição.</p>
+        <label for="favorite-name">Nome da preparação</label><input id="favorite-name" maxlength="120" required>
+        <label for="favorite-portion">Porção correspondente a esse valor</label><input id="favorite-portion" maxlength="160" placeholder="Ex.: 200 g da minha preparação" required>
+        <label for="favorite-kcal">Calorias desta porção (kcal)</label><input id="favorite-kcal" type="number" min="0" max="100000" step="0.1" required>
+        <button type="submit" class="workout-button">Salvar favorito</button><button id="favorite-cancel" type="button" class="workout-button">Cancelar</button><p data-form-status role="status"></p>
+      </form>
+      <div id="favorite-remove-confirm" hidden><p id="favorite-remove-text"></p><button id="favorite-remove-cancel" type="button" class="workout-button">Cancelar</button><button id="favorite-remove-yes" type="button" class="workout-button">Remover favorito</button></div>
     </section>
     <section class="meal-records" aria-labelledby="meal-records-title">
       <div class="meal-records-heading"><h2 id="meal-records-title">Refeições do dia</h2><span id="meal-count"></span></div>

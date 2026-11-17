@@ -7,7 +7,7 @@ import { stageNutritionDraft,readNutritionDraft,NUTRITION_CHAT_PROMPT,readNutrit
 test('USDA: soma sem arredondamento intermediário e preparo identificado',()=>{
   const r=estimateNutrition([{foodId:168878,grams:100},{foodId:171477,grams:100},{foodId:173423,grams:46},{foodId:169249,grams:20}]);
   assert.equal(r.totals.kcal,388.2); assert.equal(r.rows[2].kcal,90.16);
-  assert.equal(r.totals.protein,40.2); assert.equal(r.rows[0].entry.checked,'2026-10-15');
+  assert.equal(r.totals.protein,40.2); assert.equal(r.rows[0].entry.checked,'2026-10-20');
   assert.match(r.rows[2].entry.note,/Não some óleo/);
   NUTRITION_CATALOG.forEach(f=>assert.match(f.sourceUrl,/^https:\/\/api.nal.usda.gov\/fdc\/v1\/food\/\d+\?api_key=DEMO_KEY&format=abridged$/));
 });

@@ -4,6 +4,8 @@ export const CONVERSATION_EXPRESSIONS = Object.freeze({
   greeting: Object.freeze(['oi', 'olá', 'opa', 'salve', 'e aí', 'eae', 'eai', 'bom dia', 'boa tarde', 'boa noite', 'blz', 'td bem', 'tudo bem', 'voltei']),
   reaction: Object.freeze(['kkk', 'kkkk', 'rsrs', 'haha', 'hehe', 'boa', 'valeu', 'obrigado', 'obrigada', 'mandou bem', 'gente boa', 'legal', 'legau', 'nuss', 'uau', 'aham']),
   achievement: Object.freeze(['consegui', 'passei', 'fui aprovado', 'fui aprovada', 'terminei', 'entreguei', 'deu certo', 'conquista', 'parabéns', 'tô feliz', 'to feliz', 'estou feliz']),
+  culture: Object.freeze(['filme','filmes','série','séries','cinema','anime','animes','livro','livros','música','músicas','banda','bandas','playlist','álbum','cantor','cantora','personagem','roteiro','spoiler']),
+  hobbies: Object.freeze(['hobbies','hobby','jogos','videogame','jardinagem','fotografia','desenhar','pintar','artesanato','instrumento','violão','cozinhar','receita','receitas']),
   everyday: Object.freeze(['meu dia', 'queria contar', 'nem te conto', 'foi puxado', 'correria', 'dia difícil', 'pra baixo', 'rotina', 'organizar', 'estudos', 'hobby', 'lazer', 'tempo livre', 'conversar', 'desabafar', 'piada', 'brincadeira', 'apelido', 'pode continuar'])
 });
 

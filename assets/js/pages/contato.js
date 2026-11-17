@@ -1,5 +1,6 @@
 const contactForm = document.querySelector('.form-contato');
 const contactGuard = Health365FormFields.protect(contactForm);
+Health365Captcha.mount('contactCaptcha').catch(error=>Health365FormFields.status(contactForm,error.message));
 contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -15,12 +16,18 @@ contactForm.addEventListener('submit', async (event) => {
     Health365FormFields.status(form, 'Enviando sua mensagem…');
     button.textContent = 'Enviando...';
     try {
-        const { error } = await Health365FormFields.request(async signal => {
-            const user = await Health365Auth.currentUser();
+        await Health365FormFields.request(async signal => {
+            if (!Health365Captcha.enabled) throw new Error('Verificação de segurança indisponível.');
+            const turnstileToken=await Health365Captcha.token();
+            if(!turnstileToken) throw new Error('Conclua a verificação de segurança.');
+            const {data,error}=await supabaseClient.auth.getSession();
+            if(error) throw error;
             if (signal.aborted) throw new Error('Operação interrompida');
-            return supabaseClient.from('contact_messages').insert({ ...payload, user_id: user?.id || null }).abortSignal(signal);
+            const token=data?.session?.access_token;
+            const response=await fetch(`${HEALTH365_CONFIG.supabaseUrl}/functions/v1/submit-contact`,{method:'POST',signal,
+                headers:{apikey:HEALTH365_CONFIG.supabasepublishablekey,'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:JSON.stringify({...payload,turnstileToken})});
+            if(!response.ok || (await response.json()).success!==true) throw new Error('Envio não confirmado.');
         });
-        if (error) throw error;
         Health365FormFields.status(form, 'Mensagem enviada. Obrigado pelo contato!');
         form.reset();
         contactGuard.clean();
@@ -28,6 +35,7 @@ contactForm.addEventListener('submit', async (event) => {
     } catch (error) {
         Health365FormFields.status(form, 'Não foi possível confirmar o envio. Seu texto foi mantido; confira sua conexão antes de tentar novamente.');
     } finally {
+        try { await Health365Captcha.reset(); } catch { /* Não manter formulário bloqueado por falha visual do CAPTCHA. */ }
         Health365FormFields.busy(form, false);
         button.textContent = 'Enviar mensagem';
     }

@@ -12,7 +12,8 @@ test('navegação desktop compartilha quatro destinos com o mobile, sem faixa de
   const dom=navigation();try{
     const nav=dom.window.document.querySelector('header .nav-menu');
     assert.deepEqual([...nav.querySelectorAll(':scope > a')].map(a=>a.textContent.trim()),['Início','Histórico','Prisma','Perfil']);
-    assert.equal(nav.querySelectorAll('details a').length,6);
+    assert.equal(nav.querySelectorAll('details a').length,7);
+    assert.equal(nav.querySelectorAll('details a[href="comunidade.html"]').length,1);
     assert.equal(nav.querySelectorAll('[aria-current=page]').length,1);
     assert.equal(dom.window.document.querySelector('header .logo').getAttribute('href'),'dashboard.html');
     const more=nav.querySelector('details');more.open=true;

@@ -147,7 +147,7 @@ function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHo
 
     const fotoPerfil = document.getElementById('fotoPerfil');
     fotoPerfil.onerror = function() { this.onerror = null; this.src = '../assets/icons/avatar.svg'; };
-    fotoPerfil.src = perfil.foto_url || '../assets/icons/avatar.svg';
+    void Health365Data.showAvatar(fotoPerfil,perfil.foto_url,perfil.id);
 
     document.getElementById('idadeStat').textContent = idade ? idade + ' anos' : '--';
     document.getElementById('alturaStat').textContent = perfil.altura ? perfil.altura + ' cm' : '--';
@@ -223,7 +223,7 @@ async function uploadFoto(event) {
         const { error } = await supabaseClient.from('profiles').update({ foto_url: uploaded.url })
             .eq('id', user.id).select('id').single();
         if (error) throw error;
-        document.getElementById('fotoPerfil').src = uploaded.url;
+        await Health365Data.showAvatar(document.getElementById('fotoPerfil'),uploaded.url,user.id);
         notifications.success('Foto de perfil atualizada!');
     } catch (error) {
         notifications.error(error.message, 'Não foi possível confirmar a alteração do avatar');

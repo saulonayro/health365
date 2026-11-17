@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPrismaGateway } from '../server/prisma-gateway.mjs';
-import { createAssistant } from '../server/assistant.mjs';
+import { createAssistant } from './assistant-fixture.mjs';
 test('homologação Cloudflare aceita só a origem exata, preserva APK e exige sessão', async () => {
   const api=createAssistant({apiKey:'test-only',freeTierConfirmed:true},{fetch:async()=>new Response('{}',{status:401})});
   const gateway=createPrismaGateway(api);

@@ -1,3 +1,8 @@
 allowBuilds:
   esbuild: true
   tesseract.js: false # postinstall é apenas divulgação; os arquivos publicados já estão prontos.
+overrides:
+  # Correções compatíveis de ferramentas de desenvolvimento; não ignoram advisories.
+  undici@8.11.2: 8.12.2
+  brace-expansion@5.0.9: 5.0.12
+  postcss-selector-parser@6.1.4: 6.1.5

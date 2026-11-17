@@ -2,11 +2,12 @@
 import './build-mobile.mjs';
 import { cp, readdir, stat, rm } from 'node:fs/promises';
 import { resolve, join, relative } from 'node:path';
+import { webExcludedFiles } from './public-package.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'dist');
 // Captura antiga sem referência no site: preservar na fonte, não publicar.
-await rm(resolve(output, 'assets/images/Captura de tela 2025-07-21 074350.png'), { force: true });
+for (const file of webExcludedFiles) await rm(resolve(output, file), { force: true });
 for (const name of ['404.html', '_headers']) {
   await cp(resolve(root, 'deploy/cloudflare', name), resolve(output, name));
 }

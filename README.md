@@ -1,72 +1,58 @@
 # Health365
 
-HTML/CSS/JavaScript puro + Supabase + Capacitor/Android. A interface web continua compartilhada com o aplicativo.
+Aplicativo de acompanhamento de hábitos para web e Android: sono, calorias ingeridas, atividade física, hidratação e sequência. A Prisma oferece apoio educativo, conversa e ferramentas revisáveis; não substitui profissionais de saúde nem estabelece meta calórica.
 
-## Estado atual — 30/08/2026
+## Desenvolvimento
 
-Leia primeiro [o pacote SQL e a ordem de execução](supabase/sql/README.md),
-[os resultados da etapa SQL](docs/SQL-HEALTH365-ETAPA-1.md) e [o contrato para o banco](docs/CONTRATO-BANCO-HEALTH365.md).
-
-O código foi revisado e testado localmente com dados simulados. Isso **não homologa** o Supabase real, RLS, envio de push ou Android.
-O projeto exclusivo configurado é `qvlrehdgsdlpgjyhllbc`. Nenhum outro projeto está no escopo.
-
-**Não executar a migration antiga.** O instalador revisado é `supabase/sql/01-instalar-health365.sql`.
-42 cenários SQL passaram em PostgreSQL temporário, encerrado e removido após os testes.
-Não há banco local utilizado pelo aplicativo nem alterações em Supabase hospedado.
-A instalação real depende do preflight e da aceitação das regras documentadas de streak/fuso.
-
-## Organização
-
-- HTMLs na raiz: preservam URLs e links.
-- `assets/js/core`: configuração, Auth, datas, validações e avatar.
-- `assets/js/auth`: login, cadastro e recuperação.
-- `assets/js/pages`: dashboard, perfil, onboarding, histórico, relatórios, atividade e contato.
-- `assets/js/features`: streak e push web.
-- `src`: entradas de bundles e diagnóstico Capacitor Device.
-- `scripts`: build; `tests`: verificações automatizadas e servidor de UI isolado.
-- `supabase/sql`: diagnóstico, instalador revisado e conferência para execução manual.
-- `supabase/migrations`: referência histórica, não executar; `supabase/functions`: Edge Function não implantada.
-- `android`: projeto nativo; `dist`: cópia gerada da aplicação web.
-- `docs`: decisões, contratos e limites da validação.
-
-Não editar manualmente bundles de `assets/vendor`, `assets/js/mobile`, `dist` ou os assets Android.
-
-## Desenvolvimento e verificação
-
-Requisitos: Node >= 22.18 e pnpm indicado no package.json. Para compilar Android: JDK 21 e SDK compatível com o projeto.
+Node e pnpm: versões em `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm test
-pnpm run test:sql
-pnpm run mobile:sync
-pnpm run test:package
-pnpm run test:ui
+pnpm test:ui
+pnpm build:mobile
+pnpm mobile:sync
+pnpm test:package
 ```
 
-`test:ui` abre um servidor em http://127.0.0.1:4173 que usa dados fictícios, substitui o SDK e bloqueia conexões externas.
-Não testa autenticação/banco reais. Não distribuir `tests/`.
-`test:sql` exige binários PostgreSQL instalados; cria uma instância temporária com dados fictícios,
-sem usar contas Supabase. Ver o relatório SQL para requisitos e limites dessa validação.
+`test:ui` abre um servidor isolado em `http://127.0.0.1:4173`: dados fictícios, sem Supabase ou Groq. Não confundir a prévia com homologação real. `build:mobile` só prepara arquivos; não publica servidor nem gera APK por si só. APK atual de teste fica em `exports/` (ignorado pelo Git).
 
-Para servir a aplicação real, publique **somente dist/** em HTTPS. Não sirva a raiz inteira publicamente: ela pode conter arquivos locais de configuração, exports e scripts administrativos.
+## Validação automatizada
 
-## Configuração e segurança
+`pnpm verify:ci` executa smoke, testes JS/JVM, 11 suítes SQL locais (incluindo backup/restauração), build mobile, cópia de assets Android e build web. É o mesmo roteiro de `.github/workflows/validate.yml`, acionado em PRs, push no `main` ou manualmente, **depois que o workflow for enviado ao GitHub**. Não publica nem usa credenciais de produção. O runner Windows descartável instala PostgreSQL 18 e usa JDK 21; localmente instale os pré-requisitos antes de executar. Instalação das dependências usa lockfile congelado.
 
-- Configuração pública: `assets/js/core/config.js`, propriedade `supabasepublishablekey`.
-- Nunca incluir service role, senha do banco, CRON_SECRET, VAPID privada ou tokens em HTML/JS/assets/ZIPs compartilhados.
-- Avatares públicos; demais dados de perfil e saúde privados.
-- Auth redirects, Storage, grants e RLS devem ser configurados e testados no projeto correto na próxima etapa.
-- A chave VAPID pública existente não comprova que o novo projeto tem o par privado correto.
-- A Edge Function agora exige `WEB_PUSH_ALLOWED_HOSTS`, além de VAPID e credenciais de backend; consultar o contrato antes de deploy.
-- Push atual é web. Push Android, GPS nativo/background, deep links e exportação nativa permanecem pendentes.
-- Recuperação pelo app exibe orientação para usar a versão web enquanto o retorno por deep link não estiver implementado.
+O roteiro recria `dist/`, bundles gerados e a cópia pública Android; não execute junto com outro build. Não compila Gradle/APK nem comprova sensores físicos ou UI em todos os telefones. O tempo limite do job é de 30 minutos. Verifique a primeira execução no GitHub antes de considerar a automação aprovada remotamente; este arquivo não configura proteção de branch.
 
-## Próximas etapas
+`pnpm build:web` prepara o site Cloudflare. `node tests/integrity.mjs --web` confere esse pacote; `--mobile` confere o `dist/` mobile antes da cópia. Sem argumento, `pnpm test:package` identifica o perfil de `dist/` e confere também os assets Android. A única imagem antiga removida do site está explicitada em `scripts/public-package.mjs`; nenhuma outra ausência ou alteração de asset é ignorada. Cabeçalhos e 404 da web também são verificados.
 
-0. Revisão local e contratos: relatório atualizado em docs.
-1. SQL preparado e testado em cluster descartável; conferir as regras no relatório.
-2. Preflight → instalação manual → conferência no projeto Health365; só depois integrar o site.
-3. Testar fluxos reais e isolamento entre duas contas; depois homologar no Android.
+## Organização
 
-[COMECE-AQUI.md](COMECE-AQUI.md) mantém o histórico de transferência. ZIPs antigos não refletem automaticamente esta revisão.
+| Pasta | Responsabilidade |
+|---|---|
+| `pages/` | Rotas HTML do produto |
+| `assets/` | CSS, scripts públicos, ícones e bundles distribuídos |
+| `src/` | Fontes React da Prisma, leitores e integrações nativas compiladas |
+| `server/` | Regras de IA e contato; nunca distribuir no frontend |
+| `supabase/sql/` | Instalação manual e extensões revisadas |
+| `supabase/functions/` | Entradas e bundles das Edge Functions |
+| `supabase/migrations/` | Migrações incrementais identificadas, não usar db push indiscriminado |
+| `supabase/legacy/` | SQL histórico, não executável como roteiro atual |
+| `android/` | Aplicativo de telefone, núcleo compartilhado e Wear OS |
+| `scripts/`, `tests/` | Build e testes de unidade, integração, SQL e UI |
+| `deploy/cloudflare/` | Cabeçalhos e configurações da hospedagem |
+| `docs/` | Guias mantidos e materiais acadêmicos separados |
+| `prototipos/assistente/` | Harness de IA ainda usado pelos testes, não é a interface oficial |
+| `dist/`, `exports/`, `backups/` | Saídas geradas ou cópias locais, ignoradas pelo Git |
+
+## Referências mantidas
+
+- [Comece aqui](COMECE-AQUI.md): orientação de manutenção e publicação.
+- [Banco e implantação](supabase/sql/README.md): ordem obrigatória e projeto exclusivo.
+- [Contrato do banco](docs/CONTRATO-BANCO-HEALTH365.md).
+- [Segurança e privacidade](docs/SEGURANCA-E-PRIVACIDADE.md).
+- [Backup e restauração](docs/BACKUP-E-RESTAURACAO.md): roteiro mantido, ensaio real aprovado e limites de recuperação.
+- [Integração Wear OS](docs/WEAR-OS-INTEGRACAO.md).
+- [Interface](DESIGN.md) e [contratos de experiência](UX-CONTRACT.md).
+- [Materiais acadêmicos](docs/academico/README.md).
+
+Homologação web: https://health365-homologacao.pages.dev . Supabase exclusivo `qvlrehdgsdlpgjyhllbc`. Não alterar outros projetos. Chaves administrativas, arquivos `.env`, credenciais e assinatura Android nunca devem ir para o Git, site ou APK.

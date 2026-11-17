@@ -121,5 +121,25 @@ try {
     await db.admin.query("update public.prisma_test_budget set quota_day=quota_day-1");
     assert.ok((await as('service_role',null,'select public.prisma_claim_test_budget() lease')).rows[0].lease);
   });
+  await check('memória revisável e histórico sem prazo isolados; limpeza não apaga contexto revisado', async()=>{
+    await db.admin.query(await readSql('supabase/sql/13-prisma-memoria-revisavel.sql'));
+    await user(B,"update public.prisma_preferences set retention_days=0,memory_summary='Prefiro respostas curtas',memory_enabled=true");
+    const p=(await user(B,'select * from public.prisma_preferences')).rows[0];
+    await save(B,p.memory_epoch);
+    await db.admin.query("update public.prisma_turns set created_at=now()-interval '1000 days' where user_id=$1",[B]);
+    await as('service_role',null,'select public.prisma_cleanup_expired()');
+    assert.equal((await user(B,'select * from public.prisma_turns')).rowCount,1);
+    assert.equal((await user(A,'select * from public.prisma_preferences where user_id=$1',[B])).rowCount,0);
+    await user(B,"update public.prisma_preferences set memory_summary='Prefiro organizar a rotina'");
+    assert.equal((await save(B,p.memory_epoch)).rows[0].saved,false);
+    await user(B,'update public.prisma_preferences set retention_days=30');
+    await as('service_role',null,'select public.prisma_cleanup_expired()');
+    assert.equal((await user(B,'select * from public.prisma_turns')).rowCount,0);
+    assert.equal((await user(B,'select memory_summary from public.prisma_preferences')).rows[0].memory_summary,'Prefiro organizar a rotina');
+    await user(B,'select public.prisma_clear_memory()');
+    assert.equal((await user(B,'select memory_summary from public.prisma_preferences')).rows[0].memory_summary,'');
+    await assert.rejects(()=>user(B,'update public.prisma_preferences set memory_summary=$1',['x'.repeat(1201)]),e=>e.code==='23514');
+    await assert.rejects(()=>user(B,'update public.prisma_preferences set retention_days=1'),e=>e.code==='23514');
+  });
   console.log(`Prisma SQL: ${passed} verificações aprovadas em banco descartável, sem usuários reais.`);
 } finally { await db.stop(); }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { webcrypto } from 'node:crypto';
+import {compareWeeks,shiftDate} from '../assets/js/features/weekly-comparison.js';
 
 export const root = resolve(import.meta.dirname, '..');
 export const read = path => readFileSync(resolve(root, path), 'utf8');
@@ -20,7 +21,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
             setAttribute() {}, getAttribute() { return null; }, hasAttribute() { return false; }, appendChild() {}, insertBefore() {},
             querySelector() { return this.button ||= element(); }, querySelectorAll() { return []; },
             closest() { return this.parentElement; }, checkValidity() { return true; }, reportValidity() { return true; },
-            focus() {}, click() {}, reset() {}, removeChild() {}
+            focus() {}, click() {}, reset() {}, removeChild() {},append() {},replaceChildren() {}
         };
     }
     for (const match of read(`pages/${page}.html`).matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
@@ -77,6 +78,7 @@ export function harness(page = 'dashboard', resolver = () => ({ data: null, erro
         Chart: class { constructor(ctx, config) { this.data = config.data; this.options = config.options; } destroy() {} update() {} }
     });
     context.window = context;
+    context.Health365WeeklyComparison={compareWeeks,shiftDate};
     const run = code => runInContext(code, context);
     const load = path => run(read(path));
     load('assets/js/core/config.js'); load('assets/js/core/supabase-client.js'); load('assets/js/core/data-utils.js');

@@ -7,6 +7,7 @@ import { EmptyState } from './components/EmptyState.jsx';
 import { MessageFeed } from './components/MessageFeed.jsx';
 import { IconButton, Modal } from './components/Primitives.jsx';
 import { Tools, ActionPreview } from './components/Tools.jsx';
+import { PrismaMark } from './components/PrismaMark.jsx';
 
 export function App({ api = window.Health365Prisma, auth = window.supabaseClient?.auth }) {
   const chat = usePrisma(api, auth);
@@ -48,7 +49,7 @@ export function App({ api = window.Health365Prisma, auth = window.supabaseClient
     <main className="prisma-main flex flex-col flex-1 min-w-0 min-h-0">
       <div className="prisma-toolbar flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0"><button ref={trigger} type="button" className="prisma-icon-button prisma-sidebar-trigger" aria-label="Abrir barra lateral" aria-expanded={narrow ? drawerOpen : !collapsed}
-          onClick={() => { if (window.matchMedia('(min-width: 768px)').matches) setCollapsed(!collapsed); else setDrawerOpen(true); }}><PanelLeftOpen /></button><h1>Prisma</h1></div>
+          onClick={() => { if (window.matchMedia('(min-width: 768px)').matches) setCollapsed(!collapsed); else setDrawerOpen(true); }}><PanelLeftOpen /></button><h1><PrismaMark />Prisma</h1></div>
         <div className="prisma-toolbar-actions flex items-center gap-2"><a href="#question" className="prisma-compose-link"><ArrowDown size={18} aria-hidden="true" />Escrever</a><Tools chat={chat}/><a href="dashboard.html" aria-label="Voltar ao Health365" className="prisma-return flex items-center gap-1"><ChevronLeft size={18} /><span>Voltar ao Health365</span></a></div>
       </div>
       {chat.active.messages.length || chat.busy ? <MessageFeed key={chat.active.id} messages={chat.active.messages} owner={chat.session?.user?.id} busy={chat.busy && !chat.pending} question={chat.active.draft} /> : <div className="prisma-empty-scroll flex-1 min-h-0 flex"><EmptyState onChoose={text => { chat.edit(text); document.getElementById('question').focus(); }} /></div>}

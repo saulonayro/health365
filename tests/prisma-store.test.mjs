@@ -29,3 +29,12 @@ test('falha de armazenamento não devolve erro ou segredo do fornecedor', async 
   const store = createPrismaStore({supabaseUrl:'https://project.example',publishableKey:'public-only'}, {fetch: async () => new Response('private details', {status:403})});
   await assert.rejects(()=>store.preferences('account-a','jwt-a'),/STORAGE_UNAVAILABLE/);
 });
+test('sem prazo mantém limite de contexto e não aplica corte de data',async()=>{
+  const urls=[];
+  const store=createPrismaStore({supabaseUrl:'https://project.example',publishableKey:'public'},{fetch:async url=>{urls.push(url);return Response.json(url.includes('preferences')?[{...defaultPreferences(),retention_days:0}]:[]);}});
+  await store.history('account-a','jwt-a');
+  assert.ok(!urls[1].includes('created_at=gt'));assert.ok(urls[1].includes('limit=6'));
+  const p=defaultPreferences();delete p.memory_epoch;
+  assert.equal(validatePreferences({...p,retention_days:0,memory_summary:'Respostas curtas'}).retention_days,0);
+  assert.throws(()=>validatePreferences({...p,memory_summary:'x'.repeat(1201)}));
+});

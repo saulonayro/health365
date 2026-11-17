@@ -28,6 +28,7 @@
   function render(p) {
     $('nickname').value = p.assistant_nickname; $('interests').value = p.interests; $('retention').value = String(p.retention_days);
     $('memory').checked = p.memory_enabled; $('progress-sharing').checked = p.share_progress; $('inactivity').checked = p.inactivity_enabled;
+    $('memory-summary').value = p.memory_summary || '';
   }
   async function action(run) {
     if (busy) return;
@@ -37,7 +38,8 @@
   }
   $('prisma-form').addEventListener('submit', event => {
     event.preventDefault();
-    const payload = { assistant_nickname: $('nickname').value.trim(), interests: $('interests').value.trim(), retention_days: Number($('retention').value), memory_enabled: $('memory').checked, share_progress: $('progress-sharing').checked, inactivity_enabled: $('inactivity').checked };
+    const payload = { assistant_nickname: $('nickname').value.trim(), interests: $('interests').value.trim(), retention_days: Number($('retention').value), memory_enabled: $('memory').checked, share_progress: $('progress-sharing').checked, inactivity_enabled: $('inactivity').checked, memory_summary: $('memory-summary').value.trim() };
+    if(payload.memory_summary.length>1200) { status('Reduza o resumo para até 1.200 caracteres.'); $('memory-summary').focus(); return; }
     action(async () => {
       status('Salvando…');
       if (payload.inactivity_enabled && window.Capacitor?.isNativePlatform?.()) {
@@ -59,7 +61,7 @@
       const buttons = [...dialog.querySelectorAll('button')]; buttons.forEach(button => { button.disabled = true; });
       $('clear-status').textContent = 'Apagando conversas…';
       try {
-        await Health365Prisma.request('clear'); status('Conversas salvas apagadas.'); dialog.close(); $('clear-memory').focus();
+        await Health365Prisma.request('clear'); $('memory-summary').value=''; status('Conversas e resumo apagados.'); dialog.close(); $('clear-memory').focus();
       } catch (error) { $('clear-status').textContent = 'Não foi possível apagar as conversas. ' + error.message; throw error; }
       finally { buttons.forEach(button => { button.disabled = false; }); }
     });

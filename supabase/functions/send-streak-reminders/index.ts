@@ -18,7 +18,7 @@ Deno.serve(async request => {
   if (!supabaseUrl || !serviceKey || !publicKey || !privateKey || !subject || !allowedHosts.length) {
     return response({ error: 'push_not_configured' }, 503);
   }
-  const bearer = request.headers.get('authorization')?.replace(/^Bearer\\s+/i, '');
+  const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   if (!isAuthorized(bearer, request.headers.get('x-cron-secret'), serviceKey, env('CRON_SECRET'))) {
     return response({ error: 'unauthorized' }, 401);
   }

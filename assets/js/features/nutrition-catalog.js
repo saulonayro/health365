@@ -1,6 +1,7 @@
 import { NUTRITION_DATA, NUTRITION_SOURCE } from './nutrition-data.js';
 // Snapshot CC0 verificável pelo importador, sem consulta ao vivo nem valores gerados pela IA.
 const notes = entry => {
+  if (entry.category === 'Molhos e preparações de referência') return 'Preparação específica da tabela USDA: não é a composição exata da sua receita ou marca. Confira ingredientes, preparo e gramas consumidos. A gordura e o molho descritos já estão incluídos: não os some de novo. Se não corresponder, descreva os ingredientes separadamente ou use o rótulo no registro manual.';
   if (entry.id === '173423') return 'A entrada já representa preparação frita com gordura. Não some óleo dessa fritura novamente. A quantidade real de óleo pode diferir; se não for comparável, use registro manual.';
   if (entry.id === '172187') return 'Ovo mexido de referência: já inclui a preparação da tabela. Não some a mesma gordura novamente. Leite, queijo e outros extras da sua receita precisam ser conferidos; se não corresponder, use registro manual.';
   if (entry.category === 'Leguminosas') return 'Peso dos grãos preparados, não secos nem de uma concha com caldo. Não representa feijoada ou feijão com carnes, óleo e temperos da sua receita.';

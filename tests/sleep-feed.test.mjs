@@ -123,7 +123,7 @@ test('consulta inicial atrasada do Início não substitui sono recém-confirmado
 
 test('resumo semanal descarta consulta anterior à atualização automática', async () => {
   let release, reads = 0;
-  const h = harness('dashboard', () => ++reads === 1 ? new Promise(resolve => { release = resolve; }) : { data: [{ horas_sono: 8.5 }], error: null });
+  const h = harness('dashboard', query => query.table!=='metricas_diarias'?{data:[],error:null}:++reads === 1 ? new Promise(resolve => { release = resolve; }) : { data: [{ data:h.context.Health365Date.profileDate(null),horas_sono: 8.5 }], error: null });
   h.load('assets/js/pages/dashboard.js'); h.run("userProfile={id:'user-a'};");
   const first = h.context.updateWeeklySummary(); await flush();
   await h.context.updateWeeklySummary();

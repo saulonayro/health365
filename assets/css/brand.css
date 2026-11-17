@@ -1,0 +1,19 @@
+/* Geometria da marca aprovada; variante de contraste sem faixa nas páginas internas. */
+.health-brand-image { display:block; width:168px; max-width:100%; height:auto; aspect-ratio:224 / 48; object-fit:contain; }
+header .logo:has(.health-brand-image), .site-footer__brand:has(.health-brand-image) { display:inline-flex; align-items:center; line-height:1; }
+.landing-brand:has(.health-brand-image), .metric-page-brand:has(.health-brand-image) { display:inline-flex; align-items:center; justify-content:center; max-width:100%; padding:0; background:transparent; }
+.landing-brand .health-brand-image { width:190px; }
+.metric-page-brand .health-brand-image { width:140px; }
+.site-footer__brand .health-brand-image { width:160px; }
+#prisma-root .prisma-brand:has(.health-brand-image) { display:inline-flex; align-items:center; max-width:100%; padding:0; background:transparent; }
+#prisma-root .prisma-brand .health-brand-image { width:156px; max-width:100%; height:auto; }
+/* Mesma geometria; no tema claro, o texto escuro dispensa o fundo em degradê.
+   Headers e rodapé coloridos mantêm a versão branca; o Início não muda. */
+html:not([data-theme=dark]) :is(.landing-brand,.metric-page-brand,.prisma-brand) .health-brand-image { content:url('../icons/health365-brand-ink.svg'); }
+.prisma-logo { display:inline-block; width:1.4rem; height:1.4rem; flex:0 0 auto; object-fit:contain; vertical-align:middle; }
+a:not(.settings-destination):has(> .prisma-logo) { display:inline-flex; align-items:center; gap:.5rem; }
+@media (max-width:480px) {
+  .landing-brand .health-brand-image { width:156px; }
+  .metric-page-header:has(.health-brand-image) { flex-wrap:wrap; }
+  .metric-page-header .metric-page-brand:has(.health-brand-image) { order:-1; margin-inline:auto; }
+}

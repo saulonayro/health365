@@ -17,7 +17,7 @@ export function createPrismaGateway(api) {
     try {
       if(reader) while(true) {
         const {value,done}=await reader.read(); if(done)break; bytes+=value.length;
-        if(bytes>4096) {await reader.cancel();return send(413,{message:'Mensagem muito longa.'});} parts.push(value);
+        if(bytes>(action==='settings'?8192:4096)) {await reader.cancel();return send(413,{message:'Mensagem muito longa.'});} parts.push(value);
       }
       const joined=new Uint8Array(bytes);let offset=0;for(const p of parts){joined.set(p,offset);offset+=p.length;}
       const payload=JSON.parse(new TextDecoder().decode(joined));

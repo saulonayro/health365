@@ -11,20 +11,27 @@
     "build:assets": "node scripts/build-assets.mjs",
     "build:prisma-backend": "node scripts/build-prisma-backend.mjs",
     "build:mobile": "node scripts/build-mobile.mjs",
+    "build:web": "node scripts/build-cloudflare.mjs",
     "mobile:add:android": "node scripts/build-mobile.mjs && cap add android",
     "mobile:sync": "node scripts/build-mobile.mjs && cap sync android",
     "test": "node tests/smoke.mjs && node --test tests/*.test.mjs",
     "test:ui": "node tests/ui-server.mjs",
     "test:assistant": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.groq.local scripts/ai-test-server.mjs",
     "test:sql": "node tests/sql/database.mjs",
-    "test:package": "node tests/integrity.mjs"
+    "test:watch": "node --test tests/watch-*.test.mjs tests/wear-layout.test.mjs && node tests/sql/watch.mjs",
+    "test:streak": "node --test tests/streak-date.test.mjs tests/streak-presentation.test.mjs tests/streak-recovery.test.mjs && node tests/sql/streak.mjs && node tests/sql/streak-recovery.mjs",
+    "test:package": "node tests/integrity.mjs",
+    "test:restore": "node --test tests/database-backup.test.mjs && node --test tests/sql/restore.mjs",
+    "verify:ci": "node scripts/verify-ci.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "8.5.0",
-    "@capacitor/core": "8.5.0",
+    "@capacitor/android": "8.5.1",
+    "@capacitor/core": "8.5.1",
     "@capacitor/device": "8.0.3",
+    "@capacitor/filesystem": "8.1.5",
     "@capacitor/geolocation": "8.2.3",
     "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/share": "8.0.3",
     "@capgo/capacitor-social-login": "8.5.11",
     "@supabase/supabase-js": "2.112.4",
     "@tesseract.js-data/por": "1.0.0",
@@ -40,12 +47,12 @@
     "tesseract.js": "7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.0",
+    "@capacitor/cli": "8.5.1",
     "@testing-library/react": "16.3.3",
     "esbuild": "0.25.12",
     "jsdom": "30.1.2",
     "pg": "8.23.0",
-    "postcss": "8.5.8",
+    "postcss": "8.5.23",
     "tailwindcss": "3.4.19"
   }
 }
