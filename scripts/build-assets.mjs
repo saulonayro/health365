@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build as compile } from 'esbuild';
 import postcss from 'postcss';
@@ -63,13 +63,26 @@ await Promise.all([
   }),
   build({ ...common, entryPoints:[resolve(root,'src/mobile/geolocation-bridge.js')],
     outfile:resolve(mobileOutputDirectory,'geolocation.js') }),
+  build({ ...common, entryPoints:[resolve(root,'src/mobile/activity-tracking-bridge.js')],
+    outfile:resolve(mobileOutputDirectory,'activity-tracking.js') }),
   build({ ...common, entryPoints:[resolve(root,'src/mobile/watch-bridge.js')],
     outfile:resolve(mobileOutputDirectory,'watch-bridge.js') }),
   build({ ...common, entryPoints:[resolve(root,'src/mobile/story-share-bridge.js')],
     outfile:resolve(mobileOutputDirectory,'story-share.js') }),
   build({ ...common, entryPoints:[resolve(root,'src/activity/browser-entry.js')],
     outfile:resolve(root,'assets/js/features/activity-core.js')
+  }),
+  build({ ...common, entryPoints:[resolve(root,'src/activity/map-entry.js')],
+    outfile:resolve(root,'assets/js/features/activity-map.js')
   })
+]);
+
+const leafletRoot=resolve(root,'node_modules/leaflet/dist');
+const leafletCss=resolve(root,'assets/css/vendor/leaflet.css');
+await mkdir(resolve(root,'assets/css/vendor/images'),{recursive:true});
+await Promise.all([
+  writeFile(leafletCss,await readFile(resolve(leafletRoot,'leaflet.css'))),
+  cp(resolve(leafletRoot,'images'),resolve(root,'assets/css/vendor/images'),{recursive:true})
 ]);
 
 console.log('Bundles locais do Health365 gerados.');

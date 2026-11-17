@@ -294,21 +294,25 @@
                 if(name==='send_app_feedback'){if(scenario==='account-feedback-failure')return {data:null,error:new Error('Resposta perdida fictícia')};if(!feedbackRows.some(r=>r.id===payload.p_id))feedbackRows.push({id:payload.p_id,user_id:user.id,mensagem:payload.p_mensagem});return {data:{id:payload.p_id,received:true},error:null};}
                 if(name==='request_account_deletion'){const row={id:payload.p_id,user_id:user.id,estado:payload.p_cancel?'cancelada':'solicitada'};deletionRows.splice(0,deletionRows.length,row);return {data:row,error:null};}
                 if(name==='export_my_data')return {data:{format:'health365-personal-data-v1',owner:user.id,data:{profiles:[profile]}},error:null};
-                if (name === 'finish_activity') {
+                if (name === 'finish_activity_active' || name === 'finish_activity') {
                     const item=activities.find(row=>row.id===payload.p_atividade_id&&row.user_id===user.id);
                     if(!item)return {data:null,error:new Error('Atividade fictícia não encontrada')};
                     const completed=item.status==='concluida';
                     if(!completed) {
-                        const seconds=Math.floor((Date.parse(payload.p_fim)-Date.parse(item.inicio))/1000),distance=payload.p_distancia_metros;
+                        const elapsed=Math.floor((Date.parse(payload.p_fim)-Date.parse(item.inicio))/1000),seconds=name==='finish_activity_active'?payload.p_duracao_ativa_segundos:elapsed,distance=payload.p_distancia_metros;
                         const parts=new Intl.DateTimeFormat('en-CA',{timeZone:profile.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(item.inicio));
                         const part=type=>parts.find(p=>p.type===type).value,date=`${part('year')}-${part('month')}-${part('day')}`;
-                        if(seconds<0||seconds>86400||payload.p_data!==date)return {data:null,error:new Error('Duração ou data inválida')};
+                        if(seconds<0||seconds>elapsed||elapsed>86400||payload.p_data!==date)return {data:null,error:new Error('Duração ou data inválida')};
                         Object.assign(item,{status:'concluida',fim:payload.p_fim,duracao_segundos:seconds,distancia_metros:distance,ritmo_medio_seg_km:distance>0?seconds*1000/distance:null,credito_data:date,credito_minutos:Math.floor(seconds/60)});
                         let row=rows.find(r=>r.data===date);if(!row){row={user_id:user.id,data:date,atividade_fisica_minutos:0};rows.push(row);}
                         row.atividade_fisica_minutos=(row.atividade_fisica_minutos||0)+item.credito_minutos;persistActivities();
                     }
                     if(scenario==='activity-finish-lost' && ++activityFinishAttempts===1)return {data:null,error:new Error('Resposta perdida depois de concluir')};
                     return {data:{activityId:item.id,alreadyCompleted:completed,exerciseMinutesAdded:item.credito_minutos,creditedDate:item.credito_data},error:null};
+                }
+                if(name==='cancel_activity'){
+                    const item=activities.find(row=>row.id===payload.p_atividade_id&&row.user_id===user.id);if(!item)return {data:null,error:new Error('Atividade não encontrada')};
+                    item.status='cancelada';persistActivities();return {data:{activityId:item.id,cancelled:true,alreadyCancelled:false},error:null};
                 }
                 if (name === 'save_meal') {
                     if (scenario === 'meal-failure') return {data:null,error:new Error('Gravação simulada indisponível')};

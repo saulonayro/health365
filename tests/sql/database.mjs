@@ -42,6 +42,9 @@ async function activity(uid,minutes=10) {
 const finish=async(uid,id,date,seconds=600,distance=1000)=>(await user(uid,
   'select public.finish_activity($1,(select inicio from public.atividades where id=$1)+make_interval(secs=>$2),$3,$4) as result',
   [id,seconds,distance,date])).rows[0].result;
+const finishActive=async(uid,id,date,elapsed,active,distance=1000)=>(await user(uid,
+  'select public.finish_activity_active($1,(select inicio from public.atividades where id=$1)+make_interval(secs=>$2),$3,$4,$5) as result',
+  [id,elapsed,distance,date,active])).rows[0].result;
 async function concurrentUnderLock(uid,tasks) {
   // Força sobreposição real: ambas as conexões devem esperar o mesmo advisory lock.
   await admin.query('begin');
@@ -74,6 +77,12 @@ try {
     const results=await admin.query(installer);
     const summary=results.find(r=>r.rows[0]?.resultado)?.rows[0];
     assert.equal(summary?.tabelas,8);assert.equal(summary?.rls_ativo_em_todas,true);
+  });
+  await test('migração local adiciona RPCs com duração ativa sem overload nem alterar a base remota',async()=>{
+    await admin.query(await readSql('supabase/migrations/20261117000100_activity_background.sql'));
+    assert.ok((await admin.query("select to_regprocedure('public.finish_activity_active(uuid,timestamptz,numeric,date,integer)') oid")).rows[0].oid);
+    assert.equal((await admin.query("select to_regprocedure('public.finish_activity(uuid,timestamptz,numeric,date,integer)') oid")).rows[0].oid,null);
+    assert.equal((await admin.query("select has_function_privilege('anon','public.cancel_activity(uuid)','execute') allowed")).rows[0].allowed,false);
   });
   await test('segunda instalação para sem apagar dados',async()=>{
     await rejects(()=>admin.query(installer),'P0001');await admin.query('rollback');
@@ -189,6 +198,25 @@ try {
     const retry=await finish(A,a.id,day(-100),2,999999);
     assert.equal(retry.exerciseMinutesAdded,10);assert.equal(retry.alreadyCompleted,true);assert.equal(retry.creditedDate,creditedDate);
     assert.equal((await admin.query('select atividade_fisica_minutos n from public.metricas_diarias where user_id=$1 and data=$2',[A,creditedDate])).rows[0].n,10);
+  });
+  await test('duração ativa controla crédito e pace; duração inválida é recusada',async()=>{
+    const a=await activity(A,10),date=(await admin.query("select (inicio at time zone 'America/Sao_Paulo')::date::text d from public.atividades where id=$1",[a.id])).rows[0].d;
+    await rejects(()=>finishActive(A,a.id,date,300,301,500),'23514');
+    const receipt=await finishActive(A,a.id,date,300,120,500);
+    assert.equal(receipt.exerciseMinutesAdded,2);
+    const row=(await admin.query('select duracao_segundos,ritmo_medio_seg_km,status from public.atividades where id=$1',[a.id])).rows[0];
+    assert.equal(row.status,'concluida');assert.equal(row.duracao_segundos,120);assert.equal(Number(row.ritmo_medio_seg_km),240);
+    const retry=await finishActive(A,a.id,date,300,300,900);assert.equal(retry.alreadyCompleted,true);assert.equal(retry.exerciseMinutesAdded,2);
+  });
+  await test('cancelamento autenticado do dono remove pontos e é idempotente',async()=>{
+    const a=await activity(A,5);
+    await user(A,"insert into public.atividade_pontos(user_id,atividade_id,registrado_em,latitude,longitude,precisao_metros) values($1,$2,now(),-23.5,-46.6,5)",[A,a.id]);
+    await rejects(()=>user(B,'select public.cancel_activity($1)',[a.id]),'42501');
+    const first=(await user(A,'select public.cancel_activity($1) result',[a.id])).rows[0].result;
+    const second=(await user(A,'select public.cancel_activity($1) result',[a.id])).rows[0].result;
+    assert.equal(first.cancelled,true);assert.equal(second.alreadyCancelled,true);
+    assert.equal((await admin.query('select status from public.atividades where id=$1',[a.id])).rows[0].status,'cancelada');
+    assert.equal((await admin.query('select count(*)::int n from public.atividade_pontos where atividade_id=$1',[a.id])).rows[0].n,0);
   });
   await test('duas conclusões concorrentes da mesma atividade creditam uma vez',async()=>{
     const a=await activity(A,10);

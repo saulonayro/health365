@@ -17,6 +17,15 @@ test('percurso controlado de 1km produz distância, tempo e pace conhecidos',()=
   assert.equal(result.seconds,500);assert.ok(Math.abs(result.paceSecondsPerKm-500)<.1);
   assert.equal(formatPace(result.paceSecondsPerKm),'8:20 min/km');
 });
+test('pausa desconta tempo do pace sem apagar o tempo decorrido da sessão',()=>{
+  const track=createTrack({startedAt:start,type:'caminhada'});
+  track.accept(position(0,0,0),start);
+  track.accept(position(30,0,.0008993216059),start+30000);
+  const result=track.stats(start+120000,60000);
+  assert.equal(result.seconds,120);
+  assert.equal(result.activeSeconds,60);
+  assert.ok(Math.abs(result.paceSecondsPerKm-600)<.001);
+});
 test('pontos inválidos, antigos, futuros, repetidos e GPS impreciso não entram no trajeto',()=>{
   const track=createTrack({startedAt:start,type:'corrida'});track.accept(position(0,0,0),start);
   for(const p of [position(0,0,.001),position(-1,0,0),position(100,0,.001),position(5,91,0),position(5,0,0,100),{timestamp:start+5000,coords:{latitude:null,longitude:0,accuracy:2}}]) {
@@ -35,6 +44,15 @@ test('falha longa de GPS abre novo trecho sem inventar distância na lacuna',()=
   const result=track.accept(position(120,0,.01),start+120000);
   assert.equal(result.accepted,true);assert.equal(result.reason,'gap');assert.equal(result.point.segmentStart,true);
   assert.equal(track.stats(start+120000).distanceMeters,0);
+});
+test('segmento explicitamente reiniciado após pausa não soma a travessia parada',()=>{
+  const track=createTrack({startedAt:start,type:'caminhada'});
+  track.accept(position(0,0,0),start);
+  track.accept(position(10,0,.00008993216059),start+10000);
+  const resumed={...position(20,0,.00017986432118),coords:{...position(20,0,.00017986432118).coords,segmentStart:true}};
+  track.accept(resumed,start+20000);
+  assert.ok(track.stats(start+20000).distanceMeters<11);
+  assert.equal(track.points().at(-1).segmentStart,true);
 });
 test('dados de calorias e BPM não são inferidos nem aceitos como métricas nativas',()=>{
   const track=createTrack({startedAt:start,type:'corrida'});

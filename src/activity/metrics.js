@@ -1,4 +1,5 @@
 // Limites técnicos de filtragem, não uma promessa de precisão do GPS.
+export { createElevationSummary } from './elevation.js';
 export const GPS_LIMITS=Object.freeze({accuracyMeters:50,ageMs:15000,futureMs:5000,gapMs:30000,points:20000,paceMeters:50});
 export function dateInZone(value,timezone) {
   const date=new Date(value);if(!Number.isFinite(date.getTime()) || typeof timezone!=='string')throw new Error('Data ou fuso inválido.');
@@ -34,11 +35,11 @@ export function createTrack({startedAt,type}) {
       if(route.length>=GPS_LIMITS.points)return rejected('limit');
       const point={latitude,longitude,accuracy,time,timestamp:new Date(time).toISOString(),
         altitude:Number.isFinite(coords.altitude)&&coords.altitude>=-20000&&coords.altitude<=100000?coords.altitude:null,
-        speed:Number.isFinite(coords.speed)&&coords.speed>=0&&coords.speed<=100?coords.speed:null,segmentStart:!previous};
+        speed:Number.isFinite(coords.speed)&&coords.speed>=0&&coords.speed<=100?coords.speed:null,segmentStart:!previous||coords.segmentStart===true};
       let reason='point';
       if(previous) {
         const elapsed=time-previous.time,segment=distance(previous,point);
-        if(elapsed>GPS_LIMITS.gapMs) {point.segmentStart=true;reason='gap';}
+        if(point.segmentStart||elapsed>GPS_LIMITS.gapMs) {point.segmentStart=true;reason='gap';}
         else {
           const maxSpeed=type==='corrida'?12:5;
           if(segment>maxSpeed*elapsed/1000+previous.accuracy+accuracy)return rejected('jump');
@@ -49,12 +50,14 @@ export function createTrack({startedAt,type}) {
       route.push(point);return {accepted:true,reason,point:{...point}};
     },
     points:()=>route.map(point=>({...point})),
-    stats(now=Date.now()) {
+    stats(now=Date.now(),pausedMilliseconds=0) {
       if(!Number.isFinite(now)||now<startedAt)throw Object.assign(new Error('O relógio do dispositivo mudou. Confira a hora antes de concluir.'),{code:'ACTIVITY_DURATION'});
       if(now-startedAt>86400000)throw Object.assign(new Error('O registro ultrapassou 24 horas. Não foi concluído automaticamente.'),{code:'ACTIVITY_DURATION'});
+      if(!Number.isFinite(pausedMilliseconds)||pausedMilliseconds<0||pausedMilliseconds>(now-startedAt))throw new Error('Duração pausada inválida.');
       const seconds=(now-startedAt)/1000;
-      return {seconds,distanceMeters:meters,pointCount:route.length,
-        paceSecondsPerKm:meters>=GPS_LIMITS.paceMeters&&seconds>0?seconds*1000/meters:null};
+      const activeSeconds=seconds-pausedMilliseconds/1000;
+      return {seconds,activeSeconds,distanceMeters:meters,pointCount:route.length,
+        paceSecondsPerKm:meters>=GPS_LIMITS.paceMeters&&activeSeconds>0?activeSeconds*1000/meters:null};
     }
   });
 }

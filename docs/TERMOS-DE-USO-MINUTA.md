@@ -32,6 +32,8 @@ No ambiente escolar, a participação deve preservar a dignidade e a privacidade
 
 O público pretendido inclui estudantes menores. O projeto deve avaliar o melhor interesse de crianças e adolescentes, a adequação dos recursos à idade e a necessidade de participação do responsável legal em cada fluxo.
 
+A revisão deve considerar também o Estatuto Digital da Criança e do Adolescente (Lei nº 15.211/2025, em vigor desde 17 de março de 2026) e sua regulamentação vigente. A aplicação concreta ao Health365 depende do público, dos recursos e dos dados tratados; esta minuta não declara conformidade. Referências oficiais: [ANPD — ECA Digital](https://www.gov.br/anpd/pt-br/assuntos/eca-digital) e [Lei nº 15.211/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm).
+
 **Pendente antes de liberar esse público:** definir faixas etárias atendidas, responsável pelo atendimento, base legal para cada finalidade e mecanismo proporcional de verificação e participação do responsável, quando aplicável. Uma marcação feita pelo próprio estudante não comprova, por si só, autorização de um responsável. Não se deve coletar documento ou dados adicionais sem necessidade e procedimento definido.
 
 Esta minuta não cria aprovação automática nem declara que esse mecanismo já existe.

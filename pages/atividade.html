@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#0f766e">
     <title>Atividade - Health365</title>
     <link rel="stylesheet" href="../assets/css/atividade.css">
+    <link rel="stylesheet" href="../assets/css/vendor/leaflet.css">
     <link rel="stylesheet" href="../assets/css/notifications.css">
     <link rel="stylesheet" href="../assets/css/streak-widget.css">
     <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
@@ -18,7 +19,9 @@
     <script src="../assets/js/core/data-utils.js"></script>
     <script src="../assets/js/core/auth-fields.js"></script>
     <script src="../assets/js/mobile/geolocation.js"></script>
+    <script src="../assets/js/mobile/activity-tracking.js"></script>
     <script src="../assets/js/features/activity-core.js"></script>
+    <script src="../assets/js/features/activity-map.js"></script>
     <script src="../assets/js/mobile/local-notifications.js"></script>
     <script src="../assets/js/features/push-notifications.js"></script>
   <link rel="stylesheet" href="../assets/css/preferences.css">
@@ -49,9 +52,16 @@
                 <label for="activityType">Tipo</label>
                 <select id="activityType"><option value="caminhada">Caminhada</option><option value="corrida">Corrida</option></select>
                 <button id="startActivity" type="button" class="primary" disabled>Iniciar</button>
+                <button id="pauseActivity" type="button" disabled>Pausar</button>
                 <button id="stopActivity" type="button" class="danger" disabled>Finalizar</button>
+                <button id="cancelActivity" type="button" class="danger" hidden disabled>Descartar</button>
             </div>
-            <p id="activityMessage" class="activity-message" role="status" aria-live="polite">GPS em primeiro plano: inicie quando estiver pronto. Nenhuma localização é coletada ao abrir esta página.</p>
+            <section id="cancelActivityConfirm" class="activity-message" hidden aria-labelledby="cancelActivityTitle">
+              <h2 id="cancelActivityTitle">Descartar esta atividade?</h2>
+              <p>A sessão e os pontos da rota serão removidos. Nenhum minuto será creditado. A exclusão só será confirmada depois que o servidor responder.</p>
+              <div class="activity-recovery-actions"><button id="keepActivitySession" type="button">Manter atividade</button><button id="confirmCancelActivity" type="button" class="danger">Confirmar descarte</button></div>
+            </section>
+            <p id="activityMessage" class="activity-message" role="status" aria-live="polite">Inicie quando estiver pronto. Nenhuma localização é coletada ao abrir esta página.</p>
             <section id="activityTimeRecovery" class="activity-message" aria-labelledby="activityTimeTitle" hidden>
                 <h2 id="activityTimeTitle">Confira a duração desta sessão</h2>
                 <p>A duração precisa ficar entre zero e 24 horas. Confira a data e a hora do aparelho. Nenhum minuto desta sessão foi enviado para conclusão.</p>
@@ -70,14 +80,15 @@
             <div class="live-stats">
                 <div><span>Tempo</span><strong id="activityDuration">00:00:00</strong></div>
                 <div><span>Distância aproximada</span><strong id="activityDistance">-- km</strong></div>
-                <div><span>Pace médio · tempo total</span><strong id="activityPace">-- min/km</strong></div>
+                <div><span>Pace médio · tempo ativo</span><strong id="activityPace">-- min/km</strong></div>
             </div>
-            <canvas id="routeCanvas" width="900" height="320" role="img" aria-label="Traçado aproximado da rota, sem mapa de ruas" aria-describedby="routeSummary"></canvas>
-            <p id="routeSummary" class="privacy-note">Nenhum trajeto disponível.</p>
+            <div id="activityMap" class="activity-map" role="region" aria-label="Mapa OpenStreetMap com posição e rota"></div>
+            <p id="routeSummary" class="privacy-note">Nenhum trajeto disponível. O mapa consulta tiles apenas para a área visível; o provedor vê essa área, mas não recebe sua rota.</p>
+            <p id="activityElevation" class="privacy-note">Inclinação estimada indisponível até haver pontos confiáveis suficientes.</p>
             <details class="activity-help"><summary>Precisão, privacidade e limites</summary>
-              <p>Use a localização precisa e mantenha o aplicativo ou site aberto em primeiro plano. Tela bloqueada, economia de bateria e segundo plano podem suspender o GPS; esta versão não garante rastreamento contínuo nessas situações.</p>
-              <p>Distância e pace são aproximados. Pontos imprecisos, duplicados e saltos são filtrados; lacunas longas não recebem distância inventada. O tempo total inclui paradas. Pace aparece após pelo menos 50 metros de percurso válido.</p>
-              <p>O trajeto é enviado à sua conta somente durante uma atividade iniciada por você. Pontos pendentes ficam apenas na memória desta página: fechar à força pode perdê-los. Finalizar confirma o registro antes de creditar minutos.</p>
+              <p>No Android, o GPS continua em serviço visível com notificação persistente após você iniciar a atividade e autorizar localização precisa. Navegadores continuam limitados ao primeiro plano. Force-stop, GPS desligado, falta de sinal e alguns modos de economia de bateria podem interromper a gravação.</p>
+              <p>Distância, pace e inclinação são estimativas. Pontos imprecisos, duplicados e saltos são filtrados; lacunas longas não recebem distância inventada. Pausas são excluídas do pace e dos minutos creditados. A altitude depende da qualidade do GPS.</p>
+              <p>O mapa consulta OpenStreetMap somente pela área visível e mostra atribuição. O provedor pode inferir a área exibida, mas sua rota não é enviada a ele. A sessão fica vinculada à conta e é sincronizada quando o app está aberto e autenticado.</p>
               <p>BPM e calorias gastas não são calculados pelo GPS. A integração com relógio será separada; calorias ingeridas continuam em <a href="alimentacao.html">Alimentação</a>.</p>
             </details>
         </section>

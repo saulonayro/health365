@@ -331,13 +331,13 @@ test('troca de avatar sem linha atualizada não exibe sucesso', async () => {
     assert.equal(h.notices.some(n => n[0] === 'error'), true);
     assert.equal(input.disabled, false);
 });
-test('atividade preserva pontos e finalização para retry, usando só RPC atômica para crédito', async () => {
+test('atividade preserva pontos e finalização para retry pela RPC ativa atômica', async () => {
     let gps, pointWrites = 0, finishes = 0;
     const h = harness('atividade', q => {
         if (q.table === 'profiles') return { data: { perfil_completo: true, timezone: 'UTC' }, error: null };
         if (q.table === 'atividades') return { data: q.steps.some(s => s[0] === 'insert') ? { id: 'activity-1', user_id:'user-a' } : [], error: null };
         if (q.table === 'atividade_pontos') return { data: null, error: ++pointWrites === 1 ? new Error('offline') : null };
-        if (q.rpc === 'finish_activity') return ++finishes === 1 ? { data: null, error: new Error('timeout') } : { data: { activityId: 'activity-1', alreadyCompleted: true,exerciseMinutesAdded:0,creditedDate:q.payload.p_data }, error: null };
+        if (q.rpc === 'finish_activity_active') return ++finishes === 1 ? { data: null, error: new Error('timeout') } : { data: { activityId: 'activity-1', alreadyCompleted: true,exerciseMinutesAdded:0,creditedDate:q.payload.p_data }, error: null };
         return { data: null, error: null };
     });
     h.context.navigator.geolocation = { watchPosition: fn => { gps = fn; return 1; }, clearWatch() {} };
@@ -352,7 +352,8 @@ test('atividade preserva pontos e finalização para retry, usando só RPC atôm
     await stop(); assert.equal(h.elements.get('startActivity').disabled, false);
     assert.equal(pointWrites, 2); assert.equal(finishes, 2);
     assert.equal(h.calls.some(q => q.table === 'metricas_diarias'), false);
-    const requests = h.calls.filter(q => q.rpc === 'finish_activity');
+    const requests = h.calls.filter(q => q.rpc === 'finish_activity_active');
+    assert.equal(h.calls.some(q => q.rpc === 'finish_activity'), false);
     assert.equal(requests[0].payload.p_fim, requests[1].payload.p_fim);
     assert.match(h.elements.get('activityMessage').textContent, /Atividade confirmada/);
 });
