@@ -14,6 +14,10 @@ test('Friends offers named private-alias and invitation forms, not a public dire
   assert.equal(d.querySelector('#friend-invite-input').type,'password');assert.ok(d.querySelector('#friend-show-invite'));
   assert.equal(d.querySelector('#friend-alias').getAttribute('maxlength'),'32');
   assert.equal(d.querySelectorAll('#community-friends input[type=email]').length,0);
+  assert.ok(d.querySelector('#friend-invitation[hidden]'));
+  assert.ok(d.querySelector('#friend-invitation-message[aria-label]'));
+  assert.ok(d.querySelector('#friend-share-invitation'));
+  assert.ok(d.querySelector('#friend-copy-invitation'));
  }finally{dom.window.close();}
 });
 async function setup({enabled=true,alias='Sol',owner='A',rows=[{id:LINK,alias:'Lua',state:'incoming'}],lost=false,capabilityPending=null,listPending=null,openOnSetup=true,inviteRetryUnavailable=false}={}){
@@ -55,8 +59,33 @@ test('invitation is masked, reviewed and only registered by explicit confirmatio
   h.d.getElementById('friend-confirm-action').click();await flush();await flush();
   const write=h.calls.find(c=>c.action==='invite');assert.match(write.data.code,/^[a-f0-9]{32}$/);assert.equal(write.actor,'A');
   assert.equal(h.d.getElementById('friend-code').type,'password');assert.ok(h.d.getElementById('friend-code').value);
+  assert.equal(h.d.getElementById('friend-invitation').hidden,false);
+  assert.match(h.d.getElementById('friend-invitation-message').value,/Sol/);
+  assert.match(h.d.getElementById('friend-invitation-message').value,/health365/i);
+  const code=write.data.code.match(/.{1,4}/g).join('-');assert.ok(h.d.getElementById('friend-invitation-message').value.includes(code));
   h.d.getElementById('friend-show-code').click();assert.equal(h.d.getElementById('friend-code').type,'text');
   assert.equal(h.calls.filter(c=>c.action==='request').length,0);
+ }finally{h.close();}
+});
+
+test('personalized friendship invitation shares editable message via native share and never changes friend code',async()=>{
+ const h=await setup();try{
+  h.d.getElementById('friend-new-code').click();h.d.getElementById('friend-confirm-action').click();await flush();await flush();
+  const message=h.d.getElementById('friend-invitation-message');message.value+=' Minha mensagem pessoal!';message.dispatchEvent(new h.w.Event('input'));
+  let shared=null;h.w.navigator.share=async value=>{shared=value;};
+  h.d.getElementById('friend-share-invitation').click();await flush();
+  assert.match(shared.text,/Minha mensagem pessoal!/);const code=h.calls.find(c=>c.action==='invite').data.code;assert.ok(shared.text.includes(code.match(/.{1,4}/g).join('-')));assert.equal(h.d.getElementById('friend-code').value.replaceAll('-',''),code);
+  assert.match(h.d.getElementById('friend-invitation-status').textContent,/compartilhamento/i);
+ }finally{h.close();}
+});
+
+test('friendship invitation can be copied when native share is not available',async()=>{
+ const h=await setup();try{
+  h.d.getElementById('friend-new-code').click();h.d.getElementById('friend-confirm-action').click();await flush();await flush();
+  let copied='';Object.defineProperty(h.w.navigator,'clipboard',{configurable:true,value:{writeText:async value=>{copied=value;}}});
+  h.d.getElementById('friend-copy-invitation').click();await flush();
+  assert.equal(copied,h.d.getElementById('friend-invitation-message').value);
+  assert.match(h.d.getElementById('friend-invitation-status').textContent,/copiad/i);
  }finally{h.close();}
 });
 

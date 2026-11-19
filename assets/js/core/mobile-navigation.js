@@ -2,7 +2,7 @@
   'use strict';
   const page = location.pathname.split('/').pop().replace(/\.html$/, '') + '.html';
   const primary = [['dashboard.html','Início','grid'],['historico.html','Histórico','chart'],['prisma.html','Prisma','prisma'],['perfil.html','Perfil','user']];
-  const secondary = [['comunidade.html','Comunidade','user'],['relatorios.html','Relatórios','trend'],['treinos.html','Treinos','dumbbell'],['atividade.html','Atividade','route'],['preferencias.html','Configurações','settings'],['mobile-diagnostico.html','Diagnóstico do aparelho','shield'],['alimentacao.html','Alimentação','leaf']];
+  const secondary = [['comunidade.html','Comunidade','user'],['relatorios.html','Relatórios','trend'],['treinos.html','Treinos','dumbbell'],['atividade.html','Atividade','route'],['preferencias.html','Configurações','settings'],['alimentacao.html','Alimentação','leaf']];
   if (![...primary,...secondary].some(([route])=>route===page) && !['configuracoes-prisma.html','treino-editar.html','treinos-arquivos.html','sono.html'].includes(page)) return;
   function boot() {
     if (document.querySelector('.mobile-navigation')) return;

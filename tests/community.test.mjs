@@ -42,3 +42,7 @@ test('server moderation rejection is localized, typed and never echoes private d
  const client={auth:{getSession:async()=>({data:{session:{user:{id:'A'},access_token:'synthetic'}}})},rpc(){const q=Promise.resolve({data:{blocked:true,field:'alias',message:'PRIVATE DETAIL'},error:null});q.setHeader=()=>q;return q;}};
  await assert.rejects(()=>createCommunityClient(client).request('publish',{id:'fixed'},'A'),e=>e.moderation===true&&e.field==='alias'&&e.message.includes('apelido')&&!e.message.includes('PRIVATE DETAIL'));
 });
+test('missing community RPC is localized with an honest server-activation message',async()=>{
+ const client={auth:{getSession:async()=>({data:{session:{user:{id:'A'},access_token:'synthetic'}}})},rpc(){const q=Promise.resolve({data:null,error:{code:'PGRST202',message:'Could not find the function public.community in the schema cache'}});q.setHeader=()=>q;return q;}};
+ await assert.rejects(()=>createCommunityClient(client).request('feed',{}),e=>e.message.includes('ainda não está ativada no banco')&&!e.message.includes('schema cache'));
+});

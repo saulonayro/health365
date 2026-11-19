@@ -46,7 +46,7 @@ test('friends preview explains unavailable invitations without reading people or
   h.d.getElementById('open-friends').click();await flush();
   assert.equal(h.d.getElementById('community-friends').hidden,false);
   assert.equal(h.d.querySelector('.community-layout').hidden,true);
-  assert.match(h.d.getElementById('community-friends').textContent,/em preparação/);
+  assert.match(h.d.getElementById('community-friends').textContent,/ainda não estão ativadas/);
   assert.equal(h.calls.length,before);
   h.d.getElementById('feed-all').click();await flush();
   assert.equal(h.d.getElementById('community-friends').hidden,true);

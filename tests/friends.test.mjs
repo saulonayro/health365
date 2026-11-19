@@ -18,6 +18,7 @@ test('friend adapter freezes bearer/owner, never sends user IDs and validates li
 });
 test('old server stays disabled; errors never echo codes, IDs or SQL diagnostics',async()=>{
  const unavailable=fixture({data:null,error:{code:'PGRST202',message:'PRIVATE SQL'}});assert.equal((await createFriendsClient(unavailable.client).request('capabilities',{},'A')).enabled,false);
+ const writeUnavailable=fixture({data:null,error:{code:'PGRST202',message:'PRIVATE SQL'}});await assert.rejects(()=>createFriendsClient(writeUnavailable.client).request('profile',{id:ID,alias:'Sol'},'A'),e=>e.known===true&&e.reason==='serverUnavailable'&&e.message.includes('instalar a atualização')&&!e.message.includes('PRIVATE'));
  const bad=fixture({data:null,error:{code:'23514',message:'PRIVATE CODE'}});await assert.rejects(()=>createFriendsClient(bad.client).request('profile',{id:ID,alias:'Sol'},'A'),e=>!e.message.includes('PRIVATE'));
  const rejected=fixture(()=>Promise.reject(new Error('PRIVATE TRANSPORT DETAIL')));await assert.rejects(()=>createFriendsClient(rejected.client).request('capabilities',{},'A'),e=>!e.message.includes('PRIVATE'));
 });

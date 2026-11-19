@@ -1,5 +1,6 @@
 import { cp, mkdir, readdir, rm } from 'node:fs/promises';
 import { basename, resolve, sep } from 'node:path';
+import { mobileExcludedFiles } from './public-package.mjs';
 import './build-assets.mjs';
 import './build-prisma-backend.mjs';
 await import('./build-release-info.mjs');
@@ -24,5 +25,9 @@ await Promise.all([
   cp(resolve(root, 'pages'), resolve(destination, 'pages'), { recursive: true }),
   cp(resolve(root, 'assets'), resolve(destination, 'assets'), { recursive: true })
 ]);
+
+for (const file of mobileExcludedFiles) {
+  await rm(resolve(destination, file), { force: true });
+}
 
 console.log(`Build mobile pronto em ${destination}`);

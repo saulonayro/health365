@@ -62,10 +62,11 @@ const required = [
   'supabase/functions/send-streak-reminders/index.ts', 'supabase/legacy/verify_health365.sql',
   'android/app/src/main/assets/public/index.html',
   'android/app/src/main/assets/public/pages/dashboard.html',
-  'android/app/src/main/assets/public/assets/js/mobile/native-diagnostic.js',
   'android/app/src/main/assets/public/assets/js/mobile/local-notifications.js',
   'docs/CONFIGURAR-SUPABASE.md', 'docs/SEGURANCA-E-PRIVACIDADE.md'
 ];
+const packagedDiagnostic = 'android/app/src/main/assets/public/pages/mobile-diagnostico.html';
+if (existsSync(resolve(root, packagedDiagnostic))) missing.push(`ferramenta local de diagnóstico não deve ir no APK: ${packagedDiagnostic}`);
 for (const file of required) if (!existsSync(resolve(root, file))) missing.push(`ausente: ${file}`);
 
 if (missing.length) {

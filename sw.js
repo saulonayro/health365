@@ -1,4 +1,4 @@
-const CACHE_NAME = 'health365-v45';
+const CACHE_NAME = 'health365-v46';
 const STATIC_ASSETS = [
   './assets/js/features/friends.js',
   './assets/js/features/friends-ui.js',
@@ -19,7 +19,7 @@ const STATIC_ASSETS = [
     './index.html', './pages/landing.html', './pages/entrar.html', './pages/registro.html', './pages/onboarding.html',
     './pages/recuperar-senha.html', './pages/nova-senha.html', './pages/dashboard.html', './pages/perfil.html',
     './pages/historico.html', './pages/relatorios.html', './pages/sono.html', './pages/atividade.html', './pages/treinos.html', './pages/treino-editar.html', './pages/alimentacao.html', './pages/contato.html',
-    './pages/mobile-diagnostico.html', './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
+    './manifest.json', './assets/icons/avatar.svg', './assets/icons/icon.svg',
     './assets/icons/pwa-192.png', './assets/icons/pwa-512.png', './assets/icons/pwa-maskable-512.png',
     './assets/images/health365-logo.png', './assets/images/health365-logo-night.png',
     './assets/css/paleta-profissional.css', './assets/css/landing.css', './assets/css/session-transition.css',
@@ -31,7 +31,7 @@ const STATIC_ASSETS = [
     './assets/js/core/auth-fields.js', './assets/css/atividade.css', './assets/js/features/activity-core.js',
     './assets/js/mobile/geolocation.js', './assets/js/pages/atividade.js', './assets/js/features/exercise-sync.js',
     './assets/js/core/app.js', './assets/js/core/notifications.js', './assets/css/notifications.css',
-    './assets/vendor/supabase-js.js', './assets/vendor/chart-js.js', './assets/js/mobile/native-diagnostic.js'
+    './assets/vendor/supabase-js.js', './assets/vendor/chart-js.js'
 ];
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS)));

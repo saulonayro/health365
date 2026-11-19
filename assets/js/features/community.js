@@ -24,7 +24,7 @@ export function createCommunityClient(client){
      if(token){if(typeof query.setHeader!=='function')throw new Error('Cliente de sessão incompatível.');query=query.setHeader('Authorization',`Bearer ${token}`);}
      const response=await Promise.race([query,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Não foi possível confirmar a resposta. Atualize antes de repetir uma publicação.')),12000);})]);
      if(ownRevision!==revision)throw new Error('A conta mudou. Reabra a comunidade.');
-     if(response.error)throw new Error(response.error.code==='42501'?'Entre na conta e confirme seu autenticador para continuar.':response.error.code==='54000'?'Muitas ações em pouco tempo. Aguarde um minuto.':response.error.message||'Não foi possível confirmar a operação.');
+     if(response.error)throw new Error(response.error.code==='42501'?'Entre na conta e confirme seu autenticador para continuar.':response.error.code==='54000'?'Muitas ações em pouco tempo. Aguarde um minuto.':response.error.code==='PGRST202'?'A Comunidade ainda não está ativada no banco deste ambiente. O mural e os Amigos voltarão após a atualização do servidor.':response.error.message||'Não foi possível confirmar a operação.');
      if(!response.data||typeof response.data!=='object')throw new Error('A Comunidade precisa da atualização do servidor.');
      if(name==='community'&&payload.p_action==='publish'&&response.data.blocked===true){
        const error=new Error(response.data.field==='alias'?'Conteúdo não enviado. Revise o apelido: evite palavrões, ofensas, discriminação ou ameaças.':'Conteúdo não enviado. Revise a mensagem: evite palavrões, ofensas, discriminação ou ameaças.');

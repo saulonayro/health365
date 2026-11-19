@@ -7,7 +7,7 @@ const WRITE={profile:['id','alias'],invite:['id','code'],revoke_invite:['id'],re
 export function inviteCode(){const bytes=crypto.getRandomValues(new Uint8Array(16));return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
 export function normalizeCode(value){if(typeof value!=='string'||value.length>80)throw new Error('Cole o código privado completo, com 32 letras e números.');const code=value.replace(/[\s-]/g,'').toLowerCase();if(!/^[0-9a-f]{32}$/.test(code))throw new Error('Cole o código privado completo, com 32 letras e números.');return code;}
 function invalid(){return safe('Não foi possível confirmar a resposta. Atualize Amigos antes de repetir.');}
-function known(reason){const message={limited:'Muitas ações em pouco tempo. Aguarde um minuto antes de tentar novamente.',unavailable:'Não foi possível usar esse convite ou pedido. Ele pode ter expirado ou não estar mais disponível.',rejected:'Revise o apelido: evite ofensas, contatos e dados pessoais.',needsAlias:'Escolha e salve seu apelido para amizades primeiro.'}[reason];const error=safe(message);error.known=true;error.reason=reason;return error;}
+function known(reason){const message={limited:'Muitas ações em pouco tempo. Aguarde um minuto antes de tentar novamente.',unavailable:'Não foi possível usar esse convite ou pedido. Ele pode ter expirado ou não estar mais disponível.',serverUnavailable:'Amizades ainda não estão ativadas neste servidor. A equipe precisa instalar a atualização do banco antes de gerar convites.',rejected:'Revise o apelido: evite ofensas, contatos e dados pessoais.',needsAlias:'Escolha e salve seu apelido para amizades primeiro.'}[reason];const error=safe(message);error.known=true;error.reason=reason;return error;}
 function payload(action,data){
  const fields=WRITE[action]||(action==='capabilities'?[]:['offset']);
  if(!['capabilities','list','blocked',...Object.keys(WRITE)].includes(action)||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).some(k=>!fields.includes(k)))throw new Error('Operação de Amigos inválida.');
@@ -46,7 +46,7 @@ export function createFriendsClient(client){
    const response=await Promise.race([query,new Promise((_,reject)=>{timer=setTimeout(()=>reject(invalid()),12000);})]);
    if(current!==revision)throw accountChanged();
    const after=await client.auth.getSession();if(current!==revision||after.error||after.data?.session?.user?.id!==owner)throw accountChanged();
-   if(response.error){if(response.error.code==='PGRST202'){if(!WRITE[action])return {version:0,enabled:false};throw known('unavailable');}if(response.error.code==='42501'){const error=safe('Entre novamente e confirme seu autenticador para abrir Amigos.');error.known=true;error.reason='auth';throw error;}throw safe('Não foi possível concluir. Atualize Amigos antes de repetir.');}
+   if(response.error){if(response.error.code==='PGRST202'){if(!WRITE[action])return {version:0,enabled:false};throw known('serverUnavailable');}if(response.error.code==='42501'){const error=safe('Entre novamente e confirme seu autenticador para abrir Amigos.');error.known=true;error.reason='auth';throw error;}throw safe('Não foi possível concluir. Atualize Amigos antes de repetir.');}
    const value=response.data;if(!value||typeof value!=='object'||Array.isArray(value))throw invalid();
    if(!WRITE[action])return projection(value,action,dto.offset);
    if(value.enabled===false)throw known('unavailable');
