@@ -1,6 +1,37 @@
 # Diário de bordo — Health365
 
-Consolidado em **15/11/2026**, a pedido do autor. Não foi localizado um diário anterior nas pastas pesquisadas do projeto; este arquivo passa a reunir as novas entradas, sem reconstruir reuniões, horas trabalhadas ou registros históricos não fornecidos. Os documentos de outubro permanecem preservados separadamente.
+Consolidado em **19/11/2026**, a pedido do autor. Não foi localizado um diário anterior nas pastas pesquisadas do projeto; este arquivo reúne as novas entradas, sem reconstruir reuniões, horas trabalhadas ou registros históricos não fornecidos. Os documentos de outubro permanecem preservados separadamente.
+
+## 19/11/2026 — auditoria técnica e escopo geral da Prisma
+
+### Trabalho realizado
+
+- Ampliado no código local o modo de conversa da Prisma para temas gerais, incluindo cultura, estudos, ciência, tecnologia, programação, matemática, idiomas, escrita e planejamento. A mudança não inclui pesquisa na web, acesso a arquivos, execução de código ou fine-tuning do modelo.
+- Preservados o consentimento por pergunta, limites de uso e salvaguardas de saúde, privacidade e recomendações financeiras individualizadas.
+- Atualizados os testes de instalação da landing para refletir a remoção já solicitada do botão redundante e o uso dos quatro atalhos por plataforma.
+- Revisado por leitura somente o projeto Supabase `qvlrehdgsdlpgjyhllbc`: produção `Health365`, estado `ACTIVE_HEALTHY`; `prisma-test` versão 14 ativa com JWT obrigatório. O código hospedado ainda contém a regra antiga que rejeita tarefas técnicas.
+
+### Verificação local
+
+`node scripts/verify-ci.mjs` terminou com sucesso: smoke test de 25 páginas; 694 testes de unidade/contrato; 16 suítes SQL locais; builds mobile e Cloudflare; integridade dos pacotes web e Android. O roteiro usou PostgreSQL 18 descartável para os cenários SQL e dados sintéticos. `pnpm audit --audit-level=moderate` não encontrou vulnerabilidades conhecidas no momento da consulta.
+
+A primeira tentativa via `pnpm verify:ci` foi bloqueada por `EPERM` ao criar um symlink do workspace no cache. O mesmo roteiro foi executado diretamente por Node com permissões temporárias para os testes locais de loopback/symlink e concluiu com código de saída zero. Nenhuma chamada real à Groq, teste com conta real, instalação em telefone ou publicação foi feita.
+
+### Achados e decisão de release
+
+- A função hospedada não foi atualizada. O usuário pediu revisar o destino antes de publicar; o projeto Health365 e a função usada foram identificados, mas não houve confirmação final para sobrescrever a versão 14.
+- O relatório Supabase apresenta a proteção de senha vazada desativada (aviso de segurança), quatro alertas informativos de RLS sem políticas em tabelas sem privilégio `anon`/`authenticated`, sete índices sem uso observado e nenhum aviso de saúde. Nenhum SQL ou configuração remota foi alterado.
+- A janela consultada dos logs mostrou somente PgBouncer/Postgres, sem eventos de Edge Function que permitissem validar erros recentes da Prisma.
+- O README da função registra vencimento da credencial Groq em 04/11/2026. A credencial presente no ambiente local retornou HTTP 401 no endpoint oficial de modelos da Groq; seu valor não foi exibido. Isso não determina a validade da cópia remota no cofre Supabase, ainda não verificada.
+- O destino Cloudflare oficial para apresentação aos professores ainda precisa ser confirmado; a documentação versionada identifica apenas a URL de homologação.
+- A branch é `main` e a pasta já estava com várias alterações locais de interface, autenticação e Prisma. As alterações continuam sem commit; não foi feito push.
+- Na retomada, 103 testes focados de sono, atividade/GPS, smartwatch e cronômetro passaram; a suíte SQL de automação passou cinco verificações em PostgreSQL descartável. A prévia local isolada não abriu no navegador integrado (`ERR_CONNECTION_TIMED_OUT`) e `adb` não foi encontrado no caminho padrão, então inspeção visual e teste em aparelho físico continuam pendentes.
+
+### Estado para o artigo e conclusão
+
+Foi criado [um complemento com evidências, achados, texto-base e pendências para o artigo](CONTEXTO-ARTIGO-2026-11-19.md). Ele deixa explícito que o escopo ampliado da Prisma está apenas local e não disponível no backend hospedado. O resumo expandido Word continua com conteúdo histórico de setembro; não foi alterado porque o ambiente de documentos não disponibilizou LibreOffice ou outro renderizador compatível para revisar todas as páginas após a edição.
+
+**A parte técnica ainda não deve ser declarada encerrada nem a nova versão chamada de oficial.** Próximos bloqueios: confirmar validade da chave Groq, autorização explícita para publicar a função correta em `qvlrehdgsdlpgjyhllbc`, teste real controlado pós-publicação, decidir domínio Cloudflare, avaliar proteção contra senhas vazadas e organizar as alterações não commitadas. A aprovação de testes automatizados locais não equivale a homologação de produção, estudo com usuários ou validação clínica.
 
 ## 16/11/2026 — mascote e restauração de sequência (local)
 

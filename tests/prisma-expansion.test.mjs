@@ -18,7 +18,7 @@ test('filmes, séries, música e hobbies chegam ao modo casual sem fontes clíni
     assert.equal(calls[0].max_completion_tokens,850);
     assert.match(calls[0].messages[0].content,/Não redirecione|não redirecione/);
     assert.match(calls[0].messages[0].content,/Sem spoilers/);
-    assert.match(calls[0].messages[0].content,/este chat não pesquisa a web/);
+    assert.match(calls[0].messages[0].content,/chat não pesquisa a web/i);
   }
   assert.equal(conversationHint('vamos conversar sobre filmes'),'culture');
 });

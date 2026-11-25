@@ -32,7 +32,6 @@
         const elevation=metrics.createElevationSummary(route);
         activityMap?.setElevation(elevation);
         $('routeSummary').textContent=route.length<2?'Nenhum trajeto disponível. O mapa usa tiles apenas para a área visível; o traçado não é enviado ao provedor do mapa.':`${route.length} ponto(s) válidos. Lacunas não são conectadas nem somadas à distância.`;
-        if(route.length>1)activityMap?.fitTrack(route);
     }
     function mapPosition(point){activityMap?.setPosition(point);}
     function toStoredPosition(p){return {timestamp:Date.parse(p.timestamp),coords:{latitude:Number(p.latitude),longitude:Number(p.longitude),accuracy:Number(p.accuracy),altitude:p.altitude==null?null:Number(p.altitude),speed:p.speed==null?null:Number(p.speed),segmentStart:p.segmentStart===true}};}
@@ -40,7 +39,7 @@
         if(!track)return;
         const next=metrics.createTrack({startedAt:startTime,type:activity.tipo});
         for(const p of points||[]){const value=toStoredPosition(p);if(Number.isFinite(value.timestamp))next.accept(value,value.timestamp);}
-        track=next;route=track.points();render();draw();if(route.length)mapPosition(route.at(-1));
+        track=next;route=track.points();render();draw();
     }
     async function clearGPS() {
         capture++; clearInterval(timer); clearInterval(flushTimer); clearInterval(nativeSyncTimer);
@@ -53,8 +52,10 @@
             const snapshot=await nativeTracking.pending({owner:user.id,activityId:activity.id,after:nativeLastPointTime});
             if(changed||disposed||snapshot.owner!==user.id||snapshot.activityId!==activity.id||!Array.isArray(snapshot.points)||!Array.isArray(snapshot.pendingPoints))return;
             nativeActiveMilliseconds=Number(snapshot.activeMilliseconds);nativeState=snapshot.state;
-            for(const point of snapshot.points){if(Number.isFinite(point.time)&&point.time>nativeLastPointTime){nativeRoutePoints.push(point);nativeLastPointTime=point.time;}}
+            let newestPoint=null;
+            for(const point of snapshot.points){if(Number.isFinite(point.time)&&point.time>nativeLastPointTime){nativeRoutePoints.push(point);nativeLastPointTime=point.time;newestPoint=point;}}
             rebuildNative(nativeRoutePoints);
+            if(newestPoint)mapPosition(newestPoint);
             const toggle=$('pauseActivity');toggle.textContent=nativeState==='paused'?'Retomar':'Pausar';
             $('gpsStatus').textContent=nativeState==='paused'?'Atividade pausada · trajeto preservado':'Rastreamento Android ativo · tela pode ser bloqueada';
             if(nativeState==='ended'&&!finishing){endTime=Number(snapshot.endedAt)||Date.now();void stop();return;}
@@ -72,6 +73,9 @@
     }
     function position(value) {
         if (!activity || endTime != null || changed || disposed) return;
+        // Centraliza pelo fix vivo mesmo quando a precisão ainda não permite
+        // incluir esse ponto no cálculo/salvamento da rota.
+        mapPosition(value?.coords??value);
         const candidate=forceSegmentStart?{...value,coords:{...value.coords,segmentStart:true}}:value;forceSegmentStart=false;
         const result = track.accept(candidate);
         if (!result.accepted) {
@@ -102,7 +106,13 @@
         return flushPromise;
     }
     async function subscribe() {
-        if(nativeSession){nativeSyncTimer=setInterval(()=>{void refreshNative();},4000);timer=setInterval(render,1000);await refreshNative();return;}
+        if(nativeSession){
+            try {
+                const previewStop=await gps.watch(value=>{if(activity&&endTime==null&&!disposed)mapPosition(value?.coords??value);},()=>{});
+                if(disposed||endTime!=null)await previewStop();else stopWatch=previewStop;
+            } catch { /* O serviço de segundo plano segue sendo a fonte da rota. */ }
+            nativeSyncTimer=setInterval(()=>{void refreshNative();},4000);timer=setInterval(render,1000);await refreshNative();return;
+        }
         const version = ++capture;
         const ready = gps.watch(p => { if (version === capture) position(p); }, error => {
             if (version !== capture || disposed || endTime != null || changed) return;
@@ -268,7 +278,7 @@
             if (version !== routeRevision || activity || disposed) return;
             const preview = metrics.createTrack({ startedAt: Date.parse(item.inicio), type: item.tipo });
             for (const p of result.data) preview.accept({ timestamp: Date.parse(p.registrado_em), coords: { latitude: p.latitude, longitude: p.longitude, accuracy: p.precisao_metros == null ? NaN : Number(p.precisao_metros), altitude: p.altitude_metros, speed: p.velocidade_ms,segmentStart:p.segment_start===true } }, Date.parse(p.registrado_em));
-            route = preview.points(); draw(); status('Trajeto recuperado. A lista mostra os valores confirmados; o traçado não completa lacunas de GPS.');
+            route = preview.points(); draw(); activityMap?.fitTrack(route); status('Trajeto recuperado. A lista mostra os valores confirmados; o traçado não completa lacunas de GPS.');
         } catch { if (version === routeRevision) status('Não foi possível consultar o trajeto. Nenhuma atividade foi alterada.'); }
     }
     async function loadActivities() {
@@ -296,7 +306,7 @@
             const result=await request(async signal=>{await owner(signal);return signalQuery(supabaseClient.from('atividades').select('id,user_id,tipo,inicio').eq('user_id',user.id).eq('id',snapshot.activityId).eq('status','em_andamento').limit(1),signal);});
             if(result.error||!Array.isArray(result.data)||result.data.length!==1||result.data[0].user_id!==user.id)throw new Error('Atividade do servidor não confere.');
             activity=result.data[0];startTime=Date.parse(activity.inicio);nativeSession=true;nativeActiveMilliseconds=Number(snapshot.activeMilliseconds);nativeState=snapshot.state;
-            track=metrics.createTrack({startedAt:startTime,type:activity.tipo});nativeRoutePoints=snapshot.points.slice();nativeLastPointTime=nativeRoutePoints.reduce((latest,p)=>Math.max(latest,Number(p.time)||0),0);rebuildNative(nativeRoutePoints);
+            track=metrics.createTrack({startedAt:startTime,type:activity.tipo});nativeRoutePoints=snapshot.points.slice();nativeLastPointTime=nativeRoutePoints.reduce((latest,p)=>Math.max(latest,Number(p.time)||0),0);rebuildNative(nativeRoutePoints);if(nativeRoutePoints.length)mapPosition(nativeRoutePoints.at(-1));
             $('activityType').value=activity.tipo;$('activityType').disabled=true;$('startActivity').disabled=true;$('pauseActivity').disabled=false;$('stopActivity').disabled=false;$('cancelActivity').hidden=false;$('cancelActivity').disabled=false;
             endTime=nativeState==='ended'?Number(snapshot.endedAt):null;status('Sessão recuperada do armazenamento local protegido.');await subscribe();
             if(nativeState==='ended')void stop();

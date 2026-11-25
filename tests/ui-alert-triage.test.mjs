@@ -23,7 +23,6 @@ for(const selector of ['.update-btn','.action-btn','[data-water-add]'])add('dash
 for(const page of ['entrar','registro'])add(page,'[data-google-native-button]','assets/js/auth/google-login.js',"querySelector('[data-google-native-button]')","nativeButton?.addEventListener('click'","nativeGoogle.login(");
 add('landing','#session-transition-retry','assets/js/auth/landing.js',"getElementById('session-transition-retry')","retry?.addEventListener('click',check)");
 add('landing','#session-transition-back','assets/js/auth/landing.js',"getElementById('session-transition-back')","back?.addEventListener('click'");
-add('landing','#pwa-install-button','assets/js/features/pwa-install.js',"getElementById('pwa-install-button')","button.addEventListener('click'","showGuide(platform())");
 add('landing','[data-install-platform]','assets/js/features/pwa-install.js',"querySelectorAll('[data-install-platform]')","control.addEventListener('click'");
 add('landing','#pwa-install-now','assets/js/features/pwa-install.js',"getElementById('pwa-install-now')","now.addEventListener('click'","request.prompt()");
 for(const id of ['testNativeButton','testNotificationButton','testSupabaseButton'])add('mobile-diagnostico','#'+id,'src/mobile/native-diagnostic.js',`getElementById('${id}')?.addEventListener('click'`);
@@ -45,10 +44,10 @@ for(const item of cases)test(`alerta triado: ${item.page} ${item.selector} tem a
     for(const text of item.evidence)assert.ok(compact(read(item.owner)).includes(compact(text)),`${item.owner}: ${text}`);
   }finally{dom.window.close();}
 });
-test('triagem cobre os 67 botões atuais; o antigo botão percentual foi substituído por link',()=>{
+test('triagem cobre os botões atuais; controles removidos não permanecem no inventário',()=>{
   let count=1; // IconButton, que encaminha onClick por props React.
   for(const item of cases){const dom=new JSDOM(read(`pages/${item.page}.html`));count+=dom.window.document.querySelectorAll(item.selector).length;dom.window.close();}
-  assert.equal(count,67);
+  assert.equal(count,66);
   const primitive=read('src/prisma/components/Primitives.jsx');assert.match(primitive,/<button[^>]+\{\.\.\.props\}/);
   assert.match(read('src/prisma/components/Composer.jsx'),/<IconButton[\s\S]*?onClick=/);
   assert.doesNotMatch(read('pages/dashboard.html'),/data-metric="alimentacao"/);

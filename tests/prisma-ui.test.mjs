@@ -51,3 +51,16 @@ test('React Markdown bloqueia HTML/imagens/URLs não revisadas e destaca código
   assert.match(html, /<strong>ok<\/strong>/); assert.match(html, /hljs-keyword/);
   assert.doesNotMatch(html, /<script|<img|href="javascript|example.com/);
 });
+
+test('resposta da Prisma revela trechos progressivamente e o indicador de digitação é acessível', async () => {
+  const source = readFileSync('src/prisma/components/MessageFeed.jsx', 'utf8');
+  const styles = readFileSync('src/prisma/styles.css', 'utf8');
+  assert.match(source, /function ProgressiveMessageContent/);
+  assert.match(source, /setInterval\([\s\S]*?105\)/);
+  assert.match(source, /wasBusy\.current && !busy/);
+  assert.match(source, /role="status" className="prisma-typing"/);
+  assert.match(source, /aria-hidden="true"><i><\/i><i><\/i><i><\/i>/);
+  assert.match(source, /prefers-reduced-motion:\s*reduce/);
+  assert.match(styles, /@keyframes prisma-typing-pulse/);
+  assert.match(styles, /html\[data-reduce-motion=true\] #prisma-root \.prisma-typing-dots/);
+});

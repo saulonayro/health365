@@ -1,12 +1,18 @@
 package com.health365.app;
 
 import com.getcapacitor.BridgeActivity;
+import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
 import android.os.Bundle;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 
-public class MainActivity extends BridgeActivity {
+public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
     private boolean backPending = false;
+
+    @Override
+    public void IHaveModifiedTheMainActivityForTheUseWithSocialLoginPlugin() {
+        // Marker exigido pelo plugin para habilitar scopes customizados no Google Sign-In.
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

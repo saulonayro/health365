@@ -6,7 +6,8 @@ const flush=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmedia
 async function setup({native=false,denied=false,pointsFail=false,finishFail=false,cancelFail=false,ownerChanged=false}={}) {
   const dom=new JSDOM(read('pages/atividade.html'),{url:'https://localhost/pages/atividade.html',runScripts:'outside-only'}),w=dom.window;
   w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({}, {get:(_,key)=>key==='measureText'?()=>({width:10}):()=>{}});
-  let gps,pointAttempts=0,finishAttempts=0,nativePoints=[],nativeState='active',nativeStart=0,nativeActive=0;const calls=[],activity={id:'activity-a',user_id:'a',status:'em_andamento'},events=[];
+  let gps,pointAttempts=0,finishAttempts=0,nativePoints=[],nativeState='active',nativeStart=0,nativeActive=0;const calls=[],mapCalls=[],activity={id:'activity-a',user_id:'a',status:'em_andamento'},events=[];
+  w.Health365ActivityMap={create:()=>({setPosition:value=>mapCalls.push(value),setTrack:()=>{},setElevation:()=>{},fitTrack:()=>{},destroy:()=>{}})};
   w.notifications=Object.fromEntries(['success','error','warning','info'].map(type=>[type,()=>{}]));w.streakSync=async()=>({});
   w.Health365Auth={requireUser:async()=>({id:'a'}),currentUser:async()=>({id:ownerChanged?'b':'a'}),profile:async()=>({perfil_completo:true,timezone:'UTC'}),signOut:async()=>{}};
   w.supabaseClient={auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
@@ -33,12 +34,20 @@ async function setup({native=false,denied=false,pointsFail=false,finishFail=fals
     end:async()=>{nativeState='ended';nativeActive=Math.max(0,Date.now()-nativeStart);return {accepted:true};},
     cancel:async()=>{calls.push({service:'cancel'});return {cancelled:true};},complete:async()=>({completed:true})
   };
+    w.Health365Location={watch:async(onPosition)=>{calls.push({gps:'live-map-preview'});onPosition({coords:{latitude:-23.55,longitude:-46.63,accuracy:72}});return async()=>calls.push({gps:'live-map-preview-stop'});}};
   } else Object.defineProperty(w.navigator,'geolocation',{value:{watchPosition:fn=>{gps=fn;calls.push({gps:'web'});return 1;},clearWatch:()=>calls.push({clear:'web'})},configurable:true});
   w.Health365ExerciseSync={announceExerciseConfirmed:(owner,date)=>events.push({owner,date})};
   w.eval(read('assets/js/pages/atividade.js'));w.document.dispatchEvent(new w.Event('DOMContentLoaded'));await flush();
   const click=async id=>{w.document.getElementById(id).click();await flush();};
-  return {w,calls,events,click,position:p=>{if(native)nativePoints.push({time:p.timestamp,timestamp:new Date(p.timestamp).toISOString(),latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy,altitude:p.coords.altitude,speed:p.coords.speed,segmentStart:false});else gps(p);},close:()=>{w.dispatchEvent(new w.Event('pagehide'));w.close();}};
+  return {w,calls,events,mapCalls,click,position:p=>{if(native)nativePoints.push({time:p.timestamp,timestamp:new Date(p.timestamp).toISOString(),latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy,altitude:p.coords.altitude,speed:p.coords.speed,segmentStart:false});else gps(p);},close:()=>{w.dispatchEvent(new w.Event('pagehide'));w.close();}};
 }
+test('no Android, o fix ao vivo centraliza o mapa sem ser gravado como rota imprecisa',async()=>{
+  const h=await setup({native:true});try{await h.click('startActivity');
+    assert.equal(h.calls.some(c=>c.gps==='live-map-preview'),true);
+    assert.ok(h.mapCalls.some(p=>p.latitude===-23.55&&p.longitude===-46.63));
+    assert.equal(h.calls.some(c=>c.method==='upsert'),false);
+  }finally{h.close();}
+});
 test('APK inicia GPS nativo por ação explícita e conclui pela RPC, sem calcular BPM/calorias',async()=>{
   const h=await setup({native:true});try {assert.equal(h.calls.some(c=>c.gps),false);await h.click('startActivity');
     assert.equal(h.calls.some(c=>c.gps==='foreground-service'),true);assert.equal(h.calls.some(c=>c.gps==='web'),false);

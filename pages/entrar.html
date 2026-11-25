@@ -23,9 +23,13 @@
     <link rel="stylesheet" href="../assets/css/responsive.css">
   <script src="../assets/js/core/preferences.js"></script>
 </head>
-<body>
-    <div class="login-container">
-        <h2>Bem-vindo de volta!</h2>
+<body class="auth-page auth-page--login">
+    <header class="auth-header">
+        <a class="logo auth-brand" href="landing.html" aria-label="Health365, página inicial"><img class="health-brand-image" src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48"></a>
+    </header>
+    <main class="auth-main">
+    <section class="login-container" aria-labelledby="login-title">
+        <h2 id="login-title">Bem-vindo de volta!</h2>
         <p>Entre na sua conta para continuar</p>
 
         <form id="formEntrar" data-auth-fields novalidate>
@@ -55,7 +59,8 @@
         <div class="registrar-link">
             <a href="recuperar-senha.html">Esqueci minha senha</a>
         </div>
-    </div>
+    </section>
+    </main>
 
 <footer class="site-footer" aria-label="Sobre o Health365">
     <div class="site-footer__note">

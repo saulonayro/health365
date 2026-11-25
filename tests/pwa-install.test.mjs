@@ -24,19 +24,19 @@ test('quatro plataformas oferecem instruções mesmo sem API de instalação',as
   }finally{h.close();}
 });
 test('pedido aceito não é confirmação de instalação; appinstalled confirma',async()=>{
-  const h=setup();try{const calls=h.prompt('accepted');await h.click('#pwa-install-button');assert.equal(h.d.getElementById('pwa-install-now').hidden,false);
+  const h=setup();try{const calls=h.prompt('accepted');await h.click('[data-install-platform=windows]');assert.equal(h.d.getElementById('pwa-install-now').hidden,false);
     await h.click('#pwa-install-now');assert.equal(calls(),1);assert.match(h.d.getElementById('install-guide-status').textContent,/Aguarde/);assert.equal(h.d.getElementById('pwa-install-status').hidden,true);
     h.w.dispatchEvent(new h.w.Event('appinstalled'));assert.match(h.d.getElementById('pwa-install-status').textContent,/confirmou/);
   }finally{h.close();}
 });
 test('cancelamento e erro preservam instruções sem sumir com o acesso',async()=>{
-  for(const failure of [false,true]){const h=setup();try{const calls=h.prompt('dismissed',failure);await h.click('#pwa-install-button');await h.click('#pwa-install-now');assert.equal(calls(),1);
-    assert.equal(h.d.getElementById('pwa-install-button').hidden,false);assert.equal(h.d.querySelectorAll('#install-guide-steps li').length,3);assert.match(h.d.getElementById('install-guide-status').textContent,/depois|Não foi possível/);
+  for(const failure of [false,true]){const h=setup();try{const calls=h.prompt('dismissed',failure);await h.click('[data-install-platform=windows]');await h.click('#pwa-install-now');assert.equal(calls(),1);
+    assert.equal(h.d.querySelector('[data-install-platform=windows]').hidden,false);assert.equal(h.d.querySelectorAll('#install-guide-steps li').length,3);assert.match(h.d.getElementById('install-guide-status').textContent,/depois|Não foi possível/);
   }finally{h.close();}}
 });
 test('instalação não é oferecida para outra plataforma, app já instalado ou APK',async()=>{
   for(const options of [{},{installed:true},{native:true}]){const h=setup(options);try{h.prompt();await h.click('[data-install-platform=ios]');assert.equal(h.d.getElementById('pwa-install-now').hidden,true);
-    h.d.getElementById('pwa-install-dialog').close();await h.click('#pwa-install-button');assert.equal(h.d.getElementById('pwa-install-now').hidden,Boolean(options.installed||options.native));
+    h.d.getElementById('pwa-install-dialog').close();await h.click('[data-install-platform=windows]');assert.equal(h.d.getElementById('pwa-install-now').hidden,Boolean(options.installed||options.native));
   }finally{h.close();}}
-  const ios=setup({ua:'iPhone'});try{await ios.click('#pwa-install-button');assert.match(ios.d.getElementById('install-guide-title').textContent,/iPhone/);}finally{ios.close();}
+  const ios=setup({ua:'iPhone'});try{await ios.click('[data-install-platform=ios]');assert.match(ios.d.getElementById('install-guide-title').textContent,/iPhone/);}finally{ios.close();}
 });

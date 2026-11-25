@@ -31,6 +31,8 @@ jobs:
         run: npm install --global pnpm@11.19.0
       - name: Instalar dependências sem alterar lockfile
         run: pnpm install --frozen-lockfile
+      - name: Verificar vulnerabilidades conhecidas nas dependências
+        run: pnpm audit --audit-level=moderate
       - name: Preparar ferramentas locais de teste
         run: |
           # Instalação apenas na VM descartável do GitHub, nunca no notebook.

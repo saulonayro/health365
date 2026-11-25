@@ -68,34 +68,45 @@
           <a class="landing-button landing-button-primary" href="registro.html">Começar agora</a>
           <a class="landing-button landing-button-secondary" href="#como-funciona">Conhecer a plataforma</a>
         </div>
-        <button class="landing-install-link" id="pwa-install-button" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Instalar o Health</button>
         <p class="hero-note">Sua rotina, seus dados, no seu ritmo.</p>
       </div>
 
-      <div class="hero-panel" aria-label="Exemplo de resumo diário no Health365">
-        <div class="panel-topline">
-          <span>Resumo de hoje</span>
-          <span class="panel-status">Em andamento</span>
-        </div>
-        <div class="panel-score">
-          <strong>Seu dia em foco</strong>
-          <p>Pequenos registros ajudam a revelar padrões.</p>
-        </div>
-        <div class="panel-metrics">
-          <article class="panel-metric metric-sleep">
-            <span>SONO</span>
-            <strong>8h</strong>
-            <small>meta atingida</small>
-          </article>
-          <article class="panel-metric metric-water">
-            <span>HIDRATAÇÃO</span>
-            <strong>2,1 L</strong>
-            <small>ao longo do dia</small>
-          </article>
-        </div>
-        <div class="panel-progress">
-          <div class="progress-label"><span>Hábitos registrados</span><strong>3 de 4</strong></div>
-          <div class="progress-track" aria-hidden="true"><span></span></div>
+      <div class="hero-device">
+        <div class="hero-panel" aria-label="Prévia ilustrativa do painel de métricas do Health365">
+          <div class="panel-topline">
+            <img class="panel-brand" src="../assets/icons/health365-brand.svg" alt="Health365" width="112" height="24">
+            <span class="panel-status">Prévia</span>
+          </div>
+          <div class="panel-score">
+            <strong>Seu progresso de hoje</strong>
+            <p>Seus principais hábitos em um só lugar.</p>
+          </div>
+          <div class="panel-metrics">
+            <article class="panel-metric metric-sleep">
+              <div class="panel-metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#moon"></use></svg><span>Tempo de sono</span></div>
+              <strong>7 h 30 min</strong>
+              <small>Meta: 8 h</small>
+              <progress max="100" value="94" aria-label="Sono: 7 horas e 30 minutos de uma meta de 8 horas">94%</progress>
+            </article>
+            <article class="panel-metric metric-food">
+              <div class="panel-metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#leaf"></use></svg><span>Calorias registradas</span></div>
+              <strong>1.850 kcal</strong>
+              <small>Meta: 2.000 kcal</small>
+              <progress max="100" value="93" aria-label="Calorias registradas: 1.850 de uma meta ilustrativa de 2.000 quilocalorias">93%</progress>
+            </article>
+            <article class="panel-metric metric-activity">
+              <div class="panel-metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#activity"></use></svg><span>Atividade física</span></div>
+              <strong>45 min</strong>
+              <small>Meta: 30 min</small>
+              <progress max="100" value="100" aria-label="Atividade física: 45 minutos, meta ilustrativa de 30 minutos">100%</progress>
+            </article>
+            <article class="panel-metric metric-water">
+              <div class="panel-metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#drop"></use></svg><span>Hidratação</span></div>
+              <strong>2,1 L</strong>
+              <small>Meta: 2,5 L</small>
+              <progress max="100" value="84" aria-label="Hidratação: 2,1 litros de uma meta ilustrativa de 2,5 litros">84%</progress>
+            </article>
+          </div>
         </div>
       </div>
     </section>

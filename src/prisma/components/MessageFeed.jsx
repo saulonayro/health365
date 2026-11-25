@@ -20,6 +20,38 @@ export function MessageContent({ text }) {
     {text}
   </Markdown>;
 }
+function revealChunks(text) {
+  const words = text.match(/\S+\s*/g) || [];
+  const chunks = [];
+  for (let index = 0; index < words.length; index += 5) chunks.push(words.slice(index, index + 5).join(''));
+  return chunks;
+}
+function ProgressiveMessageContent({ text }) {
+  const chunks = revealChunks(text);
+  const [visibleChunks, setVisibleChunks] = useState(0);
+  useEffect(() => {
+    const reducedMotion = document.documentElement.dataset.reduceMotion === 'true' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) { setVisibleChunks(chunks.length); return; }
+    setVisibleChunks(0);
+    if (!chunks.length) return;
+    const timer = window.setInterval(() => {
+      setVisibleChunks(current => {
+        const next = Math.min(current + 1, chunks.length);
+        if (next === chunks.length) window.clearInterval(timer);
+        return next;
+      });
+    }, 105);
+    return () => window.clearInterval(timer);
+  }, [text, chunks.length]);
+  const complete = visibleChunks >= chunks.length;
+  return <>
+    {!complete ? <span className="prisma-sr-only">{text}</span> : null}
+    <div aria-hidden={!complete}>
+      <MessageContent text={complete ? text : chunks.slice(0, visibleChunks).join('')} />
+    </div>
+  </>;
+}
 export function MessageActions({ text }) {
   const [copied, setCopied] = useState(false), [feedback, setFeedback] = useState(null), [speaking, setSpeaking] = useState(false), [status, setStatus] = useState('');
   const timer = useRef(null);
@@ -46,6 +78,16 @@ export function MessageActions({ text }) {
   </div><p className="prisma-action-status" role="status">{status}</p></div>;
 }
 export function MessageFeed({ messages, busy, question, owner }) {
+  const [animatedMessageId, setAnimatedMessageId] = useState(null);
+  const wasBusy = useRef(false), requestStartId = useRef(null);
+  const latestAssistant = [...messages].reverse().find(message => message.role === 'assistant');
+  useEffect(() => {
+    if (!wasBusy.current && busy) requestStartId.current = latestAssistant?.id ?? null;
+    if (wasBusy.current && !busy && latestAssistant && latestAssistant.id !== requestStartId.current) {
+      setAnimatedMessageId(latestAssistant.id);
+    }
+    wasBusy.current = busy;
+  }, [busy, latestAssistant?.id]);
   usePageScroll(messages, busy);
   return <div className="prisma-feed flex-1 min-h-0" tabIndex={0} role="region" aria-label="Mensagens da conversa">
     <div className="prisma-message-list mx-auto w-full max-w-3xl" role="log" aria-live="polite" aria-relevant="additions">{messages.map(message => {
@@ -53,13 +95,13 @@ export function MessageFeed({ messages, busy, question, owner }) {
       return <article key={message.id} className={`prisma-message prisma-message-${message.role}`}>
         {message.role === 'assistant' ? <div className="prisma-assistant-avatar"><PrismaMark /></div> : null}
         <div className="prisma-message-body min-w-0"><span className="prisma-author">{message.role === 'user' ? 'Você' : 'Prisma'}</span>
-          <div className="prisma-message-text">{message.role === 'user' ? <p>{message.text}</p> : <MessageContent text={message.text} />}</div>
+          <div className="prisma-message-text">{message.role === 'user' ? <p>{message.text}</p> : message.id === animatedMessageId ? <ProgressiveMessageContent text={message.text} /> : <MessageContent text={message.text} />}</div>
           {message.role === 'assistant' && message.workout ? <WorkoutModel model={message.workout} owner={owner}/> : null}
           {message.role === 'assistant' && message.origin === 'local' && message.nutrition ? <NutritionEstimate items={message.nutrition} owner={owner} conversational={message.foodConversation}/> : null}
           {sources.length ? <ul className="prisma-sources">{sources.map(source => <li key={source.id}><a href={source.href} target={source.href.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">{source.title}</a></li>)}</ul> : null}
           {message.role === 'assistant' ? <><div className="prisma-guide-actions">{[...new Set(message.actions || [])].filter(key=>Object.hasOwn(guides,key)).map(key=><a key={key} className="prisma-guide-action" href={guides[key].href}>Abrir {guides[key].title}</a>)}</div><small className="prisma-answer-note">{message.origin==='local' ? 'Recurso do Health365; sem geração por IA ou envio à Groq. Não é avaliação clínica.' : message.origin === 'safety' ? 'Orientação de segurança do Health365; não é avaliação clínica.' : sources.length ? 'Resposta educativa. Confirme as informações nas fontes.' : 'Conversa gerada por IA; não é orientação clínica.'}</small><MessageActions text={message.text} /></> : null}
         </div>
       </article>;
-    })}{busy ? <><article className="prisma-message prisma-message-user"><div className="prisma-message-body"><span className="prisma-author">Você</span><p>{question}</p></div></article><p role="status" className="text-muted">Prisma está preparando uma resposta…</p></> : null}</div>
+    })}{busy ? <><article className="prisma-message prisma-message-user"><div className="prisma-message-body"><span className="prisma-author">Você</span><p>{question}</p></div></article><p role="status" className="prisma-typing"><span>Prisma está digitando</span><span className="prisma-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></p></> : null}</div>
   </div>;
 }

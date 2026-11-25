@@ -4,7 +4,8 @@ import { createActivityMap } from '../src/activity/map.js';
 
 function leaflet() {
   const calls = [], layers = [];
-  const map = { setView(...args){calls.push(['view',...args]);return this;}, fitBounds:(...args)=>calls.push(['fit',...args]), remove:()=>calls.push(['remove']), invalidateSize:()=>{} };
+  let zoom=13;
+  const map = { setView(...args){calls.push(['view',...args]);if(args[1])zoom=args[1];return this;}, getZoom:()=>zoom, fitBounds:(...args)=>calls.push(['fit',...args]), remove:()=>calls.push(['remove']), invalidateSize:()=>{} };
   const L = {
     map:()=>map,
     tileLayer:(url,options)=>({addTo:()=>calls.push(['tiles',url,options])}),
@@ -31,8 +32,25 @@ test('mapa mostra atribuição, atualiza marcador e separa trechos com lacuna',(
   const lines=calls.filter(call=>call[0]==='line');
   assert.equal(lines.length,2);
   assert.equal(calls.filter(call=>call[0]==='marker').length,1);
+  const views=calls.filter(call=>call[0]==='view');
+  assert.deepEqual(views[0][1],[0,0],'não mostrar uma localização inventada antes do GPS');
+  assert.deepEqual(views.at(-1)[1],[-23.5,-46.6],'centralizar na posição real recebida');
+  assert.equal(views.at(-1)[2],16,'aproximar para acompanhar a caminhada');
   map.fitTrack([{latitude:1,longitude:2}]);map.destroy();
   assert.ok(calls.some(call=>call[0]==='remove'));
+});
+
+test('cada atualização do GPS mantém a posição real centralizada no mapa',()=>{
+  const {L,calls}=leaflet(),map=createActivityMap({L,container:{}});
+  map.setPosition({latitude:-25.4,longitude:-49.2});
+  map.setPosition({latitude:-25.4002,longitude:-49.2003});
+  assert.deepEqual(calls.filter(call=>call[0]==='view').slice(-2).map(call=>call[1]),[[-25.4,-49.2],[-25.4002,-49.2003]]);
+});
+
+test('a posição ao vivo do GPS centraliza o mapa mesmo antes de virar ponto válido da rota',()=>{
+  const {L,calls}=leaflet(),map=createActivityMap({L,container:{}});
+  map.setPosition({coords:{latitude:-23.55,longitude:-46.63,accuracy:72}});
+  assert.deepEqual(calls.filter(call=>call[0]==='view').at(-1)[1],[-23.55,-46.63]);
 });
 
 test('empty tracks do not create polylines or request points outside the viewport',()=>{

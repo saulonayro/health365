@@ -43,6 +43,10 @@
       <button type="submit">Salvar aparência</button>
       <p id="appearance-status" class="settings-status" role="status"></p>
     </form>
+    <fieldset class="settings-group visual-refresh-setting"><legend>Visual do site</legend>
+      <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#grid"></use></svg><div><label for="visual-refresh-toggle">Aparência renovada</label><p>Você pode voltar à aparência anterior neste dispositivo. As correções técnicas continuam ativas.</p></div><input class="settings-switch" id="visual-refresh-toggle" data-visual-refresh-toggle type="checkbox" role="switch" aria-describedby="visual-refresh-status"></div>
+      <p id="visual-refresh-status" data-visual-refresh-status class="settings-status" role="status" aria-live="polite">A escolha é salva somente neste dispositivo.</p>
+    </fieldset>
     <form id="notification-form" novalidate aria-label="Notificações diárias"><span id="notifications"></span>
       <fieldset id="notification-fields" class="settings-group" disabled><legend>Notificações</legend>
         <div class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/ui-icons.svg#bell"></use></svg><div><label for="daily-reminder">Lembrete diário</label><p id="reminder-help">Receba um único lembrete por dia para registrar suas metas e conferir o treino planejado. A permissão só será solicitada ao salvar com esta opção ligada.</p></div><input class="settings-switch" id="daily-reminder" type="checkbox" role="switch" aria-describedby="reminder-help"></div>

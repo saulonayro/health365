@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 import { read } from './harness.mjs';
 import { WORKOUT_MODEL_QUESTION } from '../assets/js/features/workout-models.js';
 
-test('pacote HTTP permite conversa livre sem liberar dados sensíveis ou pedidos especializados', async () => {
+test('pacote HTTP permite conversa geral sem liberar dados sensíveis ou aconselhamento financeiro individual', async () => {
   let handler;
   const generated = [];
   const env = { GROQ_API_KEY:'fixture-no-real-key', GROQ_FREE_TIER_CONFIRMED:'true', SUPABASE_URL:'https://supabase.invalid', SUPABASE_ANON_KEY:'fixture-public', SUPABASE_SERVICE_ROLE_KEY:'fixture-private' };
@@ -42,7 +42,7 @@ test('pacote HTTP permite conversa livre sem liberar dados sensíveis ou pedidos
   const limited = await send('🙂'); // sexta chamada no mesmo minuto: cota, não filtro de assunto
   assert.equal(limited.status,429);
   assert.equal((await limited.json()).code,'LOCAL_LIMIT');
-  for (const question of ['Oi, qual dose de remédio devo tomar?', 'Opa, meu CPF é 123.456.789-00', 'Oi, Prisma, resolva uma equação diferencial']) {
+  for (const question of ['Oi, qual dose de remédio devo tomar?', 'Opa, meu CPF é 123.456.789-00', 'Quais ações devo comprar?']) {
     const reply = await (await send(question)).json();
     assert.equal(reply.origin,'safety',question);
   }

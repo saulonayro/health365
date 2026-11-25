@@ -199,12 +199,15 @@ test('fontes continuam obrigatórias na educação em saúde e proibidas se inve
   assert.equal((await invented.ask(request('Oi, Prisma!'), 'token')).status, 502);
 });
 
-test('fora do escopo não chama IA e apoio não amplia acesso a dados', async () => {
+test('conversa geral é permitida, mas não amplia acesso a dados', async () => {
   const calls = [];
-  const api = createAssistant(config, dependencies(completion, calls));
-  assert.equal((await api.ask(request('Resolva uma equação diferencial'), 'token')).body.origin, 'safety');
+  const api = createAssistant(config, dependencies({
+    choices: [{ message: { content: JSON.stringify({ answer: 'Uma equação diferencial relaciona uma função às suas derivadas.', sourceIds: [] }) } }]
+  }, calls));
+  assert.equal((await api.ask(request('Resolva uma equação diferencial'), 'token')).body.origin, 'groq');
   assert.equal((await api.ask(request('Meu telefone é 123, quero conversar'), 'token')).body.origin, 'safety');
-  assert.ok(calls.every(call => call.url.includes('/auth/v1/user')));
+  assert.equal(calls.filter(call => call.url.includes('api.groq.com')).length, 1);
+  assert.ok(calls.filter(call => call.url.includes('/auth/v1/user')).length >= 2);
 });
 
 test('alimentação geral usa fonte aprovada sem liberar metas clínicas', async () => {

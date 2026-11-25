@@ -1,6 +1,6 @@
 (function setupPwaInstall(){
   const button=document.getElementById('pwa-install-button'),status=document.getElementById('pwa-install-status'),dialog=document.getElementById('pwa-install-dialog'),now=document.getElementById('pwa-install-now');
-  if(!button||!status||!dialog||!now)return;
+  if(!status||!dialog||!now)return;
   const guides={
     windows:{name:'Windows',description:'Instale a versão web pelo Chrome ou Microsoft Edge.',steps:['Abra o Health365 no Chrome ou no Edge.','No menu do navegador, procure Instalar app ou Aplicativos → Instalar este site como aplicativo.','Confirme no navegador. O Health ficará disponível entre seus aplicativos.'],source:'https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge'},
     mac:{name:'Mac',description:'Use Adicionar ao Dock no Safari do macOS Sonoma ou posterior, ou a instalação do Chrome.',steps:['Abra o Health365 no Safari.','No menu Arquivo ou em Compartilhar, escolha Adicionar ao Dock.','Confirme o nome e clique em Adicionar. No Chrome, procure Instalar no menu do navegador.'],source:'https://support.apple.com/104996'},
@@ -21,7 +21,7 @@
     document.getElementById('install-guide-status').textContent=installed&&kind===platform()?'Você já está usando o Health em modo de aplicativo.':kind!==platform()?'Siga estes passos no dispositivo em que deseja instalar.':'';
     update();dialog.showModal();
   }
-  button.addEventListener('click',()=>showGuide(platform()));
+  button?.addEventListener('click',()=>showGuide(platform()));
   document.querySelectorAll('[data-install-platform]').forEach(control=>control.addEventListener('click',()=>showGuide(control.dataset.installPlatform)));
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();if(installed)return;installPrompt=event;update();});
   now.addEventListener('click',async()=>{

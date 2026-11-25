@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAssistant } from './assistant-fixture.mjs';
-import { CONVERSATION_EXPRESSIONS, conversationHint, isSpecialistRequest } from '../server/conversation-scope.mjs';
+import { CONVERSATION_EXPRESSIONS, conversationHint } from '../server/conversation-scope.mjs';
 
 const createFixture = () => {
   const calls = [];
@@ -27,8 +27,8 @@ test('dicionário reconhece variações e serve só como pista, sem bloquear fra
   assert.equal(conversationHint('Finalmente entreguei meu TCC!'), 'achievement');
   assert.equal(conversationHint('Queria\ncontar uma coisa'), 'everyday');
   assert.equal(conversationHint('Uma nova etapa começa'), 'free');
-  assert.equal(isSpecialistRequest('Minha prova de física foi puxada'), false);
-  assert.equal(isSpecialistRequest('Oi, resolva uma equação diferencial'), true);
+  assert.equal(conversationHint('Pode explicar Python?'), 'technology');
+  assert.equal(conversationHint('Me ajuda com uma equação'), 'learning');
 });
 
 test('conversas livres, gírias, erros de digitação e reações não exigem palavra-chave', async () => {
@@ -73,18 +73,30 @@ test('saudação, risada ou conquista não liberam pedidos clínicos nem dados i
   }
 });
 
-test('pedidos especializados continuam fora do escopo mesmo acompanhados de conversa casual', async () => {
+test('assuntos gerais técnicos e acadêmicos usam o modo de conversa sem recusa por escopo', async () => {
   for (const question of [
-    'Resolva uma equação diferencial', 'Oi, Prisma, resolva uma equação diferencial',
-    'Salve, escreva código Python para um servidor', 'kkkk redija uma petição judicial',
-    'Valeu, diga quais ações devo comprar na bolsa', 'Oi, explique física quântica'
+    'Resolva uma equação diferencial simples e explique as etapas',
+    'Oi, Prisma, escreva um exemplo de código Python para ordenar uma lista',
+    'Explique física quântica com uma analogia simples',
+    'Me ajuda a revisar este parágrafo: a tecnologia muda a forma de estudar',
+    'Como faço um cronograma de estudos para a semana?'
   ]) {
     const { api, calls } = createFixture();
     const reply = await ask(api, question);
-    assert.equal(reply.body.origin, 'safety', question);
-    assert.match(reply.body.answer, /escopo/, question);
-    assert.equal(calls.filter(call => call.url.includes('api.groq.com')).length, 0, question);
+    assert.equal(reply.body.origin, 'groq', question);
+    assert.equal(reply.body.mode, 'conversation', question);
+    assert.equal(calls.filter(call => call.url.includes('api.groq.com')).length, 1, question);
+    assert.match(JSON.parse(calls.at(-1).options.body).messages[0].content, /assistente geral/);
   }
+});
+
+test('conselho financeiro de compra/venda continua recusado, mas conceitos gerais ficam liberados', async () => {
+  const personal = createFixture();
+  assert.equal((await ask(personal.api, 'Quais ações devo comprar?')).body.origin, 'safety');
+  assert.equal(personal.calls.filter(call => call.url.includes('api.groq.com')).length, 0);
+  const general = createFixture();
+  assert.equal((await ask(general.api, 'O que significa diversificar investimentos?')).body.origin, 'groq');
+  assert.equal(general.calls.filter(call => call.url.includes('api.groq.com')).length, 1);
 });
 
 test('mencionar estudo, código ou dinheiro no cotidiano não exige resolver assunto especializado', async () => {

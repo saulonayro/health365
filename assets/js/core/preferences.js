@@ -1,8 +1,11 @@
 (function () {
   'use strict';
   const key = 'health365:display:v1';
+  const visualRefreshKey = 'health365:visual-refresh:v1';
   const defaults = { theme: 'system', textScale: 1, reduceMotion: false };
   let preferences = { ...defaults }, sleeping = false;
+  let visualRefreshEnabled = true;
+  try { visualRefreshEnabled = localStorage.getItem(visualRefreshKey) !== 'off'; } catch {}
   function normalize(value) {
     return { theme: ['light', 'dark', 'system'].includes(value?.theme) ? value.theme : 'system',
       textScale: [1, 1.25, 1.5, 2].includes(value?.textScale) ? value.textScale : 1,
@@ -18,8 +21,32 @@
     document.documentElement.style.setProperty('--text-scale', preferences.textScale);
     window.dispatchEvent(new CustomEvent('health365:appearance', { detail: { ...preferences, sleeping, dark } }));
   }
+  function applyVisualRefresh() {
+    document.documentElement.dataset.visualRefresh = visualRefreshEnabled ? 'enabled' : 'disabled';
+    if (typeof document.querySelector !== 'function') return;
+    let stylesheet = document.querySelector('link[data-health365-visual-refresh]');
+    if (!stylesheet) {
+      const source = [...document.scripts].find(script => script.src && /\/assets\/js\/core\/preferences\.js(?:[?#]|$)/.test(script.src));
+      if (!source || !document.head) return;
+      stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = new URL('../../css/visual-refresh.css', source.src).href;
+      stylesheet.dataset.health365VisualRefresh = '';
+      document.head.append(stylesheet);
+    }
+    stylesheet.disabled = !visualRefreshEnabled;
+  }
+  applyVisualRefresh();
   window.Health365Preferences = {
     get: () => ({ ...preferences }), normalize,
+    getVisualRefresh: () => visualRefreshEnabled,
+    setVisualRefresh(value) {
+      const next = value === true;
+      try { localStorage.setItem(visualRefreshKey, next ? 'on' : 'off'); }
+      catch { throw new Error('Não foi possível salvar esta opção neste dispositivo.'); }
+      visualRefreshEnabled = next;
+      applyVisualRefresh();
+    },
     set(value) {
       const next = normalize(value);
       try { localStorage.setItem(key, JSON.stringify(next)); } catch { throw new Error('Não foi possível salvar as preferências neste dispositivo.'); }
@@ -30,6 +57,7 @@
   media?.addEventListener?.('change', apply);
   window.addEventListener('storage', event => {
     if (event.key === key) { try { preferences = normalize(JSON.parse(event.newValue)); } catch { preferences = { ...defaults }; } apply(); }
+    if (event.key === visualRefreshKey) { visualRefreshEnabled = event.newValue !== 'off'; applyVisualRefresh(); }
   });
   apply();
   let registeredChart = null;
@@ -71,12 +99,32 @@
     if (window.supabaseClient?.auth) import('../features/sleep-mode.js').catch(() => {});
     if (window.supabaseClient?.auth) import('../features/exercise-sync.js').catch(() => {});
     chartsAppearance();
+      const visualRefreshToggle = document.querySelector('[data-visual-refresh-toggle]');
+      if (visualRefreshToggle) {
+        visualRefreshToggle.checked = visualRefreshEnabled;
+        visualRefreshToggle.addEventListener('change', () => {
+          const status = document.querySelector('[data-visual-refresh-status]');
+          try {
+            window.Health365Preferences.setVisualRefresh(visualRefreshToggle.checked);
+            if (status) status.textContent = visualRefreshToggle.checked
+              ? 'A aparência renovada está ativa neste dispositivo.'
+              : 'A aparência anterior foi restaurada. As mudanças técnicas continuam ativas.';
+          } catch (error) {
+            visualRefreshToggle.checked = visualRefreshEnabled;
+            if (status) status.textContent = error.message;
+          }
+        });
+      }
       // Seletores em lista seguem ordem do DOM, não prioridade: `header` ganhava
       // dos descendentes e criava uma quarta célula/linha solta no cabeçalho.
       const host = document.querySelector('header .nav-menu') || document.querySelector('header nav') || document.querySelector('header');
       // Páginas secundárias já têm retorno próprio; não injetar a quarta ação
       // com a classe branca da HUD num cabeçalho de leitura claro.
-      if (host && !host.closest('.metric-page-header') && !host.querySelector('a[href="preferencias.html"]')) {
+      const isPublicLanding = document.body?.classList.contains('landing-page') || host?.closest('.landing-header');
+      // Login e cadastro são fluxos públicos: configurações da conta só fazem
+      // sentido depois da autenticação e não devem aparecer como atalho solto.
+      const isAuthScreen = document.body?.classList.contains('auth-page');
+      if (host && !isPublicLanding && !isAuthScreen && !host.closest('.metric-page-header') && !host.querySelector('a[href="preferencias.html"]')) {
         const link = document.createElement('a'); link.href = 'preferencias.html';
         link.className = 'nav-link preferences-link';
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

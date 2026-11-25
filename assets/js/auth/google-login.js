@@ -139,7 +139,7 @@
             webButton.replaceChildren?.();
             window.google.accounts.id.renderButton(webButton, {
                 type: width < 200 ? 'icon' : 'standard', theme: 'outline', size: 'large',
-                text: 'continue_with', shape: 'pill',
+                text: 'continue_with', shape: 'rectangular',
                 logo_alignment: 'left', locale: 'pt-BR', width
             });
             renderedWidth = width;

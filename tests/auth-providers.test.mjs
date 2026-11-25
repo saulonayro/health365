@@ -94,7 +94,7 @@ test('botão Google mede a área visível e acompanha a largura sem reiniciar o 
     h.context.document.querySelectorAll = () => [container];
     h.context.google = { accounts: { id: {
         initialize() { initCount += 1; },
-        renderButton(target, options) { assert.equal(options.shape,'pill');widths.push(options.width); }
+        renderButton(target, options) { assert.equal(options.shape,'rectangular');widths.push(options.width); }
     } } };
     h.load('assets/js/auth/google-login.js');
     for (let attempt = 0; attempt < 20 && !widths.length; attempt += 1) await new Promise(resolve => setTimeout(resolve, 5));
