@@ -39,8 +39,10 @@ form.addEventListener("submit", async (e) => {
             notifications.success('Conta criada com sucesso! Complete seu perfil.');
             window.location.href = 'onboarding.html';
         } else {
-            notifications.success('Se o cadastro foi aceito, você receberá um e-mail de confirmação. Confira sua caixa de entrada.');
-            setTimeout(() => window.location.href = 'entrar.html', 900);
+            Health365AuthFields.status(form, `Se o cadastro foi aceito, enviamos um e-mail de confirmação para ${email}. Confira sua caixa de entrada e a pasta de spam. Confirme o endereço antes de entrar.`);
+            notifications.success('Confira o e-mail de confirmação antes de entrar.');
+            button.textContent = originalText;
+            Health365AuthFields.busy(form, false);
         }
 
     } catch (error) {

@@ -64,7 +64,7 @@ create table public.profiles (
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now(),
   constraint profiles_complete check (not perfil_completo or (
-    length(nome)>=2 and data_nascimento is not null and genero is not null and altura is not null and peso is not null))
+    length(nome)>=2 and data_nascimento is not null and genero is not null))
 );
 
 create table public.metricas_diarias (

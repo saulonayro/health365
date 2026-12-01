@@ -83,9 +83,20 @@ test('perfil mantém decimais, meta de água e opcionais vazios viram null', () 
     assert.equal(result.meta_agua_ml, 2468); assert.equal(result.meta_sono, 8.5);
     assert.equal(result.tipo_sanguineo, null); assert.equal(result.cidade, null);
 });
+test('perfil pode ser concluído sem medidas corporais e metas vazias recebem pontos de partida', () => {
+    const result = harness().context.Health365Data.profilePayload({
+        ...profile, altura: '', peso: '', meta_sono: '', meta_exercicio_minutos: '', meta_agua_ml: ''
+    });
+    assert.equal(result.altura, null);
+    assert.equal(result.peso, null);
+    assert.equal(result.meta_sono, 8);
+    assert.equal(result.meta_exercicio_minutos, 30);
+    assert.equal(result.meta_agua_ml, 2450);
+    assert.equal(result.perfil_completo, true);
+});
 test('perfil rejeita limites, datas futuras e enum inválido', () => {
     const d = harness().context.Health365Data;
-    for (const field of [{ altura: '' }, { peso: 'NaN' }, { data_nascimento: '2999-01-01' }, { tipo_sanguineo: 'X' }, { bio: 'a'.repeat(1001) }]) {
+    for (const field of [{ altura: '99' }, { peso: 'NaN' }, { data_nascimento: '2999-01-01' }, { tipo_sanguineo: 'X' }, { bio: 'a'.repeat(1001) }]) {
         assert.throws(() => d.profilePayload({ ...profile, ...field }));
     }
 });
@@ -119,13 +130,13 @@ test('avatar rejeita SVG/tamanho inválido e usa caminho do dono com URL única'
     const b = await d.uploadAvatar('user-a', { type: 'image/png', size: 10 });
     assert.match(a.path, /^user-a\/[\da-f-]+\.png$/); assert.notEqual(a.url, b.url);
 });
-test('onboarding de perfil recém-criado recalcula a sugestão padrão de água e não cria métricas fictícias', async () => {
+test('onboarding não deriva a meta de água do peso e não cria métricas fictícias', async () => {
     const h = harness('onboarding', () => ({ data: { nome: 'Teste', perfil_completo: false, peso: 70, meta_agua_ml: 2450 }, error: null }));
     h.load('assets/js/pages/onboarding.js'); await h.ready();
     assert.equal(h.run('isEditing'), false); assert.equal(Number(h.elements.get('metaAgua').value), 2450);
     h.elements.get('peso').value = 80;
-    h.elements.get('peso').events.get('input')();
-    assert.equal(Number(h.elements.get('metaAgua').value), 2800);
+    assert.equal(h.elements.get('peso').events.get('input'), undefined);
+    assert.equal(Number(h.elements.get('metaAgua').value), 2450);
     assert.equal(h.calls.filter(c => c.table === 'metricas_diarias').length, 0);
 });
 test('relatórios criam os seis gráficos e filtro de água realmente muda visibilidade', () => {

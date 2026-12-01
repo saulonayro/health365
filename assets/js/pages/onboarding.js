@@ -4,7 +4,6 @@ let uploadedAvatar = null;
 let isEditing = false;
 let loadedUser = null;
 let savingProfile = false;
-let waterGoalManuallyEdited = false;
 
 document.addEventListener('DOMContentLoaded', async () => {
     setupEventListeners();
@@ -40,31 +39,12 @@ function preencherFormulario(profile) {
     for (const [field, id] of Object.entries(profileFields)) {
         if (profile[field] !== null && profile[field] !== undefined) document.getElementById(id).value = profile[field];
     }
-    // O banco fornece um valor padrão ao perfil recém-criado. Enquanto o
-    // onboarding não foi concluído, ele ainda é uma sugestão e deve acompanhar
-    // o peso; depois disso, preservamos a escolha editável do usuário.
-    if (profile.perfil_completo === true && profile.meta_agua_ml !== null && profile.meta_agua_ml !== undefined) {
-        waterGoalManuallyEdited = true;
-    } else {
-        waterGoalManuallyEdited = false;
-        updateSuggestedWaterGoal();
-    }
     void Health365Data.showAvatar(document.getElementById('photoPreview'),profile.foto_url,profile.id);
 }
 
 function setupEventListeners() {
     document.getElementById('fotoInput').addEventListener('change', handlePhotoUpload);
     document.getElementById('onboardingForm').addEventListener('submit', handleFormSubmit);
-    document.getElementById('peso').addEventListener('input', updateSuggestedWaterGoal);
-    document.getElementById('metaAgua').addEventListener('input', () => { waterGoalManuallyEdited = true; });
-}
-
-function updateSuggestedWaterGoal() {
-    if (waterGoalManuallyEdited) return;
-    const weight = Number(document.getElementById('peso').value);
-    document.getElementById('metaAgua').value = Number.isFinite(weight) && weight >= 30 && weight <= 300
-        ? Health365Data.waterGoalByWeight(weight)
-        : '';
 }
 
 function showStep(step) {

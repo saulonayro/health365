@@ -246,9 +246,9 @@ function updateDailyFocus() {
     if (sleeping) {
         text.textContent = 'Descanso em andamento. Acompanhe pelo cartão de Sono; o registro é automático.';
     } else if (!hasTodayRecord && !nutritionToday) {
-        text.textContent = 'Ainda não há registros hoje. Comece pelos cartões abaixo.';
+        text.textContent = 'Ainda não há registros de hoje. Se quiser, comece pelo hábito que fizer sentido para você.';
     } else {
-        text.textContent = 'Confira seus totais e registre sua rotina pelos cartões abaixo.';
+        text.textContent = 'Seu dia não precisa ser perfeito. Acompanhe os registros que ajudam você a entender sua rotina.';
     }
 }
 

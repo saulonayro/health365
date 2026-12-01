@@ -94,8 +94,8 @@ test('área diária diferencia ausência de linha de zero sem inventar completud
   assert.equal(h.elements.get('waterMetric').textContent,'Sem registro');
   h.run('hasTodayRecord=true; updateDashboard();');
   assert.equal(h.elements.get('waterMetric').textContent,'0 mL');
-  assert.match(h.elements.get('dailyFocusText').textContent,/Confira seus totais/);
-  assert.match(read('pages/dashboard.html'),/id="dailyFocusHelp"[^>]*>Um campo zerado também pode ser uma informação não preenchida/);
+  assert.match(h.elements.get('dailyFocusText').textContent,/Seu dia não precisa ser perfeito/);
+  assert.match(read('pages/dashboard.html'),/id="dailyFocusHelp"[^>]*>Os registros servem para entender sua rotina, não para avaliar seu desempenho/);
 });
 
 test('primeiro atalho cria uma linha parcial, sem inventar sono ou outras métricas', async () => {

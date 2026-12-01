@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>Prévia de rotina flexível — Health365</title>
+  <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/paleta-profissional.css">
+  <link rel="stylesheet" href="../assets/css/preferences.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.routine-preview { min-height: 100vh; margin: 0; color: var(--ui-text); background: var(--ui-bg); font: 1rem/1.55 "Segoe UI", system-ui, sans-serif; }
+    .routine-preview button { font: inherit; }
+    .preview-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem max(1rem, calc((100% - 1120px) / 2)); color: #fff; background: var(--brand-gradient); }
+    .preview-brand { display: inline-flex; align-items: center; min-width: 0; }
+    .preview-brand img { display: block; width: min(224px, 54vw); height: auto; }
+    .preview-tag { margin: 0; font-size: .9rem; font-weight: 600; }
+    .preview-main { width: min(100% - 2rem, 820px); margin: clamp(2rem, 6vw, 4rem) auto 5rem; }
+    .preview-intro { margin-bottom: 2rem; }
+    .preview-intro h1 { max-width: 16ch; margin: 0 0 .65rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -.04em; }
+    .preview-intro p { max-width: 58ch; margin: 0; color: var(--ui-muted); font-size: clamp(1.05rem, 2.5vw, 1.2rem); }
+    .focus-picker { min-inline-size: 0; margin: 0; padding: 1.25rem 0 1.5rem; border: 0; border-bottom: 1px solid var(--ui-border); }
+    .focus-picker legend { margin-bottom: .4rem; padding: 0; font-size: 1.15rem; font-weight: 700; }
+    .focus-hint { margin: 0 0 1rem; color: var(--ui-muted); }
+    .focus-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+    .focus-option { position: relative; display: flex; align-items: center; min-width: 0; min-height: 52px; padding: .75rem .9rem; border: 1px solid var(--ui-border); border-radius: .75rem; color: var(--ui-text); background: var(--ui-surface); cursor: pointer; transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease; }
+    .focus-option:hover { border-color: var(--ui-focus); }
+    .focus-option:focus-within { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+    .focus-option input { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; margin: 0 .65rem 0 0; accent-color: var(--ui-accent); }
+    .focus-option:has(input:checked) { border-color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 9%, var(--ui-surface)); box-shadow: inset 0 0 0 1px var(--ui-accent); }
+    .focus-option span { min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
+    .focus-panel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; margin-top: 1.5rem; padding: clamp(1.15rem, 3vw, 1.75rem); overflow: hidden; border: 1px solid var(--ui-border); border-radius: 1rem; background: var(--ui-surface); }
+    .focus-panel::before { position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--brand-gradient); content: ""; }
+    .focus-panel__copy { min-width: 0; padding-left: .25rem; }
+    .focus-panel h2 { margin: 0 0 .45rem; font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.25; }
+    .focus-panel p { max-width: 58ch; margin: 0; color: var(--ui-muted); }
+    .focus-panel__actions { display: grid; justify-items: end; gap: .5rem; }
+    .focus-panel__actions[hidden] { display: none; }
+    .focus-action { min-height: 48px; max-width: 100%; padding: .75rem 1.1rem; border: 1px solid transparent; border-radius: .65rem; color: #fff; background: var(--brand-gradient); font-weight: 700; cursor: pointer; }
+    .focus-action:hover { filter: brightness(.95); }
+    .focus-action:focus-visible, .focus-clear:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+    .focus-clear { min-height: 44px; padding: .4rem .6rem; border: 0; color: var(--ui-accent); background: transparent; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+    .focus-empty { grid-template-columns: 1fr; }
+    .focus-empty .focus-panel__copy { padding-left: .25rem; }
+    .preview-status { min-height: 1.6em; margin: .8rem 0 0; color: var(--ui-muted); font-size: .92rem; }
+    .preview-note { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--ui-border); color: var(--ui-muted); font-size: .9rem; }
+    .preview-note strong { color: var(--ui-text); }
+    @media (max-width: 680px) {
+      .preview-header { min-height: 64px; }
+      .preview-main { width: min(100% - 1.25rem, 820px); margin-top: 1.75rem; }
+      .focus-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .focus-panel { grid-template-columns: 1fr; gap: 1rem; }
+      .focus-panel__actions { justify-items: stretch; }
+      .focus-action { width: 100%; }
+      .focus-clear { justify-self: center; }
+    }
+    @media (max-width: 360px) {
+      .preview-tag { font-size: .8rem; }
+      .focus-options { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="routine-preview">
+  <header class="preview-header">
+    <a class="preview-brand" aria-label="Health365 — prévia local">
+      <img src="../assets/icons/health365-brand.svg" alt="Health365" width="224" height="48">
+    </a>
+    <p class="preview-tag">Prévia de rotina flexível</p>
+  </header>
+
+  <main class="preview-main">
+    <section class="preview-intro" aria-labelledby="preview-title">
+      <h1 id="preview-title">Seu dia, no seu ritmo.</h1>
+      <p>Escolha o que faz sentido acompanhar. Você não precisa registrar tudo para usar o Health365.</p>
+    </section>
+
+    <fieldset class="focus-picker">
+      <legend>O que você quer deixar em destaque hoje?</legend>
+      <p class="focus-hint">Um foco por vez. Você pode trocar depois ou não escolher nenhum.</p>
+      <div class="focus-options">
+        <label class="focus-option"><input type="radio" name="daily-focus" value="sono"><span>Sono</span></label>
+        <label class="focus-option"><input type="radio" name="daily-focus" value="agua"><span>Água</span></label>
+        <label class="focus-option"><input type="radio" name="daily-focus" value="refeicoes"><span>Refeições</span></label>
+        <label class="focus-option"><input type="radio" name="daily-focus" value="movimento"><span>Movimento</span></label>
+      </div>
+    </fieldset>
+
+    <section id="focusPanel" class="focus-panel focus-empty" aria-live="polite" aria-labelledby="focusTitle">
+      <div class="focus-panel__copy">
+        <h2 id="focusTitle">Sem foco escolhido</h2>
+        <p id="focusDescription">Tudo bem deixar para depois. Se quiser, escolha um tema acima para ver uma ação simples.</p>
+      </div>
+      <div class="focus-panel__actions" id="focusActions" hidden>
+        <button class="focus-action" id="recordFocus" type="button">Registrar</button>
+        <button class="focus-clear" id="clearFocus" type="button">Deixar para depois</button>
+      </div>
+    </section>
+    <p class="preview-status" id="previewStatus" role="status"></p>
+
+    <p class="preview-note"><strong>Esta é uma prévia interativa.</strong> Os botões só demonstram o fluxo; nenhum dado é gravado.</p>
+  </main>
+
+  <script>
+    (() => {
+      const options = {
+        sono: { title: 'Seu foco hoje: sono', action: 'Anotar meu sono', description: 'Se quiser, registre como foi seu descanso. Não precisa atingir uma meta para usar o app.' },
+        agua: { title: 'Seu foco hoje: água', action: 'Anotar água', description: 'Registre um copo quando fizer sentido. O restante do dia não precisa virar uma contagem.' },
+        refeicoes: { title: 'Seu foco hoje: refeições', action: 'Anotar uma refeição', description: 'Uma anotação simples já basta. Não é preciso pesar alimentos nem contar calorias.' },
+        movimento: { title: 'Seu foco hoje: movimento', action: 'Anotar movimento', description: '' }
+      };
+      const panel = document.getElementById('focusPanel');
+      const title = document.getElementById('focusTitle');
+      const description = document.getElementById('focusDescription');
+      const actions = document.getElementById('focusActions');
+      const record = document.getElementById('recordFocus');
+      const clear = document.getElementById('clearFocus');
+      const status = document.getElementById('previewStatus');
+      let current = '';
+
+      function chooseFocus(value) {
+        current = value;
+        status.textContent = '';
+        if (!value || !options[value]) {
+          panel.classList.add('focus-empty');
+          title.textContent = 'Sem foco escolhido';
+          description.textContent = 'Tudo bem deixar para depois. Se quiser, escolha um tema acima para ver uma ação simples.';
+          actions.hidden = true;
+          return;
+        }
+        const item = options[value];
+        panel.classList.remove('focus-empty');
+        title.textContent = item.title;
+        description.textContent = item.description;
+        description.hidden = !item.description;
+        record.textContent = item.action;
+        actions.hidden = false;
+      }
+
+      document.querySelectorAll('input[name="daily-focus"]').forEach(input => input.addEventListener('change', () => chooseFocus(input.value)));
+      record.addEventListener('click', () => {
+        if (current && options[current]) status.textContent = `Demonstração: aqui abriria o registro de ${options[current].title.replace('Seu foco hoje: ', '')}. Nada foi salvo.`;
+      });
+      clear.addEventListener('click', () => {
+        document.querySelectorAll('input[name="daily-focus"]').forEach(input => { input.checked = false; });
+        chooseFocus('');
+        document.querySelector('input[name="daily-focus"]').focus();
+      });
+    })();
+  </script>
+</body>
+</html>

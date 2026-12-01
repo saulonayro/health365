@@ -4,7 +4,13 @@
     let responseToken = '';
     let loadPromise = null;
     let mountPromise = null;
+    let setupNotice = null;
     const verifiedHandlers = new Set();
+    const notice = message => {
+        if (!setupNotice) return;
+        setupNotice.hidden = !message;
+        setupNotice.textContent = message;
+    };
 
     function loadTurnstile() {
         if (window.turnstile) return Promise.resolve();
@@ -33,7 +39,7 @@
         },
         mount(containerId) {
             const container = document.getElementById(containerId);
-            const setupNotice = document.getElementById(`${containerId}Status`);
+            setupNotice = document.getElementById(`${containerId}Status`);
             if (!siteKey) {
                 if (container) container.hidden = true;
                 if (setupNotice) {
@@ -47,7 +53,7 @@
             mountPromise = (async () => {
                 if (!container) throw new Error('Área da verificação de segurança não encontrada.');
                 container.hidden = false;
-                if (setupNotice) setupNotice.hidden = true;
+                notice('');
                 await loadTurnstile();
                 let currentSize = null;
                 let generation = 0;
@@ -59,6 +65,7 @@
                     const version = ++generation;
                     if (widgetId !== null) {
                         responseToken = '';
+                        notice('');
                         verifiedHandlers.forEach(handler => handler(''));
                         window.turnstile.remove(widgetId);
                     }
@@ -68,16 +75,19 @@
                         callback(token) {
                             if (version !== generation) return;
                             responseToken = token;
+                            notice('Verificação concluída. Você pode continuar.');
                             verifiedHandlers.forEach(handler => handler(token));
                         },
                         'expired-callback'() {
                             if (version !== generation) return;
                             responseToken = '';
+                            notice('A verificação expirou. Faça novamente para continuar.');
                             verifiedHandlers.forEach(handler => handler(''));
                         },
                         'error-callback'() {
                             if (version !== generation) return;
                             responseToken = '';
+                            notice('Não foi possível concluir a verificação. Tente novamente.');
                             verifiedHandlers.forEach(handler => handler(''));
                         }
                     });
@@ -100,6 +110,7 @@
         },
         async reset() {
             responseToken = '';
+            notice('');
             verifiedHandlers.forEach(handler => handler(''));
             if (widgetId !== null && window.turnstile?.reset) window.turnstile.reset(widgetId);
         }

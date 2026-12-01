@@ -61,7 +61,8 @@ test('cadastro exige confirmação antes de pedir CAPTCHA ou chamar Auth, com fo
     form.dispatchEvent(new h.window.Event('submit', { cancelable: true })); await flush();
     assert.equal(h.calls[0], 'captcha'); assert.equal(h.calls[1].password, 'password123');
     assert.ok(!('confirmar' in h.calls[1]));
-    assert.equal(form.getAttribute('aria-busy'), 'true');
+    assert.equal(form.getAttribute('aria-busy'), 'false');
+    assert.match(form.querySelector('[data-auth-status]').textContent, /teste@example\.invalid.*spam/i);
   } finally { h.close(); }
 });
 

@@ -17,6 +17,16 @@
         return parsed;
     }
 
+    function optionalBounded(value, min, max, label, step = 1) {
+        if (value === null || value === undefined || String(value).trim() === '') return null;
+        return bounded(value, min, max, label, step);
+    }
+
+    function boundedOrDefault(value, min, max, label, fallback, step = 1) {
+        if (value === null || value === undefined || String(value).trim() === '') return fallback;
+        return bounded(value, min, max, label, step);
+    }
+
     function parseDate(value) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Data inválida.');
         const [year, month, day] = value.split('-').map(Number);
@@ -187,15 +197,16 @@
         if (!['masculino', 'feminino', 'outro', 'prefiro_nao_dizer'].includes(values.genero)) throw new Error('Gênero inválido.');
         const blood = values.tipo_sanguineo || null;
         if (blood && !['a_plus','a_minus','b_plus','b_minus','ab_plus','ab_minus','o_plus','o_minus'].includes(blood)) throw new Error('Tipo sanguíneo inválido.');
-        const weight = bounded(values.peso, 30, 300, 'Peso', 0.1);
+        const height = optionalBounded(values.altura, 100, 250, 'Altura');
+        const weight = optionalBounded(values.peso, 30, 300, 'Peso', 0.1);
         const waterGoal = values.meta_agua_ml === '' || values.meta_agua_ml === null || values.meta_agua_ml === undefined
-            ? waterGoalByWeight(weight)
+            ? 2450
             : bounded(values.meta_agua_ml, 500, 15000, 'Meta de água');
         return {
             nome: text('nome', 120, true), data_nascimento: birthday, genero: values.genero,
-            altura: bounded(values.altura, 100, 250, 'Altura'), peso: weight,
-            meta_sono: bounded(values.meta_sono, 4, 12, 'Meta de sono', 0.1),
-            meta_exercicio_minutos: bounded(values.meta_exercicio_minutos, 1, 600, 'Meta de exercício'),
+            altura: height, peso: weight,
+            meta_sono: boundedOrDefault(values.meta_sono, 4, 12, 'Meta de sono', 8, 0.1),
+            meta_exercicio_minutos: boundedOrDefault(values.meta_exercicio_minutos, 1, 600, 'Meta de exercício', 30),
             meta_agua_ml: waterGoal,
             tipo_sanguineo: blood, cidade: text('cidade', 120), bio: text('bio', 1000), perfil_completo: true
         };
