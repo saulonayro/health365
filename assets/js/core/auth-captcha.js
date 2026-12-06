@@ -5,6 +5,7 @@
     let loadPromise = null;
     let mountPromise = null;
     let setupNotice = null;
+    let retryButton = null;
     const verifiedHandlers = new Set();
     const notice = message => {
         if (!setupNotice) return;
@@ -55,49 +56,52 @@
                 container.hidden = false;
                 notice('');
                 await loadTurnstile();
-                let currentSize = null;
-                let generation = 0;
-                function renderForAvailableWidth() {
-                    const width = container.clientWidth;
-                    const size = width >= 300 ? 'normal' : 'compact';
-                    if (size === currentSize) return;
-                    currentSize = size;
-                    const version = ++generation;
-                    if (widgetId !== null) {
-                        responseToken = '';
+                if (setupNotice?.after) {
+                    retryButton = document.createElement('button');
+                    retryButton.type = 'button';
+                    retryButton.className = 'auth-captcha-retry';
+                    retryButton.textContent = 'Tentar verificação novamente';
+                    retryButton.hidden = true;
+                    retryButton.addEventListener('click', () => {
+                        retryButton.hidden = true;
                         notice('');
-                        verifiedHandlers.forEach(handler => handler(''));
-                        window.turnstile.remove(widgetId);
-                    }
-                    widgetId = window.turnstile.render(container, {
-                        sitekey: siteKey,
-                        size,
-                        callback(token) {
-                            if (version !== generation) return;
-                            responseToken = token;
-                            notice('Verificação concluída. Você pode continuar.');
-                            verifiedHandlers.forEach(handler => handler(token));
-                        },
-                        'expired-callback'() {
-                            if (version !== generation) return;
-                            responseToken = '';
-                            notice('A verificação expirou. Faça novamente para continuar.');
-                            verifiedHandlers.forEach(handler => handler(''));
-                        },
-                        'error-callback'() {
-                            if (version !== generation) return;
-                            responseToken = '';
-                            notice('Não foi possível concluir a verificação. Tente novamente.');
-                            verifiedHandlers.forEach(handler => handler(''));
-                        }
+                        window.turnstile.reset(widgetId);
                     });
+                    setupNotice.after(retryButton);
                 }
-                renderForAvailableWidth();
-                if (window.ResizeObserver) {
-                    new ResizeObserver(renderForAvailableWidth).observe(container);
-                } else {
-                    window.addEventListener('resize', renderForAvailableWidth);
-                }
+                // O widget mantém seu tamanho inicial: removê-lo ao redimensionar
+                // invalida a resposta e reinicia um desafio em andamento.
+                widgetId = window.turnstile.render(container, {
+                    sitekey: siteKey,
+                    size: container.clientWidth >= 300 ? 'normal' : 'compact',
+                    retry: 'never',
+                    callback(token) {
+                        responseToken = token;
+                        if (retryButton) retryButton.hidden = true;
+                        notice('Verificação concluída. Você pode continuar.');
+                        verifiedHandlers.forEach(handler => handler(token));
+                    },
+                    'expired-callback'() {
+                        responseToken = '';
+                        notice('A verificação expirou. Faça novamente para continuar.');
+                        if (retryButton) retryButton.hidden = false;
+                        verifiedHandlers.forEach(handler => handler(''));
+                    },
+                    'timeout-callback'() {
+                        responseToken = '';
+                        notice('A verificação demorou demais. Tente novamente.');
+                        if (retryButton) retryButton.hidden = false;
+                        verifiedHandlers.forEach(handler => handler(''));
+                    },
+                    'error-callback'(code) {
+                        responseToken = '';
+                        const detail = /^\d{6}$/.test(String(code)) ? ` (código ${code})` : '';
+                        notice(`Não foi possível concluir a verificação${detail}. Tente novamente.`);
+                        if (retryButton) retryButton.hidden = false;
+                        verifiedHandlers.forEach(handler => handler(''));
+                        return true;
+                    }
+                });
                 return true;
             })();
             return mountPromise;
@@ -111,6 +115,7 @@
         async reset() {
             responseToken = '';
             notice('');
+            if (retryButton) retryButton.hidden = true;
             verifiedHandlers.forEach(handler => handler(''));
             if (widgetId !== null && window.turnstile?.reset) window.turnstile.reset(widgetId);
         }

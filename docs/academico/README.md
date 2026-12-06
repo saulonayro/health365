@@ -1,5 +1,14 @@
 # Materiais acadêmicos do Health365
 
+## Situação conferida em 06/12/2026
+
+O [estado da entrega](../ESTADO-PUBLICACAO-2026-12-06.md) distingue o GitHub público, a web de homologação, o APK e o Supabase ativo. As notas abaixo são **registros datados**: não tratar uma pendência descrita em outubro ou novembro como situação atual sem nova conferência. O artigo pode mencionar a suíte automatizada na metodologia, separando-a dos testes exploratórios em celular e da avaliação com participantes que não ocorreu. Não usar uma contagem grande de testes como prova de eficácia ou usabilidade.
+
+## Atualização de 02/12/2026
+
+- [Orientações atuais para o artigo](CONTEXTO-ARTIGO-2026-12-01.md): seleção e legendas cautelosas para quatro capturas fornecidas do aplicativo Android, além das limitações e verificações técnicas.
+- [Capturas originais recebidas](figuras/2026-12-02/): sequência e telas da Prisma. As imagens não substituem o registro do procedimento de teste nem comprovam a versão instalada.
+
 ## Atualização de 15/11/2026
 
 - [Contexto atualizado para o artigo](CONTEXTO-ARTIGO-2026-11-15.md): novidades, estado real de entrega, texto-base e próximos passos.

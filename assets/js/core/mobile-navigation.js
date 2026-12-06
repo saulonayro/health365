@@ -47,7 +47,11 @@
       desktopLinks.addEventListener('click',()=>{desktopMore.open=false;});
       window.addEventListener('resize',()=>{desktopMore.open=false;more.open=false;});
       const logo=header.closest('header')?.querySelector('.logo');
-      if(logo&&logo.tagName!=='A'){const home=document.createElement('a');home.className=logo.className;home.href='dashboard.html';home.textContent=logo.textContent;logo.replaceWith(home);}
+      if(logo&&logo.tagName!=='A'){
+        const home=document.createElement('a');home.className=logo.className;home.href='dashboard.html';home.setAttribute('aria-label','Health365 — Início');
+        while(logo.firstChild)home.append(logo.firstChild);
+        logo.replaceWith(home);
+      }
       window.Health365Icons?.hydrate(header);
     }
     const measure=()=>document.documentElement.style.setProperty('--mobile-nav-height',`${nav.getBoundingClientRect().height}px`);

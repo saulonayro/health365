@@ -42,7 +42,7 @@ html[data-theme=dark] { --ui-footer-bg:var(--ui-surface); --ui-footer-text:var(-
   /* Com texto ampliado, priorizar rótulos inteiros em duas fileiras de navegação. */
   html:not([data-text-scale="1"]) .mobile-navigation { grid-template-columns: repeat(3,minmax(0,1fr)); }
   html[data-text-scale="2"] .mobile-navigation :is(svg,.prisma-logo,summary > span) { display: none; }
-  html[data-text-scale="2"] .mobile-navigation > a, html[data-text-scale="2"] .mobile-navigation summary { font-size:.7rem; }
+  html[data-text-scale="2"] .mobile-navigation > a, html[data-text-scale="2"] .mobile-navigation summary { font-size:.6rem; overflow-wrap:normal; white-space:nowrap; }
   body.has-mobile-nav #prisma-root .prisma-shell { height: auto; min-height: calc(var(--prisma-viewport,100dvh) - var(--mobile-nav-height,76px)); }
   body.has-mobile-nav #prisma-root .prisma-main { min-height: calc(var(--prisma-viewport,100dvh) - var(--mobile-nav-height,76px)); }
 }

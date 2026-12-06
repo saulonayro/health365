@@ -20,6 +20,19 @@ Não há evidência suficiente para afirmar efeito positivo **ou negativo** do H
 
 Limitações que devem permanecer explícitas: registro e estimativa de calorias ainda em piloto, com porções/preparos que exigem revisão; comunidade com requisitos de moderação e proteção de menores ainda não comprovados para uso amplo; automação de atividades físicas por GPS depende de permissão, precisão, sinal, restrições do dispositivo e teste externo da versão específica. Não prometer rastreamento exato ou contínuo em qualquer condição.
 
+## Capturas fornecidas para o artigo em 02/12/2026
+
+As quatro imagens originais foram preservadas em `docs/academico/figuras/2026-12-02/`. São capturas fornecidas pelo autor da interface Android; sem metadados de instalação, não atribuir a elas um número de versão específico nem afirmar que comprovam o funcionamento completo de uma ação. Conferir a numeração das figuras no artigo antes de inserir e usar dados fictícios ou ocultar informações pessoais em novas capturas.
+
+| Arquivo | Onde usar e legenda sugerida | Limite da evidência |
+| --- | --- | --- |
+| [01 — sequência](figuras/2026-12-02/01-sequencia-no-apk.png) | Na apresentação da interface ou das limitações: “Painel de sequência do Health365 no Android, com as três áreas consideradas na regra diária e o histórico recente.” | Mostra **0 dias**, não uma sequência conquistada. O aviso diz que as restaurações dependem de atualização do servidor; não usar como prova de restauração funcionando. |
+| [02 — ferramentas da Prisma](figuras/2026-12-02/02-prisma-ferramentas.png) | Na descrição da Prisma: “Preferências de resposta e atalhos de ferramentas apresentados na interface da assistente.” | Mostra opções disponíveis, não a execução bem-sucedida de resumo, água, prato ou treino. |
+| [03 — guias da Prisma](figuras/2026-12-02/03-prisma-guias.png) | Junto da imagem 02, como dois recortes da mesma janela: “Guias de navegação e ajuda para recursos do Health365.” | A presença de “Calorias e refeições” não significa que a migração de calorias foi concluída. Evitar figura separada se houver restrição de espaço. |
+| [04 — conversa com a Prisma](figuras/2026-12-02/04-prisma-conversa.png) | Na seção de interação: “Exemplo de conversa curta com a Prisma, aviso de caráter não clínico e controle visível de autorização de envio.” | A imagem não comprova qualidade clínica, abrangência das respostas nem a autorização aplicada à mensagem já exibida. |
+
+Estas capturas documentam **telas observáveis**, não o percurso de caminhada, a automação do sono, a entrega de e-mail ou efeito sobre hábitos. Se esses fluxos forem discutidos como testes, anexar evidências próprias e descrever procedimento, aparelho, versão e resultado. As imagens 02 e 03 podem compor uma única figura com painéis (a) e (b), caso o artigo tenha pouco espaço.
+
 ## Ajustes solicitados pelo professor no artigo
 
 1. Seção 3.4: corrigir a referência a "Figuras 1 a 5" porque a Figura 1 é o esquema do banco, não uma interface. Conferir a numeração real antes de editar.

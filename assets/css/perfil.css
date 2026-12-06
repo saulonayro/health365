@@ -439,6 +439,9 @@ body {
 .profile-page .trocar-foto { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:44px; padding:.5rem .75rem; font:inherit; font-size:.85rem; }
 .profile-page .info-pessoal h1 { font-size:1.75rem; line-height:1.3; margin:0 0 .5rem; }
 .profile-page .info-pessoal .email { font-size:.95rem; margin-bottom:.65rem; overflow-wrap:anywhere; }
+.profile-sensitive-toggle { display:inline-flex; align-items:center; min-height:44px; margin:.25rem 0 1rem; padding:.5rem .85rem; border:1px solid currentColor; border-radius:.65rem; background:transparent; color:inherit; font:inherit; font-weight:600; cursor:pointer; text-align:left; }
+.profile-sensitive-toggle:hover { background:rgb(255 255 255 / 12%); }
+.profile-sensitive-toggle:focus-visible { outline:3px solid var(--ui-focus); outline-offset:3px; }
 .profile-page .info-pessoal .bio { font-size:.95rem; margin-bottom:1.1rem; }
 .profile-page .stats-rapidas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; max-width:28rem; }
 .profile-page .stat-rapida { min-width:0; padding:.6rem .35rem; }

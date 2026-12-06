@@ -38,6 +38,16 @@ html:not([data-text-scale="1"]) .streak-recovery img { width:min(8.5rem,100%); j
 
 .streak-badge .ui-icon { width: 1rem; height: 1rem; color: #d6fbef; }
 
+html:not([data-theme="dark"]) .streak-badge {
+    color: var(--ui-text);
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+}
+
+html:not([data-theme="dark"]) button.streak-badge:hover {
+    background: var(--ui-raised);
+}
+
 .streak-panel {
     position: fixed;
     z-index: 10000;

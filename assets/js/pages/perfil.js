@@ -1,6 +1,6 @@
 
 let profileAtual = null;
-let profileEmail = '';
+let showPrivateMeasures = false;
 let salvandoEdicao = false;
 let metricaPerfilHoje = null;
 let profileGuard = null;
@@ -18,9 +18,8 @@ async function carregarPerfil() {
     try {
         const context = await Health365Auth.requireProfile();
         if (!context || request !== profileRead) return;
-        if (profileAtual?.id !== context.user.id) confirmedProfileSleep = null;
+        if (profileAtual?.id !== context.user.id) { confirmedProfileSleep = null; showPrivateMeasures = false; }
         profileAtual = context.profile;
-        profileEmail = context.user.email;
         const date = Health365Date.localDate();
         const revision = profileSleepRevision;
         const { data: metric, error } = await supabaseClient.from('metricas_diarias').select('*')
@@ -33,7 +32,7 @@ async function carregarPerfil() {
         if(request!==profileRead || profileAtual?.id!==context.user.id || date!==Health365Date.localDate())return;
         nutritionProfile=food===null?undefined:food[0]||null;
         const latest = revision !== profileSleepRevision && confirmedProfileSleep?.data === date ? confirmedProfileSleep : null;
-        processarDadosPerfil(profileAtual, profileEmail, latest ? { ...metric, horas_sono: latest.horas_sono } : metric);
+        processarDadosPerfil(profileAtual, latest ? { ...metric, horas_sono: latest.horas_sono } : metric);
     } catch (error) {
         mostrarMensagemErro();
         notifications.error(error.message, 'Erro ao carregar perfil');
@@ -50,9 +49,8 @@ window.addEventListener('health365:sleep-saved', event => {
     document.getElementById('sonoHoje').textContent = row.horas_sono + 'h';
 });
 
-function processarDadosPerfil(perfil, email, metricaHoje) {
+function processarDadosPerfil(perfil, metricaHoje) {
     profileAtual = perfil;
-    profileEmail = email || profileEmail;
     metricaPerfilHoje = metricaHoje;
     const idade = perfil.data_nascimento ? 
         Health365Date.age(perfil.data_nascimento) : 
@@ -66,7 +64,7 @@ function processarDadosPerfil(perfil, email, metricaHoje) {
         Health365Date.parse(perfil.data_nascimento).toLocaleDateString('pt-BR') : 
         'Não informada';
 
-    atualizarInterface(perfil, idade, imc, email, dataNascimentoFormatada, metricaHoje);
+    atualizarInterface(perfil, idade, imc, dataNascimentoFormatada, metricaHoje);
 }
 
 const camposEdicao = {
@@ -125,7 +123,7 @@ async function salvarEdicaoPerfil(event) {
         if (!data || data.id !== user.id) throw new Error('Resultado não confirmado');
         const current = await Health365FormFields.request(() => Health365Auth.currentUser());
         if (current?.id !== user.id) { Health365FormFields.status(form, 'Sua sessão mudou. Recarregue a página antes de continuar.'); return; }
-        processarDadosPerfil(data, user.email || profileEmail, metricaPerfilHoje);
+        processarDadosPerfil(data, metricaPerfilHoje);
         document.getElementById('profileSaveStatus').textContent = 'Perfil e metas atualizados.';
         salvandoEdicao = false;
         fecharEditorPerfil(true);
@@ -140,9 +138,8 @@ async function salvarEdicaoPerfil(event) {
     }
 }
 
-function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHoje) {
+function atualizarInterface(perfil, idade, imc, dataNascimento, metricaHoje) {
     document.getElementById('nomeUsuario').textContent = perfil.nome || 'Usuário';
-    document.getElementById('emailUsuario').textContent = email;
     document.getElementById('bioUsuario').textContent = perfil.bio || 'Adicione uma biografia para personalizar seu perfil.';
 
     const fotoPerfil = document.getElementById('fotoPerfil');
@@ -150,8 +147,7 @@ function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHo
     void Health365Data.showAvatar(fotoPerfil,perfil.foto_url,perfil.id);
 
     document.getElementById('idadeStat').textContent = idade ? idade + ' anos' : '--';
-    document.getElementById('alturaStat').textContent = perfil.altura ? perfil.altura + ' cm' : '--';
-    document.getElementById('pesoStat').textContent = perfil.peso ? perfil.peso + ' kg' : '--';
+    renderPrivateMeasures(perfil, imc);
 
     const horasSono = metricaHoje?.horas_sono ?? 0;
     const atividadeFisica = metricaHoje?.atividade_fisica_minutos ?? 0;
@@ -159,8 +155,6 @@ function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHo
 
     document.getElementById('metaSono').textContent = perfil.meta_sono ? perfil.meta_sono + 'h / noite' : '8h / noite';
     document.getElementById('metaAlimentacao').textContent = nutritionProfile===undefined?'Indisponível':Health365Data.kcalFormat(nutritionProfile?.calorias);
-    document.getElementById('imcValor').textContent = imc ? imc : '--';
-    document.getElementById('tipoSanguineo').textContent = perfil.tipo_sanguineo ? formatarTipoSanguineo(perfil.tipo_sanguineo) : '--';
 
     document.getElementById('infoNome').textContent = perfil.nome || 'Não informado';
     document.getElementById('infoNascimento').textContent = dataNascimento;
@@ -177,6 +171,16 @@ function atualizarInterface(perfil, idade, imc, email, dataNascimento, metricaHo
     document.getElementById('exercicioHoje').textContent = atividadeFisica + 'min';
     document.getElementById('waterHoje').textContent = waterMl + ' mL';
     if(!metricaHoje)for(const id of ['sonoHoje','exercicioHoje','waterHoje'])document.getElementById(id).textContent='Sem registro';
+}
+
+function renderPrivateMeasures(perfil, imc) {
+    const toggle = document.getElementById('profile-sensitive-toggle');
+    toggle.setAttribute('aria-pressed', String(showPrivateMeasures));
+    toggle.textContent = showPrivateMeasures ? 'Ocultar altura, peso e tipo sanguíneo' : 'Mostrar altura, peso e tipo sanguíneo';
+    document.getElementById('alturaStat').textContent = showPrivateMeasures && perfil.altura ? perfil.altura + ' cm' : 'Oculto';
+    document.getElementById('pesoStat').textContent = showPrivateMeasures && perfil.peso ? perfil.peso + ' kg' : 'Oculto';
+    document.getElementById('imcValor').textContent = showPrivateMeasures && imc ? imc : 'Oculto';
+    document.getElementById('tipoSanguineo').textContent = showPrivateMeasures && perfil.tipo_sanguineo ? formatarTipoSanguineo(perfil.tipo_sanguineo) : 'Oculto';
 }
 
 function formatarGenero(genero) {
@@ -205,7 +209,8 @@ function formatarTipoSanguineo(tipo) {
 
 function mostrarMensagemErro() {
     document.getElementById('nomeUsuario').textContent = 'Erro ao carregar';
-    document.getElementById('emailUsuario').textContent = 'Tente recarregar a página';
+    showPrivateMeasures = false;
+    document.getElementById('profile-sensitive-toggle').setAttribute('aria-pressed', 'false');
 }
 
 let uploadingPhoto = false;
@@ -236,6 +241,12 @@ async function uploadFoto(event) {
 document.addEventListener('DOMContentLoaded', function() {
 
     carregarPerfil();
+    document.getElementById('profile-sensitive-toggle').addEventListener('click', () => {
+        if (!profileAtual) return;
+        showPrivateMeasures = !showPrivateMeasures;
+        const imc = profileAtual.altura && profileAtual.peso ? (profileAtual.peso / ((profileAtual.altura / 100) ** 2)).toFixed(1) : null;
+        renderPrivateMeasures(profileAtual, imc);
+    });
     
     const inputFoto = document.getElementById('fotoInput');
     inputFoto.accept = 'image/jpeg,image/png,image/webp';

@@ -49,35 +49,32 @@ test('CAPTCHA usa tamanho compacto abaixo de 300px e normal quando cabe', async 
     }
 });
 
-test('CAPTCHA se adapta à mudança de largura e invalida o token do widget removido', async () => {
+test('CAPTCHA não reinicia o desafio nem perde o token durante mudanças de largura', async () => {
     const h = harness('entrar');
     const container = h.elements.get('loginCaptcha');
     container.clientWidth = 370;
-    let resize, removed, oldCallback;
+    let resize, removed, callback;
     const sizes = [], tokens = [];
     h.context.ResizeObserver = class {
         constructor(callback) { resize = callback; }
         observe(target) { assert.equal(target, container); }
     };
     h.context.turnstile = {
-        render(target, options) { sizes.push(options.size); oldCallback ||= options.callback; return `widget-${sizes.length}`; },
+        render(target, options) { sizes.push(options.size); callback = options.callback; return `widget-${sizes.length}`; },
         remove(id) { removed = id; }
     };
     h.load('assets/js/core/auth-captcha.js');
     h.context.Health365Captcha.onVerified(token => tokens.push(token));
     await h.context.Health365Captcha.mount('loginCaptcha');
-    oldCallback('valid-token');
+    callback('valid-token');
     container.clientWidth = 250;
-    assert.equal(typeof resize, 'function');
-    resize();
-    assert.deepEqual(sizes, ['normal', 'compact']);
-    assert.equal(removed, 'widget-1');
-    assert.equal(tokens.at(-1), '');
-    oldCallback('stale-token');
-    assert.equal(h.context.Health365Captcha.hasToken, false);
-    await assert.rejects(h.context.Health365Captcha.token(), /verificação de segurança/i);
-    resize();
-    assert.equal(sizes.length, 2, 'Não deve remontar sem mudar de tamanho');
+    resize?.();
+    container.clientWidth = 370;
+    resize?.();
+    assert.deepEqual(sizes, ['normal']);
+    assert.equal(removed, undefined);
+    assert.equal(tokens.at(-1), 'valid-token');
+    assert.equal(await h.context.Health365Captcha.token(), 'valid-token');
 });
 
 test('botão Google mede a área visível e acompanha a largura sem reiniciar o nonce', async () => {

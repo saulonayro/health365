@@ -18,6 +18,10 @@ async function setup(scenario='account'){
   Object.assign(w,{createAccountServices,createSessionServices,describeDevice,devicePresentation,releaseInfo:()=>releaseInfo(w.fetch)});w.eval(read('assets/js/pages/conta.js').replace(/^import[^\n]+\n/gm,''));await flush();
   return {w,d,close:()=>w.close(),click:async name=>{d.getElementById(name).click();await flush();},submit:async name=>{d.getElementById(name).dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await flush();}};
 }
+test('e-mail fica somente na conta verificada, nunca na etapa de MFA',async()=>{
+  const ok=await setup();try{assert.equal(ok.d.getElementById('account-email').textContent,'teste@example.invalid');assert.equal(ok.d.getElementById('account-content').hidden,false);}finally{ok.close();}
+  const challenge=await setup('account-challenge');try{assert.equal(challenge.d.getElementById('account-content').hidden,true);assert.equal(challenge.d.getElementById('account-email').textContent,'');}finally{challenge.close();}
+});
 test('conta organiza tarefas sem ocultar ações, avisos ou metadados do envio',async()=>{
   const h=await setup();try{
     assert.equal(h.d.querySelector('h1').textContent,'Sua conta');
@@ -27,7 +31,7 @@ test('conta organiza tarefas sem ocultar ações, avisos ou metadados do envio',
     const links=[...h.d.querySelectorAll('.account-sections a')];
     assert.deepEqual(links.map(node=>node.getAttribute('href')),['#seguranca','#dispositivos','#privacidade','#feedback']);
     for(const node of links)assert.ok(h.d.querySelector(node.getAttribute('href')));
-    assert.equal(h.d.querySelectorAll('#account-content > section').length,4);
+    assert.equal(h.d.querySelectorAll('#account-content > section').length,5);
     assert.equal(h.d.getElementById('mfa-state').closest('details'),null);
     assert.equal(h.d.getElementById('deletion-state').closest('details'),null);
     assert.equal(h.d.getElementById('release-info').closest('details'),null);

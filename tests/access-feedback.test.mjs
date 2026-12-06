@@ -34,6 +34,7 @@ test('CAPTCHA informa conclusão e substitui aviso quando expira ou falha', asyn
   w.eval(read('assets/js/core/auth-captcha.js'));
   await w.Health365Captcha.mount('signupCaptcha');
   const status = w.document.getElementById('signupCaptchaStatus');
+  assert.equal(callbacks.retry, 'never', 'Uma falha não pode iniciar tentativas automáticas sem fim');
   callbacks.callback('fixture-token');
   assert.equal(status.hidden, false);
   assert.match(status.textContent, /verificação concluída/i);
@@ -41,6 +42,11 @@ test('CAPTCHA informa conclusão e substitui aviso quando expira ou falha', asyn
   assert.match(status.textContent, /expirou/i);
   callbacks['error-callback']();
   assert.match(status.textContent, /não foi possível/i);
+  const retry = w.document.querySelector('#signupCaptchaStatus + button');
+  assert.ok(retry && !retry.hidden, 'Deve oferecer nova tentativa explícita após falha');
+  retry.click();
+  assert.equal(status.hidden, true);
+  assert.equal(retry.hidden, true);
   callbacks.callback('another-token');
   await w.Health365Captcha.reset();
   assert.equal(status.hidden, true);

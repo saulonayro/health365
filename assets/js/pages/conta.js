@@ -90,7 +90,7 @@ async function loadSessions(offset=0){
 }
 async function load(){
   if(enrollment)return;
-  $('account-content').hidden=true;$('verificar').hidden=true;say('Verificando os controles de conta…');
+  $('account-content').hidden=true;$('account-email').textContent='';$('verificar').hidden=true;say('Verificando os controles de conta…');
   try{
     const user=await h.request(()=>Health365Auth.requireUser());if(!user)return;owner=user.id;
     service=createAccountServices({client,owner,currentUser:()=>Health365Auth.currentUser(),request:fn=>h.request(fn)});
@@ -109,6 +109,7 @@ async function load(){
     $('delete-cancel').hidden=deletion?.estado!=='solicitada';$('delete-open').hidden=deletion?.estado==='solicitada';
     $('avatar-state').textContent=capabilities.avatarsPrivate?'Fotos: acesso privado por links temporários autorizados.':'Fotos: o novo app usa links temporários. A proteção pública antiga ainda precisa ser desativada após a atualização dos APKs; a foto ainda não é privada no servidor.';
     version=await releaseInfo();$('release-info').textContent=`Versão: ${version} · ${native()?'Android':'Navegador'}`;
+    $('account-email').textContent=user.email||'Não disponível';
     $('account-content').hidden=false;say('');
     await loadSessions();
     const section=location.hash.slice(1);if(['seguranca','dispositivos','privacidade','feedback'].includes(section))$(section).scrollIntoView({block:'start'});

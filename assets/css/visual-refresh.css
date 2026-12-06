@@ -74,8 +74,7 @@ html[data-visual-refresh="enabled"] :is(button, a, summary, input, select, texta
 
 /* Cabeçalhos internos: superfície clara, marca intacta, navegação alinhada. */
 html[data-visual-refresh="enabled"]:not([data-theme="dark"]) :is(
-  header.app-header--managed,
-  .dashboard-header,
+  header.app-header--managed:not(.dashboard-header),
   .historico-header,
   .relatorios-header,
   .topo,
@@ -83,7 +82,7 @@ html[data-visual-refresh="enabled"]:not([data-theme="dark"]) :is(
   .auth-header,
   .metric-page-header,
   .test-header,
-  body > header:not(.landing-header)
+  body > header:not(.landing-header):not(.dashboard-header)
 ) {
   color: var(--ui-text) !important;
   background: var(--ui-surface) !important;
@@ -92,8 +91,7 @@ html[data-visual-refresh="enabled"]:not([data-theme="dark"]) :is(
 }
 
 html[data-visual-refresh="enabled"]:not([data-theme="dark"]) :is(
-  header.app-header--managed,
-  .dashboard-header,
+  header.app-header--managed:not(.dashboard-header),
   .historico-header,
   .relatorios-header,
   .topo,
@@ -133,6 +131,8 @@ html[data-visual-refresh="enabled"] .dashboard-header {
   border-bottom: 1px solid rgb(255 255 255 / 18%);
   box-shadow: 0 8px 24px rgb(15 52 45 / 14%) !important;
 }
+/* O nome está sobre o degradê escuro do perfil, não sobre um cartão branco. */
+html[data-visual-refresh="enabled"] .profile-page .perfil-header h1 { color:#fff; }
 html[data-visual-refresh="enabled"] .dashboard-header .logo .health-brand-image { content: url("../icons/health365-brand.svg"); }
 html[data-visual-refresh="enabled"] .dashboard-header :is(.logo, .nav-link, .nav-menu a, .app-primary-nav a, .user-name, .logout-btn, .preferences-link, > a) { color: #fff !important; }
 html[data-visual-refresh="enabled"] .dashboard-header :is(.nav-link.active, .nav-link:hover, .nav-menu a.active, .nav-menu a:hover, .app-primary-nav a[aria-current="page"]) {
@@ -430,8 +430,9 @@ html[data-visual-refresh="enabled"]:not([data-theme="dark"]) .landing-page {
 }
 
 html[data-visual-refresh="enabled"] .landing-header {
-  width: min(1240px, calc(100% - 48px));
+  width: 100%;
   min-height: 80px;
+  padding-inline: max(24px, calc((100% - 1240px) / 2));
   border-bottom: 1px solid var(--ui-border);
 }
 
@@ -632,8 +633,9 @@ html[data-visual-refresh="enabled"] .mobile-navigation > :is(a, summary) { min-h
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
     min-height: 76px;
-    padding-block: .75rem .45rem;
+    padding: .75rem 1rem .45rem;
   }
   html[data-visual-refresh="enabled"] .landing-brand { grid-column: 1; grid-row: 1; }
   html[data-visual-refresh="enabled"] .landing-header .landing-nav {
@@ -649,6 +651,15 @@ html[data-visual-refresh="enabled"] .mobile-navigation > :is(a, summary) { min-h
   }
   html[data-visual-refresh="enabled"] .landing-header .landing-nav a:not(.landing-login) { min-width: 0; padding-inline: 0; font-size: .82rem; }
   html[data-visual-refresh="enabled"] .landing-header .landing-nav .landing-login { position: absolute; top: .75rem; right: 0; min-height: 40px; padding: .45rem .8rem; }
+  html[data-visual-refresh="enabled"]:not([data-text-scale="1"]) .landing-header .landing-nav {
+    display:grid; grid-template-columns:minmax(0,1fr); gap:.15rem; justify-content:stretch;
+  }
+  html[data-visual-refresh="enabled"]:not([data-text-scale="1"]) .landing-header .landing-nav a:not(.landing-login) {
+    display:flex; width:100%; min-height:44px; align-items:center; font-size:min(.72rem, 23px); overflow-wrap:normal;
+  }
+  html[data-visual-refresh="enabled"]:not([data-text-scale="1"]) .landing-hero .panel-metrics {
+    grid-template-columns:minmax(0,1fr);
+  }
   html[data-visual-refresh="enabled"] .landing-hero { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; min-height: 0; padding-block: 2.25rem 2.75rem; }
   html[data-visual-refresh="enabled"] .hero-copy h1 { max-width: none; font-size: clamp(1.9rem, 8vw, 2.85rem); }
   html[data-visual-refresh="enabled"] .hero-description { margin-top: 1rem; }

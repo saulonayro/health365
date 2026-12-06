@@ -40,8 +40,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   min-height: 88px;
   gap: 2rem;
+  padding-inline: max(24px, calc((100% - 1180px) / 2));
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -264,6 +266,13 @@ html[data-theme="dark"] .metric-water .panel-metric-heading { color: var(--night
   .panel-metric progress { height: 5px; margin-top: .5rem; }
   .tracking-list li { grid-template-columns: 12px minmax(0,1fr); }
   .tracking-list li > span:last-child { grid-column: 2; }
+}
+
+@media (max-width: 600px) {
+  html:not([data-text-scale="1"]) .tracking-section { padding: 1.25rem .65rem; }
+  html:not([data-text-scale="1"]) .tracking-list li { gap: .45rem; padding: .6rem; }
+  html:not([data-text-scale="1"]) .tracking-list li strong,
+  html:not([data-text-scale="1"]) .tracking-list li > span:last-child { overflow-wrap: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {

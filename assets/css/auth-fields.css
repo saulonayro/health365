@@ -43,3 +43,15 @@ html[data-theme=dark] .google-auth-button .google-auth-native-button:hover:not(:
 html[data-theme=dark] .google-auth-button .google-auth-native-button:active:not(:disabled) { background:#303134; }
 .login-container .auth-provider-status,.auth-form-section .auth-provider-status { margin:.65rem 0 0; color:var(--ui-muted); font-size:.8rem; line-height:1.5; }
 .auth-provider-status:empty { display:none; }
+.auth-captcha-retry {
+    display: block;
+    margin: 0.4rem auto 0.75rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid currentColor;
+    border-radius: 0.65rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.auth-captcha-retry[hidden] { display: none; }

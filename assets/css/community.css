@@ -1,6 +1,6 @@
 .community-body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--ui-bg);color:var(--ui-text);margin:0}
 .community-body *{box-sizing:border-box}.community-body [hidden]{display:none!important}
-.community-body .community-header{max-width:1200px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:.5rem;padding:.75rem 1.25rem;align-items:center}
+.community-body .community-header{max-width:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:.5rem;padding:.75rem max(1.25rem,calc((100% - 1200px) / 2));align-items:center}
 .community-header :is(.metric-page-back,.metric-page-settings){width:44px;height:44px;justify-content:center;color:var(--ui-text)}
 .community-header :is(.metric-page-back,.metric-page-settings) svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .community-body .community-header .metric-page-brand{order:0;grid-column:2;grid-row:1;min-width:0;margin:0;justify-self:center}
@@ -80,6 +80,7 @@ html:is([data-text-scale="1.5"],[data-text-scale="2"]) :is(.friends-grid,.friend
 @media(max-width:640px){.story-layout{grid-template-columns:minmax(0,1fr);gap:1.25rem}.story-preview{max-width:250px}.community-panel,.community-post{padding:.85rem}.community-actions>*{flex:1 1 auto}.community-body dialog{padding:1rem}}
 html[data-text-scale="2"] :is(.community-layout,.story-layout,.community-welcome){grid-template-columns:minmax(0,1fr)}html[data-text-scale="2"] .community-guidance{position:static}
 html[data-text-scale="2"] .community-welcome img{grid-column:1;grid-row:auto;max-width:280px;justify-self:center;transform:none}
+html[data-text-scale="2"] .community-welcome h2{font-size:1rem;overflow-wrap:normal}
 html[data-text-scale="2"] .community-welcome button{grid-column:1}
 html[data-text-scale="2"] .community-personal-art{flex-wrap:wrap}html[data-text-scale="2"] .community-week{flex-basis:100%;border-left:0;padding-left:0}html[data-text-scale="2"] .community-post-primary{flex-direction:column}
 /* Preservar as três colunas nesta variante com ícones, sem herdar o header textual ampliado. */

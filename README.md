@@ -2,6 +2,10 @@
 
 Aplicativo de acompanhamento de hábitos para web e Android: sono, calorias ingeridas, atividade física, hidratação e sequência. A Prisma oferece apoio educativo, conversa e ferramentas revisáveis; não substitui profissionais de saúde nem estabelece meta calórica.
 
+## Estado da entrega
+
+O código-fonte desta linha de desenvolvimento corresponde à versão **1.13.7** (`assets/release.json`; Android `versionCode` 23). A [nota de publicação de 06/12/2026](docs/ESTADO-PUBLICACAO-2026-12-06.md) separa versão web, APK, banco, testes automatizados e validações ainda pendentes. A URL de homologação é https://health365-homologacao.pages.dev; a presença de um commit no GitHub **não** publica o site automaticamente. O pacote de `dist/` precisa ser implantado e conferido separadamente no Cloudflare Pages.
+
 ## Desenvolvimento
 
 Node e pnpm: versões em `package.json`.
@@ -19,7 +23,7 @@ pnpm test:package
 
 ## Validação automatizada
 
-`pnpm verify:ci` executa smoke, testes JS/JVM, 11 suítes SQL locais (incluindo backup/restauração), build mobile, cópia de assets Android e build web. É o mesmo roteiro de `.github/workflows/validate.yml`, acionado em PRs, push no `main` ou manualmente, **depois que o workflow for enviado ao GitHub**. Não publica nem usa credenciais de produção. O runner Windows descartável instala PostgreSQL 18 e usa JDK 21; localmente instale os pré-requisitos antes de executar. Instalação das dependências usa lockfile congelado.
+`pnpm verify:ci` executa smoke, testes JS/JVM, 16 suítes SQL locais (incluindo backup/restauração), build mobile, cópia de assets Android e build web. É o roteiro de `.github/workflows/validate.yml`, acionado em PRs, push no `main` ou manualmente. Não publica nem usa credenciais de produção. O runner Windows descartável instala PostgreSQL 18 e usa JDK 21; localmente instale os pré-requisitos antes de executar. Instalação das dependências usa lockfile congelado. Uma suíte automatizada não substitui testes de cadastro, sensores, GPS e acessibilidade no ambiente real.
 
 O roteiro recria `dist/`, bundles gerados e a cópia pública Android; não execute junto com outro build. Não compila Gradle/APK nem comprova sensores físicos ou UI em todos os telefones. O tempo limite do job é de 30 minutos. Verifique a primeira execução no GitHub antes de considerar a automação aprovada remotamente; este arquivo não configura proteção de branch.
 

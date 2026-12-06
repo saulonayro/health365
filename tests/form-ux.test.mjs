@@ -34,6 +34,28 @@ test('os três formulários usam validação inline, sem bolhas nativas', () => 
   }
 });
 
+test('perfil não mostra e-mail e só revela medidas por ação explícita', async () => {
+  const h = setup('perfil');
+  try {
+    await h.ready();
+    assert.equal(h.d.getElementById('emailUsuario'), null);
+    assert.doesNotMatch(h.d.querySelector('main').textContent, /test@example\.invalid/);
+    assert.equal(h.d.getElementById('alturaStat').textContent, 'Oculto');
+    assert.equal(h.d.getElementById('pesoStat').textContent, 'Oculto');
+    assert.equal(h.d.getElementById('imcValor').textContent, 'Oculto');
+    assert.equal(h.d.getElementById('tipoSanguineo').textContent, 'Oculto');
+    const toggle = h.d.getElementById('profile-sensitive-toggle');
+    assert.equal(toggle.getAttribute('aria-pressed'), 'false');
+    toggle.click();
+    assert.equal(toggle.getAttribute('aria-pressed'), 'true');
+    assert.equal(h.d.getElementById('alturaStat').textContent, '177 cm');
+    assert.equal(h.d.getElementById('pesoStat').textContent, '70 kg');
+    assert.equal(h.d.getElementById('imcValor').textContent, '22.3');
+    toggle.click();
+    assert.equal(h.d.getElementById('alturaStat').textContent, 'Oculto');
+  } finally { h.close(); }
+});
+
 test('contato valida campos aparados, associa erros e mantém texto após falha', async () => {
   const h = setup('contato', { error: new Error('private server detail') });
   try {

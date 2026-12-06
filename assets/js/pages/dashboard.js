@@ -354,17 +354,13 @@ async function updateWeeklySummary() {
             if(userProfile?.id!==owner || request!==weeklyRequest)return;
             const comparison=compareWeeks(metricasSemana||[],food,period.from,end,Health365Data.summary);
             document.getElementById('weeklyFood').textContent=Health365Data.kcalFormat(comparison.current.values.food);
-            const overview=document.getElementById('weeklyComparison'),list=document.getElementById('weeklyChanges');
+            const overview=document.getElementById('weeklyComparison');
             if(overview)overview.textContent=`Últimos 7 dias: hábitos registrados em ${comparison.current.days}/7 dias; calorias em ${comparison.current.foodDays}/7. Nos 7 dias anteriores: ${comparison.previous.days}/7 e ${comparison.previous.foodDays}/7. Dias sem registro não entram nas médias nem significam hábitos ausentes.`;
-            if(list){list.replaceChildren();const format=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1,signDisplay:'exceptZero'});
-              for(const [key,label,unit] of [['sleep','Sono','h'],['exercise','Atividade','min'],['water','Água','mL'],['food','Calorias registradas','kcal']]){const item=document.createElement('li'),value=comparison.changes[key];item.textContent=`${label}: ${value===null?'sem dados nas duas semanas para comparar':`${format.format(value)} ${unit} por dia registrado em relação aos 7 dias anteriores`}.`;list.append(item);}
-            }
-        } catch {if(userProfile?.id===owner && request===weeklyRequest){document.getElementById('weeklyFood').textContent='Indisponível';const note=document.getElementById('weeklyComparison');if(note)note.textContent='Comparação indisponível. Atualize os dados para consultar novamente; nenhum dia ausente foi estimado.';document.getElementById('weeklyChanges')?.replaceChildren();}}
+        } catch {if(userProfile?.id===owner && request===weeklyRequest){document.getElementById('weeklyFood').textContent='Indisponível';const note=document.getElementById('weeklyComparison');if(note)note.textContent='Comparação indisponível. Atualize os dados para consultar novamente; nenhum dia ausente foi estimado.';}}
     } catch (error) {
         if (userProfile?.id !== owner || request !== weeklyRequest) return;
         for(const id of ['weeklySleep','weeklyExercise','weeklyWater','weeklyFood'])document.getElementById(id).textContent='Indisponível';
         const note=document.getElementById('weeklyComparison');if(note)note.textContent='Não foi possível consultar as duas semanas. Use Atualizar dados para tentar novamente.';
-        document.getElementById('weeklyChanges')?.replaceChildren();
         notifications.warning('Não foi possível atualizar o resumo dos últimos 7 dias.');
     }
 }
