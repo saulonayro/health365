@@ -6,8 +6,8 @@ Este registro separa fontes, pacotes e ambientes. Não utilizar um resultado loc
 
 - O projeto mantém HTML, CSS e JavaScript para a maior parte das páginas; a conversa da Prisma também usa React e Tailwind. O mesmo frontend é empacotado para Android com Capacitor.
 - `assets/release.json` identifica o pacote web preparado como **1.13.7**, build `4cae5b9996be`. `android/app/build.gradle` declara `versionName 1.13.7` e `versionCode 23`. O APK de teste anterior está em `exports/health365-1.13.7-debug.apk` e não entra no Git; ele não contém necessariamente os ajustes visuais deste build web.
-- Antes desta nova implantação, em 06/12, `https://health365-homologacao.pages.dev/assets/release.json` respondia `1.13.7`, build `c24e24132b85`. A implantação de dezembro encontrada no painel é por **envio direto**; o projeto Pages ainda não está vinculado ao repositório Git. Push e publicação são etapas separadas.
-- O `main` público anterior terminava em 15/10/2026. Logo, esse histórico antigo não pode ser apresentado como origem automática da versão web de dezembro. O repositório contém validação em CI, **não** um fluxo de deploy do Cloudflare. Publicação web e push no GitHub são etapas distintas.
+- Antes desta nova implantação, em 06/12, `https://health365-homologacao.pages.dev/assets/release.json` respondia `1.13.7`, build `c24e24132b85`. Em 06/12, o pacote de 378 arquivos foi enviado ao projeto Pages existente e a nova implantação **`5874122f-1009-4d59-8713-84900979fe3f`** apareceu como produção do projeto de homologação. O domínio fixo passou a servir `1.13.7`, build **`4cae5b9996be`**; a landing foi aberta no domínio publicado. URL imutável desta implantação: `https://5874122f.health365-homologacao.pages.dev`.
+- O `main` público antes da entrega terminava em 15/10/2026. Após o push, passou a incluir o commit `c2c5818`, com código e testes desta revisão. A implantação no painel é por **envio direto**; o projeto Pages ainda não está vinculado ao repositório Git. O repositório contém validação em CI, **não** um fluxo de deploy do Cloudflare. Não afirmar que o push publicou automaticamente o site.
 
 ## Banco de homologação
 
@@ -23,8 +23,8 @@ Destino exclusivo `qvlrehdgsdlpgjyhllbc`. Consulta somente de metadados em 06/12
 
 ## Antes de demonstrar como versão atual
 
-1. Executar build web e conferência de integridade, implantar `dist/` no projeto de homologação e comparar versão **e** fluxos visíveis no domínio publicado.
-2. Conferir no GitHub o commit do `main` e a execução do workflow; commit não equivale a deploy do Pages.
+1. **Feito:** build, integridade, implantação do `dist/`, leitura do identificador de versão no domínio e abertura da landing publicada. Ainda falta a verificação ponta a ponta dos fluxos protegidos nessa implantação.
+2. **Commit enviado:** `c2c5818` consta no push do `main`; conferir a execução do workflow no GitHub antes de citar CI remoto aprovado.
 3. Testar com conta de teste autorizada: cadastro, confirmação por e-mail, login, 2FA e campos corporais opcionais. Não usar dados de estudantes reais.
 4. Instalar o APK identificado em aparelho e registrar data, modelo, permissões e resultado de caminhada externa, segundo plano, sono e relógio. Testes antigos de versões diferentes não validam automaticamente a 1.13.7.
 5. Manter comunidade e amizades desativadas até validar moderação, proteção de menores, consentimento e fluxo entre duas contas. Não afirmar eficácia clínica, melhoria de hábitos ou conformidade integral com LGPD/WCAG sem avaliação própria.
